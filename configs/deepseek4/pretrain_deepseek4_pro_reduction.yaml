@@ -50,7 +50,7 @@ parallelism: # name refers to torchtitan
   tensor_parallel: 1
 
   # -- Context Parallel (CP) --
-  context_parallel: 1
+  context_parallel: 4
   context_parallel_method: "colossal"     # colossal / ulysses / hybrid
   context_parallel_async: False
   ulysses_degree_in_cp: null              # Value determined by rules when using ulysses/hybrid
@@ -64,7 +64,7 @@ parallelism: # name refers to torchtitan
   pipeline_parallel_overlap_b_f: False
 
   # -- Expert Parallel (EP) for MoE --
-  expert_parallel: 8
+  expert_parallel: 16
   moe_token_dispatcher_type: "alltoall"   # alltoall / alltoall_deredundancy
 
 recompute:
