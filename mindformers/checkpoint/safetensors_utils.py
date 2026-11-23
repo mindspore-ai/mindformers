@@ -206,14 +206,12 @@ def load_safetensors_file(
 
         # --- Build contiguous byte ranges from needed-tensor offsets ---
         # Collect every byte range we must read: requested tensors + their scale tensors.
-        seen_offsets: Set[Tuple[int, int]] = set()
-        range_entries: List[Tuple[int, int, List[str]]] = []  # (start, end, [names])
+        names_by_offset: Dict[Tuple[int, int], List[str]] = {}
 
         def _add_range(name):
-            offs = tuple(header[name]["data_offsets"])
-            if offs not in seen_offsets:
-                seen_offsets.add(offs)
-                range_entries.append((offs[0], offs[1], [name]))
+            offsets = tuple(header[name]["data_offsets"])
+            # Empty tensors can share the same byte range.
+            names_by_offset.setdefault(offsets, []).append(name)
 
         for name in to_load_names:
             _add_range(name)
@@ -222,11 +220,9 @@ def load_safetensors_file(
 
         # Sort by start offset (safetensors stores them in this order already,
         # but sort explicitly for correctness).
-        range_entries.sort(key=lambda x: x[0])
-
         # Merge adjacent / nearby ranges.
         merged: List[Tuple[int, int, List[str]]] = []
-        for start, end, names in range_entries:
+        for (start, end), names in sorted(names_by_offset.items()):
             if merged and start <= merged[-1][1] + _CONTIGUOUS_MERGE_THRESHOLD:
                 prev = merged[-1]
                 merged[-1] = (prev[0], max(prev[1], end), prev[2] + names)
