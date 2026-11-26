@@ -10,11 +10,11 @@
 
 | 模型名称 | 规格 |   支持任务    |     模型架构     |                       支持设备                        |                       模型级别                        |
 |:----:|:--:|:---------:|:------------:|:-------------------------------------------------:|:-------------------------------------------------:|
-|  XX  | xB | 预训练/微调/推理 | Mcore/Legacy | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | Released/Validated/Preliminary/Untested/Community |
+|  XX  | xB | 预训练/微调/推理 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | Released/Validated/Preliminary/Untested/Community |
 
 说明：
 
-- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/master/introduction/overview.html)。
+- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/master/introduction/overview.html)。
 - 模型级别：训练和推理各分为5个级别，分别代表该模型遵循不同的标准上线。每个级别的介绍详见[模型级别介绍](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)。
 
 [标题里Mcore首字母大写，正文里出现使用小写]
@@ -202,11 +202,9 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
   gradient_aggregation_group: 1</code></pre>
     </td>
     <td>
-      <pre><code class="language-yaml">recompute_config:
-  recompute: True
-  select_recompute: False
-  parallel_optimizer_comm_recompute: True
-  mp_comm_recompute: True</code></pre>
+      <pre><code class="language-yaml">recompute:
+  mode: full
+  full_recompute_layer: [0-61]</code></pre>
     </td>
     <td>
       <pre><code class="language-yaml">context:
