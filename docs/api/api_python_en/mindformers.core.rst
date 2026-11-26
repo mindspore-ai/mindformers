@@ -1,7 +1,7 @@
 mindformers.core
 ==================
 
-Runtime context and callbacks.
+Runtime context.
 
 Runtime Context
 -----------------
@@ -15,11 +15,3 @@ Runtime Context
     mindformers.core.get_context
     mindformers.core.init_context
     mindformers.core.set_context
-
-Callback
---------
-
-.. autosummary::
-    :toctree: core
-    :nosignatures:
-    :template: classtemplate.rst

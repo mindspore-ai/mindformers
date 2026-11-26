@@ -14,14 +14,6 @@ Auto类
     mindformers.AutoProcessor
     mindformers.AutoTokenizer
 
-Trainer高阶接口
-----------------
-
-.. mscnautosummary::
-    :toctree: mindformers
-    :nosignatures:
-
-
 运行检查
 ---------
 
