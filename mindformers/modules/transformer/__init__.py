@@ -12,14 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""Transformer parallel/recompute/swap configuration classes."""
+"""Transformer parallel configuration classes."""
 
 from .transformer import (
     ContextParallelAlgo,
     EmbeddingOpParallelConfig,
     TransformerOpParallelConfig,
-    TransformerRecomputeConfig,
-    TransformerSwapConfig,
     default_transformer_config
 )
 from .op_parallel_config import OpParallelConfig
@@ -29,7 +27,5 @@ __all__ = [
     "EmbeddingOpParallelConfig",
     "OpParallelConfig",
     "TransformerOpParallelConfig",
-    "TransformerRecomputeConfig",
-    "TransformerSwapConfig",
     "default_transformer_config",
 ]

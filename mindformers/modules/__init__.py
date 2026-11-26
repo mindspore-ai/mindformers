@@ -18,8 +18,6 @@ from .transformer import (
     EmbeddingOpParallelConfig,
     OpParallelConfig,
     TransformerOpParallelConfig,
-    TransformerRecomputeConfig,
-    TransformerSwapConfig,
     default_transformer_config
 )
 

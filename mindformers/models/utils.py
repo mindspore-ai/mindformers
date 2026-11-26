@@ -164,12 +164,6 @@ def check_use_3d_tensor_parallel_valid(config):
     return False
 
 
-def check_swap_enabled(swap_config):
-    if isinstance(swap_config, dict):
-        return swap_config["swap"]
-    return swap_config.swap
-
-
 def jit(func):
     """jit decorator."""
 

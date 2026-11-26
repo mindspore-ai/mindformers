@@ -317,29 +317,6 @@ class ParallelConfig(Config):
     _name = "parallel_config"
 
 
-class RecomputeConfig(Config):
-    """recompute config"""
-    recompute = False
-    select_recompute = False
-    parallel_optimizer_comm_recompute = False
-    select_comm_recompute = False
-    mp_comm_recompute = True
-    recompute_slice_activation = False
-    select_recompute_exclude = False
-    select_comm_recompute_exclude = False
-
-    _name = "recompute_config"
-
-
-class SwapConfig(Config):
-    swap = False
-    layer_swap = None
-    op_swap = None
-    default_prefetch = 1
-
-    _name = "swap_config"
-
-
 class MoEConfig(Config):
     """moe parallel config"""
     expert_num = 1
@@ -557,8 +534,6 @@ class MonitorConfig(Config):
 CONFIG_NAME_TO_CLASS = {
     "general_config": GeneralConfig,
     "parallel_config": ParallelConfig,
-    "recompute_config": RecomputeConfig,
-    "swap_config": SwapConfig,
     "moe_config": MoEConfig,
     "runner_config": RunnerConfig,
     "parallel": MsParallelConfig,
@@ -608,8 +583,6 @@ class ConfigTemplate:
     ]
 
     train_configs = [
-        "recompute_config",
-        "swap_config",
         "optimizer",
         "lr_schedule",
         "metric",

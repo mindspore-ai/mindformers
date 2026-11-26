@@ -26,7 +26,7 @@ from collections import OrderedDict
 from typing import Optional, Union, List
 from dataclasses import asdict, dataclass, field, fields
 
-from mindformers.modules.transformer import TransformerRecomputeConfig, TransformerOpParallelConfig
+from mindformers.modules.transformer import TransformerOpParallelConfig
 from mindformers.tools.register import MindFormerConfig
 from mindformers.tools.logger import logger
 from mindformers.tools.utils import get_real_rank, get_real_group_size
@@ -211,16 +211,6 @@ class TrainingArguments:
             Loss contribution factor. Default: ``0.05``.
         num_experts_chosen (int, optional):
             Number of experts selected for each token. Default: ``1``.
-        recompute (bool, optional):
-            Whether enable recompute mode. Default: ``False``.
-        select_recompute (bool, optional):
-            select recompute. Default: ``False``.
-        parallel_optimizer_comm_recompute (bool, optional):
-            Whether to recompute the AllGather communication introduced by optimizer parallel. Default: ``False``.
-        mp_comm_recompute (bool, optional):
-            Whether to recompute the communication operations introduced by model parallel. Default: ``True``.
-        recompute_slice_activation (bool, optional):
-            Whether to slice the Cell outputs retained in memory. Default: ``False``.
         optim (Union[OptimizerType, str], optional):
             The optimizer type to use. Default: ``'AdamW'``.
         adam_beta1 (float, optional):
@@ -741,30 +731,6 @@ class TrainingArguments:
     num_experts_chosen: int = field(
         default=1,
         metadata={"help": "Number of experts selected for each token. Default: 1."}
-    )
-
-    # recompute config
-    recompute: bool = field(
-        default=False,
-        metadata={"help": "Whether enable recompute mode. Default: False."}
-    )
-    select_recompute: bool = field(
-        default=False,
-        metadata={"help": "select recompute. Default: False."}
-    )
-    parallel_optimizer_comm_recompute: bool = field(
-        default=False,
-        metadata={"help": "Whether to recompute the AllGather communication introduced by optimizer parallel. \
-                           Default: False."}
-    )
-    mp_comm_recompute: bool = field(
-        default=True,
-        metadata={"help": "Whether to recompute the communication operations introduced by model parallel. \
-                          Default: True."}
-    )
-    recompute_slice_activation: bool = field(
-        default=False,
-        metadata={"help": "Whether to slice the Cell outputs retained in memory. Default: False."}
     )
 
     # optimizer config
@@ -1300,22 +1266,6 @@ class TrainingArguments:
         )
         return warmup_steps
 
-    def get_recompute_config(self):
-        """
-        Get recompute config.
-
-        Returns:
-            An instance of TransformerRecomputeConfig.
-        """
-        recompute_config = TransformerRecomputeConfig(
-            recompute=self.recompute,
-            select_recompute=self.select_recompute,
-            parallel_optimizer_comm_recompute=self.parallel_optimizer_comm_recompute,
-            mp_comm_recompute=self.mp_comm_recompute,
-            recompute_slice_activation=self.recompute_slice_activation
-        )
-        return recompute_config
-
     def get_parallel_config(self):
         """
         Get parallel config.
@@ -1329,7 +1279,6 @@ class TrainingArguments:
             expert_parallel=self.expert_parallel,
             pipeline_stage=self.pipeline_stage,
             micro_batch_num=self.micro_batch_num,
-            recompute=self.get_recompute_config(),
             use_seq_parallel=self.use_seq_parallel,
             gradient_aggregation_group=self.gradient_aggregation_group,
             vocab_emb_dp=self.vocab_emb_dp,
@@ -1847,7 +1796,6 @@ class TrainingArguments:
         self._adapt_context_config(task_config)
         self._adapt_parallel_config(task_config)
         self._adapt_moe_config(task_config)
-        self._adapt_recompute_config(task_config)
         self._adapt_optimizer_config(task_config)
         self._adapt_lr_schedule_config(task_config)
         self._adapt_dataset_config(task_config)
@@ -2000,22 +1948,6 @@ class TrainingArguments:
             task_config.moe_config.aux_loss_factor, self.aux_loss_factor)
         task_config.moe_config.num_experts_chosen = _check_training_args(
             task_config.moe_config.num_experts_chosen, self.num_experts_chosen)
-
-    def _adapt_recompute_config(self, task_config):
-        """adapt recompute config."""
-        if not _check_task_config(task_config.recompute_config):
-            task_config.recompute_config = MindFormerConfig()
-
-        task_config.recompute_config.recompute = _check_training_args(
-            task_config.recompute_config.recompute, self.recompute)
-        task_config.recompute_config.select_recompute = _check_training_args(
-            task_config.recompute_config.select_recompute, self.select_recompute)
-        task_config.recompute_config.parallel_optimizer_comm_recompute = _check_training_args(
-            task_config.recompute_config.parallel_optimizer_comm_recompute, self.parallel_optimizer_comm_recompute)
-        task_config.recompute_config.mp_comm_recompute = _check_training_args(
-            task_config.recompute_config.mp_comm_recompute, self.mp_comm_recompute)
-        task_config.recompute_config.recompute_slice_activation = _check_training_args(
-            task_config.recompute_config.recompute_slice_activation, self.recompute_slice_activation)
 
     def _adapt_optimizer_config(self, task_config):
         """adapt optimizer config."""
