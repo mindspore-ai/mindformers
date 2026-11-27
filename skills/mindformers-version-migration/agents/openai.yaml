@@ -1,0 +1,4 @@
+interface:
+  display_name: "MindFormers 模型版本迁移"
+  short_description: "检查配置与权重兼容，完成模型版本迁移、验证和回退"
+  default_prompt: "使用 $mindformers-version-migration 完成 MindFormers 内模型版本迁移，保留基线、验证结果和回退步骤。"
