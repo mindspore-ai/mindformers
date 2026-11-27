@@ -23,8 +23,6 @@ Trainer High-level Interface
     :nosignatures:
     :template: classtemplate.rst
 
-    mindformers.Trainer
-    mindformers.TrainingArguments
 
 Run Check
 -----------

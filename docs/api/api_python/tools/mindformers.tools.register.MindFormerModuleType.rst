@@ -26,7 +26,6 @@ mindformers.tools.register.MindFormerModuleType
     PROCESSOR            'processor'            处理器
     TOKENIZER            'tokenizer'            分词器
     TOOLS                'tools'                工具
-    TRAINER              'trainer'              Trainer接口
     TRANSFORMS           'transforms'           数据转换
     WRAPPER              'wrapper'              包装函数
     ===================  =====================  ==================

@@ -66,8 +66,6 @@ class MindFormerModuleType:
           - 'tokenizer'
         * - TOOLS
           - 'tools'
-        * - TRAINER
-          - 'trainer'
         * - TRANSFORMS
           - 'transforms'
         * - WRAPPER
@@ -83,7 +81,6 @@ class MindFormerModuleType:
     def __init__(self):
         pass
 
-    TRAINER = 'trainer'
     PIPELINE = 'pipeline'
     PROCESSOR = 'processor'
     TOKENIZER = 'tokenizer'
