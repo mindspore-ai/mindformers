@@ -51,10 +51,8 @@ from mindformers.tools.utils import (
 )
 from mindformers.utils.file_utils import (
     set_output_path,
-    set_strategy_save_path,
     is_publicly_accessible_path,
     set_checkpoint_save_path,
-    clear_auto_trans_output
 )
 from mindformers.tools.logger import logger
 from mindformers.tools.register import MindFormerConfig
@@ -292,7 +290,6 @@ class Trainer:
 
         # set output directory
         set_output_path(self.config.output_dir)
-        set_strategy_save_path(self.config.parallel)
         set_checkpoint_save_path()
         if (self.config.auto_trans_ckpt or self.config.resume_training) and \
                 check_in_modelarts() and self.config.remote_save_url:
@@ -1461,8 +1458,7 @@ class Trainer:
     def _try_use_pretrained_model_dir_as_ckpt(self):
         """Use `pretrained_model_dir` as fallback for checkpoint if applicable."""
         if not self.config.load_checkpoint and self.config.pretrained_model_dir:
-            from mindformers.utils import contains_safetensors_files  # pylint: disable=import-outside-toplevel
-            if contains_safetensors_files(self.config.pretrained_model_dir):
+            if any(name.endswith('.safetensors') for name in os.listdir(self.config.pretrained_model_dir)):
                 self.config.load_checkpoint = self.config.pretrained_model_dir
                 logger.info(f'Parameter load_checkpoint does not set the weight path. Defaulting to '
                             f'pretrained_model_dir: {self.config.pretrained_model_dir}')
@@ -1490,8 +1486,6 @@ class Trainer:
                     f"\n3. If the path is NOT a shared directory, update config.output_dir to a "
                     f"valid shared directory path that all nodes can read from and write to."
                 )
-            clear_auto_trans_output(
-                self.config.load_checkpoint, self.config.src_strategy_path_or_dir, self.config.load_ckpt_format)
 
     def _using_checkpoint_name_or_path_if_needed(self):
         """Using model_config.checkpoint_name_or_path if possible."""

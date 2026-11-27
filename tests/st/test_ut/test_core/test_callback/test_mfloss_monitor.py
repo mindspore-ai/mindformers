@@ -190,8 +190,6 @@ class TestMFLossMonitorBasic:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     def test_init_defaults(self, *mocks):
         """Test MFLossMonitor default initialization"""
 
@@ -203,8 +201,6 @@ class TestMFLossMonitorBasic:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     def test_init_custom_values(self, *mocks):
         """Test MFLossMonitor custom initialization"""
 
@@ -222,8 +218,6 @@ class TestMFLossMonitorBasic:
 
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
     @patch('time.time')
     def test_on_train_epoch_begin(self, mock_time, *mocks):
@@ -241,8 +235,6 @@ class TestMFLossMonitorBasic:
 
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
     @patch('time.time')
     def test_on_train_step_begin(self, mock_time, *mocks):
@@ -264,8 +256,6 @@ class TestMFLossMonitorExtended:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     def test_fix_loss_for_parallel_pipeline(self, *mocks):
         """Test _fix_loss_for_parallel with pipeline stages"""
 
@@ -288,8 +278,6 @@ class TestMFLossMonitorExtended:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     def test_fix_loss_for_parallel_gradient_accumulation(self, *mocks):
         """Test _fix_loss_for_parallel with gradient accumulation only"""
 
@@ -312,8 +300,6 @@ class TestMFLossMonitorExtended:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     def test_fix_loss_for_parallel_no_pipeline(self, *mocks):
         """Test _fix_loss_for_parallel without pipeline stages"""
 
@@ -331,94 +317,15 @@ class TestMFLossMonitorExtended:
             # When gradient_accumulation_steps=2: loss = 8.0 / 2 = 4.0
             assert fixed_loss == 4.0
 
-    @patch('time.time', return_value=1000.0)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args',
-           return_value={'log_loss_scale_to_tensorboard': True})
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    def test_print_output_info_with_tensorboard(self, *mocks):
-        """Test print_output_info with tensorboard enabled"""
-
-        monitor = MFLossMonitor(learning_rate=0.001, global_batch_size=32)
-        monitor.tensor_writer = Mock()
-
-        cb_params = Mock()
-        cb_params.dataset_sink_mode = False
-        cb_params.optimizer = Mock()
-        cb_params.optimizer.global_step = 10
-        cb_params.train_network = Mock()
-        cb_params.train_network.phase = 'train'
-        cb_params.train_network.set_train = Mock()
-
-        monitor.print_output_info(
-            cb_params, 1, 10, 100.0, 1, 100, 0.5, 100.0,
-            False, 1024.0, 3600, 10.0, 2.5, None, None, None, None
-        )
-
-        # Verify tensorboard writer was called
-        assert monitor.tensor_writer.add_scalar.call_count > 0
 
 
 class TestMFLossMonitorOnTrainStepEnd:
     """Test MFLossMonitor.on_train_step_end comprehensive coverage"""
 
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
-    @patch('mindformers.core.callback.callback.get_auto_parallel_context')
-    @patch('mindformers.core.callback.callback.set_auto_parallel_context')
-    @patch('time.time')
-    def test_on_train_step_end_with_separate_loss(
-            self, mock_time, mock_set_context, mock_get_context, *mocks):
-        """Test on_train_step_end with print_separate_loss enabled"""
-
-        mock_time.return_value = 1000.0
-
-        def get_context_side_effect(x, *args):
-            return {
-                'parallel_mode': 'stand_alone',
-                'full_batch': False
-            }.get(x, None)
-
-        mock_get_context.side_effect = get_context_side_effect
-
-        monitor = MFLossMonitor(
-            origin_epochs=10,
-            dataset_size=100,
-            global_batch_size=32,
-            print_separate_loss=True,
-            is_moe_model=True
-        )
-        monitor.step_time = 999.0
-
-        run_context = Mock()
-        cb_params = Mock()
-        cb_params.cur_step_num = 1
-        cb_params.batch_num = 100
-        cb_params.cur_epoch_num = 1
-        cb_params.dataset_sink_mode = False
-        cb_params.net_outputs = (0.5, False, 1024.0, 0.001, 2.5)
-        cb_params.get.return_value = None
-        cb_params.mode = 'train'
-        cb_params.train_network = make_pynative_network()
-        run_context.original_args.return_value = cb_params
-
-        separate_loss_mock = (np.array([0.3]), np.array([0.1]), np.array([0.1]), np.array([0.0]))
-        loss_patch = 'mindformers.core.callback.callback._get_separate_loss'
-        with patch(loss_patch, return_value=separate_loss_mock):
-            monitor.on_train_step_end(run_context)
-
-        assert len(monitor.loss_list) == 1
 
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback.get_auto_parallel_context')
     @patch('mindformers.core.callback.callback.set_auto_parallel_context')
     @patch('time.time')
@@ -466,91 +373,7 @@ class TestMFLossMonitorOnTrainStepEnd:
 class TestMFLossMonitorPrintOutputInfo:
     """Test MFLossMonitor.print_output_info comprehensive coverage"""
 
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={
-        'log_loss_scale_to_tensorboard': True,
-        'log_timers_to_tensorboard': True
-    })
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_group_size', return_value=8)
-    def test_print_output_info_with_all_tensorboard_options(self, mock_group_size, *mocks):
-        """Test print_output_info with all tensorboard options enabled"""
 
-        monitor = MFLossMonitor(learning_rate=0.001, global_batch_size=32)
-        monitor.tensor_writer = Mock()
-        monitor.mf_calculated = True
-        monitor.full_model_flops = 1000000.0
-
-        cb_params = Mock()
-        cb_params.dataset_sink_mode = False
-        cb_params.optimizer = Mock()
-        cb_params.optimizer.global_step = 10
-        cb_params.train_network = Mock()
-        cb_params.train_network.phase = 'train'
-        cb_params.train_network.set_train = Mock()
-
-        monitor.print_output_info(
-            cb_params, 1, 10, 100.0, 1, 100, 0.5, 100.0,
-            False, 1024.0, 3600, 10.0, 2.5, None, None, None, None
-        )
-
-        # Verify tensorboard writer was called for various metrics
-        assert monitor.tensor_writer.add_scalar.call_count > 5
-
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={
-        'log_timers_to_tensorboard': True
-    })
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_group_size', return_value=8)
-    def test_print_output_info_with_separate_loss(self, mock_group_size, *mocks):
-        """Test print_output_info with separate loss (MoE and MTP)"""
-
-        monitor = MFLossMonitor(
-            learning_rate=0.001,
-            global_batch_size=32,
-            print_separate_loss=True,
-            is_moe_model=True,
-            is_mtp_model=True
-        )
-        # Explicitly set print_separate_loss to True (in case it was reset during init)
-        monitor.print_separate_loss = True
-        # Ensure tensor_writer is a Mock and tensorboard config is set
-        monitor.tensor_writer = Mock()
-        monitor.tensorboard = {'log_timers_to_tensorboard': True}
-
-        cb_params = Mock()
-        cb_params.dataset_sink_mode = True
-        cb_params.optimizer = Mock()
-        cb_params.optimizer.global_step = 10
-        cb_params.train_network = Mock()
-        cb_params.train_network.phase = 'train'
-
-        # Test with separate losses
-        lm_loss = np.array([0.3])
-        aux_loss = np.array([0.1])
-        mtp_loss = np.array([0.05])
-        indexer_loss = np.array([0.02])
-
-        monitor.print_output_info(
-            cb_params, 1, 10, 100.0, 1, 100, 0.5, 100.0,
-            False, 1024.0, 3600, 10.0, 2.5, lm_loss, aux_loss, mtp_loss, indexer_loss
-        )
-
-        # Verify separate loss was logged to tensorboard
-        # Check if add_scalar was called with the expected tags
-        call_args = monitor.tensor_writer.add_scalar.call_args_list
-        tags_called = [call[0][0] for call in call_args]  # Extract first positional argument (tag)
-
-        assert 'lm-loss' in tags_called, f"'lm-loss' not found in {tags_called}"
-        assert 'mtp-loss' in tags_called, f"'mtp-loss' not found in {tags_called}"
-        assert 'indexer-loss' in tags_called, f"'indexer-loss' not found in {tags_called}"
-        assert 'load-balancing-loss' in tags_called, \
-            f"'load-balancing-loss' not found in {tags_called}"
 
 
 class TestMFLossMonitorGetPipelineGroup:
@@ -582,8 +405,6 @@ class TestMFLossMonitorPrintOutputInfoLearningRate:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback.context.get_context', return_value='CPU')
     @patch('mindformers.core.callback.callback.logger')
     def test_print_output_info_lr_schedule_cpu(self, mock_logger, mock_get_context, *mocks):
@@ -610,8 +431,6 @@ class TestMFLossMonitorPrintOutputInfoLearningRate:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback.get_context', return_value='Ascend')
     def test_print_output_info_lr_schedule_ascend(self, mock_get_context, *mocks):
         """Test print_output_info with LearningRateSchedule on Ascend"""
@@ -659,8 +478,6 @@ class TestMFLossMonitorPrintOutputInfoLearningRate:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback.logger')
     def test_print_output_info_invalid_lr_type(self, mock_logger, *mocks):
         """Test print_output_info with invalid learning rate type"""
@@ -686,8 +503,6 @@ class TestMFLossMonitorPrintOutputInfoLearningRate:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback.logger')
     def test_print_output_info_no_lr(self, mock_logger, *mocks):
         """Test print_output_info without learning rate"""
@@ -716,8 +531,6 @@ class TestMFLossMonitorPrintOutputInfoDataSinkMode:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     def test_print_output_info_sink_mode(self, *mocks):
         """Test print_output_info in dataset sink mode"""
 
@@ -743,8 +556,6 @@ class TestMFLossMonitorMstxEnabled:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback._check_mspti_is_on', return_value=True)
     @patch('mindformers.core.callback.callback.ms.profiler.mstx')
     @patch('mindformers.core.callback.callback.ms.runtime')
@@ -776,8 +587,6 @@ class TestMFLossMonitorMcoreFlops:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback.get_auto_parallel_context')
     @patch('mindformers.core.callback.callback.set_auto_parallel_context')
     @patch('mindformers.core.callback.callback.get_real_models')
@@ -868,8 +677,6 @@ class TestMFLossMonitorMcoreFlops:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
-    @patch('mindformers.core.callback.callback.get_tensorboard_args', return_value={})
     @patch('mindformers.core.callback.callback.get_auto_parallel_context')
     @patch('mindformers.core.callback.callback.set_auto_parallel_context')
     @patch('mindformers.core.callback.callback.get_real_models')

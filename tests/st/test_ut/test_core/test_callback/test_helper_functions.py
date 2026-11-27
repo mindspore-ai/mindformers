@@ -25,10 +25,8 @@ from mindformers.core.callback.callback import (
     _get_loss_output,
     _get_max_eigenvalue,
     _get_optimizer_state,
-    _get_separate_loss,
     _get_stable_rank,
     _get_weight_norm,
-    _log_grouped_lr_info,
     get_embedding_info
 )
 
@@ -148,58 +146,6 @@ class TestCheckMsptiIsOn:
         mock_getenv.return_value = None
         result = _check_mspti_is_on()
         assert not result
-
-
-class TestGetSeparateLoss:
-    """Test _get_separate_loss function"""
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.parameter_register')
-    def test_get_separate_loss(self, mock_param_register):
-        """Test _get_separate_loss retrieves and clears losses"""
-
-        # Mock parameter values
-        mock_aux_loss = Mock()
-        mock_aux_loss.asnumpy.return_value = np.array([0.1])
-        mock_mtp_loss = Mock()
-        mock_mtp_loss.asnumpy.return_value = np.array([0.2])
-        mock_lm_loss = Mock()
-        mock_lm_loss.asnumpy.return_value = np.array([0.3])
-        mock_indexer_loss = Mock()
-        mock_indexer_loss.asnumpy.return_value = np.array([0.4])
-
-        mock_param_register.get.side_effect = lambda x, default=None: {
-            'aux_loss': mock_aux_loss,
-            'mtp_loss': mock_mtp_loss,
-            'lm_loss': mock_lm_loss,
-            'indexer_loss': mock_indexer_loss
-        }.get(x, default)
-
-        lm_loss, aux_loss, mtp_loss, indexer_loss = _get_separate_loss()
-
-        assert lm_loss[0] == 0.3
-        assert aux_loss[0] == 0.1
-        assert mtp_loss[0] == 0.2
-        assert indexer_loss[0] == 0.4
-
-        # Verify clear was called
-        assert mock_param_register.clear.call_count == 4
-
-
-class TestLogGroupedLrInfo:
-    """Test _log_grouped_lr_info function"""
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    def test_log_grouped_lr_info_basic(self):
-        """Test _log_grouped_lr_info basic functionality"""
-        # This test verifies the function can be called without errors
-        # when GROUPED_PARAMS is empty (default state in our mocks)
-
-        # Should return early without error when GROUPED_PARAMS is empty
-        # If this raises an exception, pytest will fail the test
-        _log_grouped_lr_info()
 
 
 class TestGetLossOutputExtended:

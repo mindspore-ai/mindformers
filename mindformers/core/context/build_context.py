@@ -36,7 +36,6 @@ from mindformers.core.context.validators import RunMode, execute_validator
 from mindformers.tools.logger import logger
 from mindformers.tools.register import MindFormerConfig
 from mindformers.tools import utils as tools_utils
-from mindformers.utils import cann_cores_utils
 from mindformers.tools.utils import (
     MODE,
     get_output_subpath,
@@ -787,7 +786,12 @@ def set_cpu_affinity(rank_id, rank_size):
         used_cpus = list(
             range(rank_id * used_cpus_num, (rank_id + 1) * used_cpus_num)
         )
-        cann_used_cpus = cann_cores_utils.get_cann_workqueue_cores(rank_id)
+        cpumask_path = f"/sys/devices/virtual/workqueue/dev{rank_id}_sq_send_wq/cpumask"
+        cann_used_cpus = []
+        if os.path.exists(cpumask_path):
+            with open(cpumask_path, encoding="utf-8") as mask_file:
+                mask = int(mask_file.read().replace(",", "").strip(), 16)
+            cann_used_cpus = [index for index in range(mask.bit_length()) if mask & (1 << index)]
         logger.info(f"cann workqueue cpus: {cann_used_cpus}")
         used_cpus = list(set(used_cpus) - set(cann_used_cpus))
         if not used_cpus:

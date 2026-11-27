@@ -17,7 +17,7 @@
 import multiprocessing
 import os
 import tempfile
-from unittest.mock import patch
+from unittest.mock import mock_open, patch
 
 import pytest
 
@@ -447,7 +447,6 @@ def test_set_ms_affinity_with_invalid_device_id(mock_rank, mock_group_size):
         ([0, 1, 2, 3], [0, 1, 2, 3]),
     ),
 )
-@patch("mindformers.utils.cann_cores_utils.get_cann_workqueue_cores")
 @patch("psutil.Process")
 @patch("psutil.cpu_count", return_value=8)
 @patch("mindspore.dataset.config.set_numa_enable")
@@ -455,7 +454,6 @@ def test_set_cpu_affinity(
     mock_set_numa,
     mock_cpu_count,
     mock_process_cls,
-    mock_get_cores,
     monkeypatch,
     cann_workqueue_cores,
     cpu_affinity,
@@ -466,13 +464,14 @@ def test_set_cpu_affinity(
     and CPU affinity excludes CANN workqueue cores when available.
     Expectation: Process cpu_affinity receives unfiltered CPU list.
     """
-    mock_get_cores.return_value = cann_workqueue_cores
     monkeypatch.setenv("CPU_AFFINITY", "True")
     process_mock = mock_process_cls.return_value
 
-    set_cpu_affinity(rank_id=0, rank_size=2)
+    cpumask = sum(1 << core for core in cann_workqueue_cores)
+    with patch("os.path.exists", return_value=True), \
+            patch("builtins.open", mock_open(read_data=f"{cpumask:x}")):
+        set_cpu_affinity(rank_id=0, rank_size=2)
 
     mock_set_numa.assert_called_once_with(True)
     mock_cpu_count.assert_called_once()
-    mock_get_cores.assert_called_once_with(0)
     process_mock.cpu_affinity.assert_called_once_with(cpu_affinity)

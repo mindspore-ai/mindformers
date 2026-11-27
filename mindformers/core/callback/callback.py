@@ -76,8 +76,6 @@ from mindformers.tools.utils import (
     get_ascend_log_path,
     set_safe_mode_for_file_or_dir
 )
-from mindformers.utils.parameter_register import parameter_register
-from mindformers.utils.tensorboard import get_tensorboard_writer, get_tensorboard_args
 from mindformers.version_control import is_version_ge, check_arf_status, check_tft_valid
 from mindformers.parallel_core.training_graph.loss_func import (
     get_device_local_loss,
@@ -211,33 +209,8 @@ def _check_mspti_is_on():
     return isinstance(ld_preload, str) and ld_preload.find("libmspti.so") != -1
 
 
-def _get_separate_loss():
-    """callback drop rate."""
-    aux_loss = parameter_register.get("aux_loss").asnumpy()
-    mtp_loss = parameter_register.get("mtp_loss").asnumpy()
-    lm_loss = parameter_register.get("lm_loss").asnumpy()
-    indexer_loss = parameter_register.get("indexer_loss").asnumpy()
-    parameter_register.clear("aux_loss")
-    parameter_register.clear("mtp_loss")
-    parameter_register.clear("lm_loss")
-    parameter_register.clear("indexer_loss")
-    return lm_loss, aux_loss, mtp_loss, indexer_loss
 
 
-def _log_grouped_lr_info():
-    """Log the current learning rate values for the default and grouped parameter sets."""
-    from mindformers.trainer.optimizer_grouped_parameters import GROUPED_PARAMS
-    if not GROUPED_PARAMS:  # Skip logging if no grouped parameters are registered
-        return
-
-    # Retrieve the current default learning rate from parameter registry
-    default_lr = parameter_register.get("current_default_lr").asnumpy()
-    logger.info(f"default_lr: {default_lr:.6e}, equal to `lr:` above.")
-
-    # Retrieve the current grouped learning rate from parameter registry
-    grouped_lr = parameter_register.get("current_grouped_lr").asnumpy()
-    for group_id, params in enumerate(GROUPED_PARAMS):
-        logger.info(f"group_{group_id}_lr: {grouped_lr[group_id]:.6e}, group_{group_id}_params: {params}")
 
 
 def _get_loss_output(output):
@@ -396,6 +369,8 @@ class MFLossMonitor(Callback):
                  calculate_per_token_loss: bool = False,
                  print_separate_loss: bool = False,
                  **kwargs):
+        if print_separate_loss:
+            raise ValueError("Static separate-loss monitoring has been removed; use the PyNative monitor.")
         super().__init__()
         self.per_print_times = per_print_times
         self.learning_rate = deepcopy(learning_rate)
@@ -418,17 +393,12 @@ class MFLossMonitor(Callback):
         self.mf_calculated = False
         self.current_phase = None
         self.full_model_flops = 0.0
-        self.tensor_writer = get_tensorboard_writer()
-        self.tensorboard = get_tensorboard_args()
         self.check_for_nan_in_loss_and_grad = check_for_nan_in_loss_and_grad
         self.calculate_per_token_loss = calculate_per_token_loss
         self.mstx_range_id = None
         self.mstx_enabled = _check_mspti_is_on()
-        self.print_separate_loss = print_separate_loss
         self.is_moe_model = kwargs.get("is_moe_model", False)
         self.is_mtp_model = kwargs.get("is_mtp_model", False)
-        if self.print_separate_loss and not self.is_moe_model and not self.is_mtp_model:
-            self.print_separate_loss = False
 
     def on_train_epoch_begin(self, run_context):
         """
@@ -478,14 +448,6 @@ class MFLossMonitor(Callback):
         loss = self._fix_loss_for_parallel(loss)
         self.loss_list.append(loss)
 
-        lm_loss, aux_loss, mtp_loss, indexer_loss = None, None, None, None
-        if self.print_separate_loss:
-            lm_loss, aux_loss, mtp_loss, indexer_loss = _get_separate_loss()
-            lm_loss = self._fix_loss_for_parallel(lm_loss, print_warning=False)
-            aux_loss = self._fix_loss_for_parallel(aux_loss, print_warning=False)
-            mtp_loss = self._fix_loss_for_parallel(mtp_loss, print_warning=False)
-            indexer_loss = self._fix_loss_for_parallel(indexer_loss, print_warning=False)
-
         if not overflow:
             overflow = "False"
         if not scaling_sens:
@@ -526,7 +488,7 @@ class MFLossMonitor(Callback):
             self.print_output_info(cb_params, cur_epoch_num, origin_epochs, throughput,
                                    cur_step_num, steps_per_epoch, loss, per_step_seconds,
                                    overflow, scaling_sens, time_remain, percent, global_norm,
-                                   lm_loss, aux_loss, mtp_loss, indexer_loss)
+                                   None, None, None, None)
 
         if auto_parallel:
             set_auto_parallel_context(parallel_mode=parallel_mode, full_batch=full_batch)
@@ -671,6 +633,8 @@ class MFLossMonitor(Callback):
         logger.info("Full model flops is %d, Shard model flops is %d.",
                     full_model_flops, shard_model_flops)
 
+    # Retain the public API signature after removing static separate-loss logging.
+    # pylint: disable=unused-argument
     def print_output_info(self, cb_params, cur_epoch_num, origin_epochs, throughput,
                           cur_step_num, steps_per_epoch, loss, per_step_seconds, overflow, scaling_sens,
                           time_remain, percent, global_norm, main_loss, extra_loss, mtp_loss, indexer_loss):
@@ -722,10 +686,6 @@ class MFLossMonitor(Callback):
         if self.mf_calculated:
             throughput_per_npu = self.full_model_flops / per_step_seconds / 1e9 / self.device_num
             throughput_info = f', train_throughput_per_npu: {throughput_per_npu:.3f}T'
-            if self.tensor_writer is not None:
-                self.tensor_writer.add_scalar('model-flops-throughput-per-npu',
-                                              float(throughput_per_npu),
-                                              global_step=global_step)
         else:
             throughput_info = ''
 
@@ -733,25 +693,12 @@ class MFLossMonitor(Callback):
             loss_info = f"loss: {loss:5.6f}, "
         else:
             loss_info = f"loss:[{loss:5.6f}/{np.mean(self.loss_list):5.6f}], "
-        if self.print_separate_loss:
-            separate_loss = f"lm_loss: {main_loss[0]:5.6f}, "
-            if self.is_moe_model and np.all(extra_loss > 0):
-                separate_loss += f"load_balancing_loss: {extra_loss[0]:5.6f}, "
-            if self.is_mtp_model:
-                separate_loss += f"mtp_loss: {mtp_loss[0]:5.6f}, "
-            if np.all(indexer_loss > 0):
-                separate_loss += f"indexer_loss: {indexer_loss[0]:5.6f}, "
-        else:
-            separate_loss = ""
+        separate_loss = ""
         if current_lr is not None:
             logger.info("{ Epoch:[%3d/%3d], step:[%5d/%5d], " + loss_info + separate_loss +
                         "per_step_time: %dms, lr: %s, overflow cond: %s, loss_scale: %s, global_norm: %s%s",
                         cur_epoch_num, origin_epochs, cur_step_num, steps_per_epoch,
                         int(per_step_seconds), current_lr, overflow, scaling_sens, global_norm, throughput_info)
-            if self.tensor_writer is not None:
-                self.tensor_writer.add_scalar('learning-rate', float(current_lr), global_step=global_step)
-                self.tensor_writer.add_scalar('learning-rate vs samples', float(current_lr),
-                                              global_step=global_step * self.global_batch_size)
         else:
             logger.info("{ Epoch:[%3d/%3d], step:[%5d/%5d], " + loss_info + separate_loss +
                         "per_step_time: %dms, overflow cond: %s, loss_scale: %s, global_norm: %s%s",
@@ -763,43 +710,10 @@ class MFLossMonitor(Callback):
         show_str = f"|{bar:<50}|"
         logger.info("  %4.1f%% %s %.5f samples/s/p  %s }", percent, show_str, throughput,
                     timedelta(seconds=int(time_remain)))
-        # log grouped lr info if enabled
-        _log_grouped_lr_info()
 
-        # write tensorboard
-        if self.tensor_writer is not None:
-            self.tensor_writer.add_scalar('batch-size', self.global_batch_size, global_step=global_step)
-            self.tensor_writer.add_scalar('batch-size vs samples', self.global_batch_size,
-                                          global_step=global_step * self.global_batch_size)
-            self.tensor_writer.add_scalar('loss', loss, global_step=global_step)
-            self.tensor_writer.add_scalar('loss vs samples', loss,
-                                          global_step=global_step * self.global_batch_size)
-            if self.tensorboard.get('log_loss_scale_to_tensorboard', False):
-                self.tensor_writer.add_scalar('loss-scale', scaling_sens, global_step=global_step)
-                self.tensor_writer.add_scalar('loss-scale vs samples', scaling_sens,
-                                              global_step=global_step * self.global_batch_size)
-            self.tensor_writer.add_scalar('grad-norm', global_norm, global_step=global_step)
-            self.tensor_writer.add_scalar('grad-norm vs samples', global_norm,
-                                          global_step=global_step * self.global_batch_size)
-            if self.tensorboard.get('log_timers_to_tensorboard', False):
-                self.tensor_writer.add_scalar('iteration-time', int(per_step_seconds),
-                                              global_step=global_step)
-                self.tensor_writer.add_scalar('iteration-time vs samples', int(per_step_seconds),
-                                              global_step=global_step * self.global_batch_size)
-                self.tensor_writer.add_scalar('throughput', throughput, global_step=global_step)
-                seconds_per_day = 86400
-                billion_samples_per_day = throughput * get_group_size() * seconds_per_day / 1e9
-                self.tensor_writer.add_scalar('B-samples-per-day', billion_samples_per_day, global_step=global_step)
-                self.tensor_writer.add_scalar('throughput vs samples', throughput,
-                                              global_step=global_step * self.global_batch_size)
-            if self.print_separate_loss:
-                self.tensor_writer.add_scalar('lm-loss', main_loss, global_step=global_step)
-                if self.is_mtp_model:
-                    self.tensor_writer.add_scalar('mtp-loss', mtp_loss, global_step=global_step)
-                if self.is_moe_model:
-                    self.tensor_writer.add_scalar('load-balancing-loss', extra_loss, global_step=global_step)
-                if np.all(indexer_loss > 0):
-                    self.tensor_writer.add_scalar('indexer-loss', indexer_loss, global_step=global_step)
+
+    # pylint: enable=unused-argument
+
 
 @MindFormerRegister.register(MindFormerModuleType.CALLBACK)
 class TrainingStateMonitor(Callback):
@@ -818,38 +732,38 @@ class TrainingStateMonitor(Callback):
               Must be `bool`.  Default: `False`
 
             - local_norm_format: Determine where to display the local norm.
-              Should be a `str` in ['tensorboard', 'log'] (mean that write data to tensorboard or log file),
+              Should be a `str` in ['log'] (mean that write data to the log or log file),
               or a `list` containing them, or ``None``. Only params specified will be monitored.
               may cause a large amount of print info if 'log' is selected.
               Set to ``None`` to ignore this metric. Default: ``None``.
 
             - device_local_norm_format: Determine where to display the device local norm.
-              Should be a `str` in ['tensorboard', 'log'] (mean that write data to tensorboard or log file),
+              Should be a `str` in ['log'] (mean that write data to the log or log file),
               or a `list` containing them, or ``None``. Set to ``None`` to ignore this metric. Default: ``None``.
 
             - local_loss_format: Determine where to display the local loss.
-              Should be a `str` in ['tensorboard', 'log'] (mean that write data to tensorboard or log file),
+              Should be a `str` in ['log'] (mean that write data to the log or log file),
               or a `list` containing them, or ``None``. Set to ``None`` to ignore this metric.
               Default: ``None``.
 
             - device_local_loss_format: Determine where to display the device local loss.
-              Should be a `str` in ['tensorboard', 'log'] (mean that write data to tensorboard or log file),
+              Should be a `str` in ['log'] (mean that write data to the log or log file),
               or a `list` containing them, or ``None``. Set to ``None`` to ignore this metric.
               Default: ``None``.
 
             - optimizer_state_format: Determine where to display the optimizer state.
-              Should be a `str` in ['tensorboard', 'log'] (mean that write data to tensorboard or log file),
+              Should be a `str` in ['log'] (mean that write data to the log or log file),
               or a `list` containing them, or ``None``. Only the optimizer state of params specified
               will be monitored, may cause a large amount of print info if 'log' is selected.
               Set to ``None`` to ignore this metric. Default: ``None``.
 
             - weight_state_format: Determine where to display the weight L2-norm.
-              Should be a `str` in ['tensorboard', 'log'] (mean that write data to tensorboard or log file),
+              Should be a `str` in ['log'] (mean that write data to the log or log file),
               or a `list` containing them, or ``None``. Set to ``None`` to ignore this metric.
               Default: ``None``.
 
             - throughput_baseline: The model throughput baseline to calculate linearity. Must be a positive number.
-              Will be displayed both to tensorboard and log. Set to ``None`` to ignore this metric. Default: ``None``.
+              Will be displayed both to the log and log. Set to ``None`` to ignore this metric. Default: ``None``.
 
             - print_struct: Whether to print the structure of model. If ``True``, callback will print the names of all
               trainable params at the first step and then quit training process. Default: ``False``.
@@ -906,8 +820,7 @@ class TrainingStateMonitor(Callback):
         self.embedding_size = embedding_size
         self.use_local_norm = use_local_norm
         self.device_num = get_real_group_size()
-        self.tensor_writer = get_tensorboard_writer()
-        self.outputer = {'tensorboard': self._to_tensorboard, 'log': self._to_log}
+        self.outputer = {'log': self._to_log}
         self._init_config(config)
         self.dump_path = None
         self.check_for_nan_in_loss_and_grad = check_for_nan_in_loss_and_grad
@@ -1086,7 +999,7 @@ class TrainingStateMonitor(Callback):
         """calculate throughput_linearity"""
         throughput = self.global_batch_size / self.device_num / (per_step_seconds / 1000)
         linearity = throughput / self.throughput_baseline
-        self._output('throughput_linearity', linearity, cb_params.cur_step_num, ['log', 'tensorboard'])
+        self._output('throughput_linearity', linearity, cb_params.cur_step_num, ['log'])
 
     def _calc_device_local_loss(self, cb_params):
         """calculate device local loss"""
@@ -1312,22 +1225,18 @@ class TrainingStateMonitor(Callback):
         """Check the validation of formats in config"""
         if getattr(self, attr):
             if not isinstance(getattr(self, attr), (str, list)):
-                raise TypeError(f"The value of {attr} should be a `str` in 'tensorboard' or 'log', "
+                raise TypeError(f"The value of {attr} should be a `str` in 'log', "
                                 f"or a list containing them, or None, but get type {type(getattr(self, attr))}")
             if isinstance(getattr(self, attr), str):
                 setattr(self, attr, set([getattr(self, attr)]))
             else:
                 setattr(self, attr, set(getattr(self, attr)))
-            diff = getattr(self, attr) - {'tensorboard', 'log'}
+            diff = getattr(self, attr) - {'log'}
             if diff:
-                raise ValueError(f"The value of {attr} should be a `str` in 'tensorboard' or 'log', "
+                raise ValueError(f"The value of {attr} should be a `str` in 'log', "
                                  f"or a list containing them, or None, but get unexpected value {diff}")
         else:
             setattr(self, attr, None)
-        if self.tensor_writer is None and getattr(self, attr):
-            logger.warning("Tensorboard config is unset. '%s' will use 'log' only.", attr)
-            getattr(self, attr).discard('tensorboard')
-            getattr(self, attr).add('log')
 
     def _parse_step(self):
         """record the finish dump id of each step"""
@@ -1352,7 +1261,7 @@ class TrainingStateMonitor(Callback):
             self.dump_key[cur_steps + i] = step_id
 
     def _dump_data_in_step(self, global_step):
-        """write the dumped data each step to tensorboard"""
+        """write the dumped data each step to the log"""
 
         def match_pattern(pattern, filename):
             name, _ = os.path.splitext(os.path.basename(filename))
@@ -1399,17 +1308,15 @@ class TrainingStateMonitor(Callback):
             self.dump_step += self.step_interval
 
     def _dump_local_loss(self, local_losses):
-        """write the local loss to log/tensorboard"""
+        """write the local loss to log"""
         # log local loss of each micro
         for loss_tag, loss_list in local_losses.items():
             if 'log' in self.local_loss_format:
                 for local_loss in loss_list:
                     self._output(f'micro_local_{loss_tag}_loss', local_loss, self.dump_step, ['log'])
-            if 'tensorboard' in self.local_loss_format:
-                self._output(f'local_{loss_tag}_loss', np.mean(loss_list), self.dump_step, ['tensorboard'])
 
     def _dump_max_attention_logit(self, cb_params):
-        """write the max attention logit to log/tensorboard"""
+        """write the max attention logit to log"""
         network = cb_params.train_network
         network = get_real_models(network)
         params = network.get_max_attention_logit()
@@ -1424,11 +1331,6 @@ class TrainingStateMonitor(Callback):
             tag = f"max_attention_logit/{param_name}"
             if 'log' in self.max_attention_logit_format:
                 self._output(tag, v.tolist(), step, ['log'])
-            if 'tensorboard' in self.max_attention_logit_format:
-                tp_id = get_rank() // self.tensor_model_parallel_size
-                head_start = tp_id * len(v)
-                data = {f"head_{head_start + i}": max_attention_logit for i, max_attention_logit in enumerate(v)}
-                self._output(tag, data, step, ['tensorboard'])
 
             vals.extend(v)
 
@@ -1439,7 +1341,7 @@ class TrainingStateMonitor(Callback):
             self._output('max_attention_logit/max', max_v, step, self.max_attention_logit_format)
 
     def _dump_optimizer_state(self, cb_params):
-        """write the optimizer state to tensorboard"""
+        """write the optimizer state to the log"""
         optimizer = cb_params.optimizer
         if optimizer is None:
             optimizer = getattr(cb_params.network, "optimizer", None)
@@ -1481,13 +1383,6 @@ class TrainingStateMonitor(Callback):
                 continue
             os.remove(os.path.join(self.dump_path, f))
 
-    def _to_tensorboard(self, tag, data, global_step):
-        """Write data to tensorboard if possible"""
-        if self.tensor_writer is not None:
-            if isinstance(data, dict):
-                self.tensor_writer.add_scalars(tag, data, global_step=global_step)
-            else:
-                self.tensor_writer.add_scalar(tag, data, global_step=global_step)
 
     def _to_log(self, tag, data, global_step):
         """Write data to log file"""
@@ -2923,10 +2818,6 @@ class TopkBiasBalanceCallback(Callback):
         # this process is to update the expert load
         self.update_topk_bias_flag = balance_via_topk_bias
         self.gradient_accumulation_steps = gradient_accumulation_steps
-        self.write_expert_load_to_tensorboard = get_tensorboard_args()['log_expert_load_to_tensorboard']
-        self.tensor_writer = get_tensorboard_writer()
-        if self.update_topk_bias_flag and self.tensor_writer is not None and self.write_expert_load_to_tensorboard:
-            logger.info('The expert loads will be written to tensorboard.')
         self.cur_step = 0
         if self.update_topk_bias_flag:
             self.assign = P.Assign()
@@ -2948,16 +2839,7 @@ class TopkBiasBalanceCallback(Callback):
         while hasattr(network, "network"):
             network = network.network
         if hasattr(network, "update_topk_bias"):
-            expert_loads = network.update_topk_bias(self.gradient_accumulation_steps)
-            if self.tensor_writer is not None and self.write_expert_load_to_tensorboard:
-                for layer, expert_load in expert_loads:
-                    if expert_load.sum() > 0:
-                        expert_load_dict = {f"ep_{i}": load_i.asnumpy() for i, load_i in enumerate(expert_load)}
-                        self.tensor_writer.add_scalars(
-                            f"expert_load/{layer}",
-                            expert_load_dict,
-                            global_step=self.cur_step
-                        )
+            network.update_topk_bias(self.gradient_accumulation_steps)
             return
         if self.update_topk_bias_flag:
             for layer in network.model.layers:
