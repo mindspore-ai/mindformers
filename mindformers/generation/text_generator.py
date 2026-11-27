@@ -41,12 +41,8 @@ from mindformers.models.tokenization_utils import PreTrainedTokenizer
 from mindformers.generation.streamers import BaseStreamer
 from mindformers.generation.utils import softmax_with_threads, GenerateOutput, InferOutput, convert_pin
 from mindformers.tools.logger import logger
+from mindformers.tools.utils import divide
 from mindformers.tools.debug_info import DetailedLatency, Profiling
-from mindformers.parallel_core.inference.parallel_state import get_tensor_model_parallel_world_size
-from mindformers.parallel_core.inference.utils import (
-    get_tp_world_size,
-    divide,
-)
 
 __all__ = ["GenerationMixin"]
 
@@ -106,7 +102,7 @@ class GenerationMixin:
             num_heads = tansformer_config.num_attention_heads
             num_query_groups = tansformer_config.num_query_groups or num_heads
 
-            tp_group_size = get_tp_world_size()
+            tp_group_size = tansformer_config.tensor_model_parallel_size
             # When kv heads < tp size, will replicate kv heads
             num_query_groups = max(num_query_groups, tp_group_size)
 
@@ -134,7 +130,7 @@ class GenerationMixin:
                     num_query_groups_per_partition,
                     hidden_size_per_attention_head
                     )
-            use_ringmla = getattr(self, 'use_fused_mla', False) and get_tensor_model_parallel_world_size() < 16
+            use_ringmla = getattr(self, 'use_fused_mla', False) and tp_group_size < 16
             key_cache, value_cache = self._generate_kv_cache(tansformer_config, kv_cache_shape, use_ringmla)
             self.key_cache = mutable(key_cache)
             self.value_cache = mutable(value_cache) if not tansformer_config.multi_latent_attention \
