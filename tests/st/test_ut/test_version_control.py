@@ -19,13 +19,28 @@ from unittest.mock import patch
 import pytest
 
 import mindspore as ms
-import mindspore_gs
-from mindformers.version_control import (check_is_reboot_node, check_valid_mindspore_gs, check_valid_gmm_op,
-                                         is_version_python, get_norm)
+from mindformers import version_control
+from mindformers.version_control import (check_is_reboot_node, check_valid_gmm_op,
+                                         is_version_python)
 
 
 class TestCheckIsVersion:
     """Test class for testing version_control."""
+
+    def test_removed_graph_only_helpers(self):
+        """Graph-only compatibility helpers are absent after the sunset cleanup."""
+        removed_helpers = (
+            "get_dropout",
+            "get_tril",
+            "get_norm",
+            "check_valid_flash_attention",
+            "check_valid_mindspore_gs",
+            "check_moveto_op_support",
+            "check_moev3_valid",
+        )
+        for name in removed_helpers:
+            assert not hasattr(version_control, name), name
+
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
@@ -46,17 +61,6 @@ class TestCheckIsVersion:
         result = check_is_reboot_node()
         assert result is False
 
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_version(self):
-        """Test when mindspore_gs version."""
-        mindspore_gs.__version__ = "0.6.0"
-        result = check_valid_mindspore_gs()
-        assert result is True
-        mindspore_gs.__version__ = "0.5.0"
-        result = check_valid_mindspore_gs()
-        assert result is False
 
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
@@ -104,25 +108,3 @@ class TestCheckIsVersion:
         assert result is True
         result = is_version_python("3.9", "3.9.0")
         assert result is True
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_get_norm_version_ge_1_11_0(self):
-        """Test when mindspore version >= '1.11.0', should return tensor_norm1"""
-        with patch('mindspore.__version__', '1.11.0'):
-            with patch('mindformers.tools.utils.is_version_ge') as mock_is_version_ge:
-                mock_is_version_ge.return_value = True
-                norm_func = get_norm()
-                assert norm_func.__name__ == 'tensor_norm1' or norm_func.__code__.co_varnames[:5] == (
-                'input_tensor', 'tensor_ord', 'dim', 'keepdim', 'dtype')
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_get_norm_version_lt_1_11_0(self):
-        """Test when mindspore version < '1.11.0', should return tensor_norm2"""
-        with patch('mindspore.__version__', '1.10.0'):
-            with patch('mindformers.tools.utils.is_version_ge') as mock_is_version_ge:
-                mock_is_version_ge.return_value = False
-                norm_func = get_norm()
-                assert norm_func.__name__ == 'tensor_norm2' or norm_func.__defaults__[0] == 2
