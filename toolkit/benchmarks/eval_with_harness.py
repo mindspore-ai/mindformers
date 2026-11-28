@@ -43,7 +43,6 @@ from mindformers import (
 )
 from mindformers.trainer.utils import transform_and_load_checkpoint
 from mindformers.utils.file_utils import set_output_path
-from mindformers.utils.load_checkpoint_utils import get_load_path_after_hf_convert
 
 eval_logger = utils.eval_logger
 
@@ -192,8 +191,6 @@ class MFLM(TemplateLM):
         if not config.load_checkpoint:
             raise Exception("There is no model ckpt in the model directory.")
         eval_logger.info("----------------Load checkpoint----------------")
-        ms_safetensors_path = get_load_path_after_hf_convert(config, self._model)
-        config.load_checkpoint = ms_safetensors_path
         seq_length = config.model.model_config.seq_length
         input_ids = Tensor(shape=(self.batch_size, seq_length), dtype=mindspore.int32, init=initializer.One())
         infer_data = self._model.prepare_inputs_for_predict_layout(input_ids)

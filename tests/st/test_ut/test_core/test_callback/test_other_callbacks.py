@@ -185,11 +185,8 @@ class TestTopkBiasBalanceCallback:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindspore.get_auto_parallel_context')
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer')
-    @patch('mindformers.core.callback.callback.get_tensorboard_args')
-    def test_update_topk_bias(self, mock_args, mock_writer, mock_get_parallel):
+    def test_update_topk_bias(self, mock_get_parallel):
         """Test topk bias update functionality"""
-        mock_args.return_value = {'log_expert_load_to_tensorboard': False}
         mock_get_parallel.return_value = 1  # pipeline stages
 
         # We need to mock P.Assign etc, which are used in __init__
@@ -276,27 +273,6 @@ class TestMoEDropRateCallback:
             # This should not raise any errors
             callback.on_train_step_end(run_context)
 
-
-class TestTopkBiasBalanceCallbackExtended:
-    """Extended tests for TopkBiasBalanceCallback"""
-
-    @patch('mindformers.core.callback.callback.get_tensorboard_args',
-           return_value={'log_expert_load_to_tensorboard': True})
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    def test_log_expert_load_to_tensorboard(self, *mocks):
-        """Test logging expert load to tensorboard"""
-
-        callback = TopkBiasBalanceCallback(
-            balance_via_topk_bias=False,
-            topk_bias_update_rate=0.01,
-            expert_num=8,
-            micro_batch_num=2,
-            gradient_accumulation_steps=4
-        )
-
-        assert callback.tensor_writer is not None
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])

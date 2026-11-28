@@ -35,7 +35,6 @@ from mindspore.common.file_system import mindio_preload, set_mindio_server_info
 from mindformers.checkpoint.utils import is_hf_checkpoint
 from mindformers.tools.logger import logger
 from mindformers.tools.utils import get_real_rank
-from mindformers.utils.load_checkpoint_utils import CkptFormat, load_checkpoint_with_safetensors, get_last_checkpoint
 from mindformers.tools.register import MindFormerConfig
 from mindformers.tools.utils import (
     replace_rank_id_in_ckpt_name,
@@ -315,6 +314,19 @@ def config2dict(config):
     return new_dict
 
 
+def get_last_checkpoint(checkpoint_dir, ckpt_format='ckpt'):
+    """Return the most recently modified weight file in a legacy rank directory."""
+    if not os.path.isdir(checkpoint_dir):
+        return None
+    files = [
+        os.path.join(checkpoint_dir, name)
+        for name in os.listdir(checkpoint_dir)
+        if name.endswith('.' + ckpt_format)
+        and os.path.isfile(os.path.join(checkpoint_dir, name))
+    ]
+    return max(files, key=os.path.getmtime) if files else None
+
+
 def get_distribute_checkpoint_path(checkpoint_dir, rank_id=None, ckpt_format='ckpt'):
     """Helper function to get the checkpoint path based on rank_id and checkpoint directory."""
     if os.path.isdir(checkpoint_dir):
@@ -440,76 +452,18 @@ def is_hyper_param_existed_in_sf_dir(checkpoint_dir, load_ckpt_format):
     return load_ckpt_format == 'safetensors' and os.path.exists(os.path.join(checkpoint_dir, 'hyper_param.safetensors'))
 
 
-def transform_and_load_checkpoint(config, model, network, dataset, optimizer=None, do_eval=False, do_predict=False):
-    """
-    load checkpoint into net, transform checkpoint if transform is True
-    1. build net if parallel mode is auto_parallel
-    2. get strategy
-    3. make softlink of input path
-    4. transform checkpoint if need
-    5. load ckpt
-    """
-    # check checkpoint config valid
-    check_checkpoint_config_valid(config)
+def transform_and_load_checkpoint(
+        config, model, network, dataset, optimizer=None, do_eval=False, do_predict=False):  # pylint: disable=unused-argument
+    """Load weights using the shared dynamic graph checkpoint implementation."""
+    from mindformers.checkpoint.checkpoint import load_checkpoint as load_dynamic_checkpoint, load_hf_checkpoint
 
-    # load safetensors process
-    if not config.only_save_strategy and config.load_ckpt_format == CkptFormat.SAFETENSORS.value:
-        load_checkpoint_with_safetensors(config, model, network, dataset, do_eval=do_eval,
-                                         do_predict=do_predict, optimizer=optimizer)
-        return
-
-    if (not config.auto_trans_ckpt and not config.only_save_strategy and
-            check_path_include_total_ckpt(config.checkpoint.load_path)):
-        load_ckpt(config, network, optimizer=optimizer)
-        return
-
-    logger.warning(".ckpt file loading mode will be offline in June 2025.Recommend loading .safetensors file")
-    # load ckpt process
-    checkpoint_future = None
-    # judge whether to enable load checkpoint and model build in parallel
-    if config.load_ckpt_async:
-        if config.auto_trans_ckpt:
-            logger.info("The configuration of 'load_ckpt_async=True' will not "
-                        "take effect since 'auto_trans_ckpt=True'.")
-        elif config.only_save_strategy:
-            logger.info("Only_save_strategy is True, load ckpt async will not be performed.")
-        else:
-            logger.info(".........Start loading checkpoint async.........")
-            checkpoint_future = get_load_checkpoint_result(config)
-
-    if context.get_auto_parallel_context('parallel_mode') in ['semi_auto_parallel', 'auto_parallel',
-                                                              'hybrid_parallel']:
-        # build net if parallel mode is auto_parallel
-
-        if config.only_save_strategy:
-            logger.info("Only_save_strategy is True, model.compile() finished, system exit! ")
-            sys.exit(0)
-
-    elif config.only_save_strategy:
-        logger.info("only_save_strategy is True, "
-                    "but stand_alone and data_parallel mode do not have strategy file, system exit! ")
-        sys.exit(0)
-
-    if config.auto_trans_ckpt:
-        logger.warning("Note that you are using auto_trans func for .ckpt files. OOM error may occur when in "
-                       "large scale clusters. Recommend using safetensors files.")
-        is_share_disk = check_shared_disk(config.output_dir)
-        logger.info("%s is_share_disk: %r", os.path.abspath(config.output_dir), is_share_disk)
-        transform_process_num = config.transform_process_num if config.transform_process_num else 1
-        transform_by_rank = config.transform_by_rank if config.transform_by_rank else False
-        npu_num_per_node = config.npu_num_per_node \
-            if config.npu_num_per_node else get_device_num_per_node()
-        transform_ckpt = TransformCkpt(auto_trans_ckpt=True,
-                                       transform_process_num=transform_process_num,
-                                       transform_by_rank=transform_by_rank,
-                                       npu_num_per_node=npu_num_per_node)
-        config.checkpoint.load_path = transform_ckpt(
-            src_checkpoint=config.checkpoint.load_path,
-            src_strategy=config.src_strategy_path_or_dir
-        )
-
-    # load ckpt
-    load_ckpt(config, network, optimizer=optimizer, model=model, future=checkpoint_future)
+    if config.auto_trans_ckpt or config.only_save_strategy:
+        raise ValueError("Static strategy generation and auto_trans_ckpt have been removed.")
+    checkpoint_path = config.checkpoint.load_path
+    if os.path.isdir(checkpoint_path) and is_hf_checkpoint(checkpoint_path):
+        load_hf_checkpoint(checkpoint_path, network)
+    else:
+        load_dynamic_checkpoint(checkpoint_path, network, optimizer=optimizer)
 
 
 def check_checkpoint_config_valid(config):
@@ -522,7 +476,7 @@ def check_checkpoint_config_valid(config):
         raise FileNotFoundError(err_msg)
 
     # check valid format
-    if config.load_ckpt_format is not None and config.load_ckpt_format not in CkptFormat.support_type():
+    if config.load_ckpt_format is not None and config.load_ckpt_format not in ('ckpt', 'safetensors'):
         err_msg = ("config.load_ckpt_format only support for 'ckpt' or 'safetensors', "
                    f"but got {config.load_ckpt_format}.")
         logger.error(err_msg)

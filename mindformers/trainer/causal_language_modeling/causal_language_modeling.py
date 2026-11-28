@@ -29,7 +29,6 @@ from mindformers.tools.register import MindFormerRegister, MindFormerModuleType,
 from mindformers.tools.check_rules import check_rules
 from mindformers.models.auto import AutoModel
 from mindformers.mindformer_book import MindFormerBook
-from mindformers.utils.load_checkpoint_utils import get_load_path_after_hf_convert
 
 from ..training_args import TrainingArguments
 from ..base_trainer import BaseTrainer

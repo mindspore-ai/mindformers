@@ -24,7 +24,6 @@ from mindformers.modules.transformer.transformer import (
     TransformerOpParallelConfig,
 )
 from mindformers.tools.logger import logger
-from mindformers.utils.file_utils import set_strategy_save_path
 from mindformers.parallel_core.inference.parallel_state import initialize_model_parallel
 
 
@@ -87,7 +86,6 @@ class ParallelOperator:
         device_num = get_group_size()
         self.parallel_ctx['device_num'] = device_num
         context.reset_auto_parallel_context()
-        set_strategy_save_path(self.parallel_ctx)
         self._set_ms_auto_parallel_context(**self.parallel_ctx)
         self._set_ms_parallel()
         self._set_manmul_parallel()

@@ -16,7 +16,6 @@
 import os
 import shutil
 
-from mindspore import context
 from mindspore._checkparam import args_type_check
 
 from mindformers.tools.logger import logger
@@ -29,7 +28,6 @@ from mindformers.tools.utils import (
     get_output_root_path,
     get_real_group_size,
     get_device_num_per_node,
-    get_remote_save_url,
     check_shared_disk,
     is_main_rank
 )
@@ -48,21 +46,6 @@ def set_output_path(path):
     expanduser_path = os.path.expanduser(path)
     os.environ['LOCAL_DEFAULT_PATH'] = os.path.realpath(expanduser_path)
     logger.info(f"set output path to '{os.path.realpath(expanduser_path)}'")
-
-
-def set_strategy_save_path(config):
-    """set strategy path"""
-    rank_id = get_real_rank()
-    strategy_ckpt_save_dir = os.path.join(get_output_root_path(), "strategy")
-    os.makedirs(strategy_ckpt_save_dir, exist_ok=True)
-    set_safe_mode_for_file_or_dir(strategy_ckpt_save_dir)
-
-    strategy_ckpt_save_file = config.get('strategy_ckpt_save_file', "ckpt_strategy.ckpt")
-    if not strategy_ckpt_save_file.endswith(f"_rank_{rank_id}.ckpt"):
-        strategy_name = os.path.basename(strategy_ckpt_save_file).replace(".ckpt", f"_rank_{rank_id}.ckpt")
-        config['strategy_ckpt_save_file'] = os.path.join(strategy_ckpt_save_dir, strategy_name)
-        context.set_auto_parallel_context(strategy_ckpt_save_file=config['strategy_ckpt_save_file'])
-        logger.info(f"set strategy path to '{config['strategy_ckpt_save_file']}'")
 
 
 def set_checkpoint_save_path():
@@ -174,39 +157,3 @@ def delete_file(file_path):
     else:
         if os.path.exists(file_path):
             os.remove(file_path)
-
-
-def clear_auto_trans_output(load_checkpoint=None, src_strategy_path_or_dir=None, load_ckpt_format='ckpt'):
-    """
-    Clear transformed_checkpoint and strategy folders based on the specified checkpoint format.
-
-    Args:
-        load_checkpoint (str, optional): Path to the checkpoint file/directory to load.
-            If the target folder path matches this value, a ValueError is raised. Defaults to None.
-        src_strategy_path_or_dir (str, optional): Path to the source strategy file/directory.
-            If the target folder path matches this value, a ValueError is raised. Defaults to None.
-        load_ckpt_format (str, optional): Format of the checkpoint file. Supports 'ckpt' and 'safetensors'.
-            Determines which transformed checkpoint folder to clear. Defaults to 'ckpt'.
-
-    Raises:
-        ValueError: If `load_ckpt_format` is not one of the supported values ('ckpt' or 'safetensors').
-        ValueError: If the resolved folder path (strategy or transformed/unified checkpoint) is the same as
-            `load_checkpoint` or `src_strategy_path_or_dir`. This prevents overwriting critical input data.
-    """
-    if load_ckpt_format not in ('ckpt', 'safetensors'):
-        raise ValueError(f"Invalid checkpoint format '{load_ckpt_format}'. "
-                         "Only 'ckpt' and 'safetensors' formats are supported.")
-
-    folder_list = ["strategy", "transformed_checkpoint"] if load_ckpt_format == 'ckpt' \
-        else ["strategy", "unified_checkpoint"]
-    for folder in folder_list:
-        if check_in_modelarts():
-            folder_path = os.path.join(get_remote_save_url(), folder)
-        else:
-            folder_path = os.path.join(get_output_root_path(), folder)
-        if os.path.realpath(folder_path) in (load_checkpoint, src_strategy_path_or_dir):
-            raise ValueError(
-                "./transformed_checkpoint or ./strategy with given config.output_dir is same as "
-                "load_checkpoint or src_strategy_path_or_dir which is not allowed when auto_trans is True."
-                "Please move it to a different location or specify a different output folder.")
-        remake_folder(folder_path, permissions=0o750)

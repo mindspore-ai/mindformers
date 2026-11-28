@@ -41,8 +41,7 @@ class TestTrainingStateMonitor:
 
         with patch('mindformers.core.callback.callback.context.get_auto_parallel_context',
                    side_effect=mock_get_context), \
-                patch('mindformers.core.callback.callback.get_real_group_size', return_value=1), \
-                patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None):
+                patch('mindformers.core.callback.callback.get_real_group_size', return_value=1):
             self.monitor = TrainingStateMonitor(
                 origin_epochs=10,
                 dataset_size=100,
@@ -152,7 +151,6 @@ class TestTrainingStateMonitorExtended:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     def test_global_norm_spike_detection(self, *mocks):
         """Test global norm spike detection"""
 
@@ -183,7 +181,6 @@ class TestTrainingStateMonitorExtended:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=1)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     @patch('mindformers.core.callback.callback.get_real_rank', return_value=0)
     def test_dump_path_initialization(self, *mocks):
         """Test dump_path initialization"""
@@ -211,7 +208,6 @@ class TestTrainingStateMonitorAbnormalGlobalNorm:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     @patch('mindformers.core.callback.callback.get_rank', return_value=0)
     @patch('mindformers.core.callback.callback.barrier_world')
     @patch('mindformers.core.callback.callback.ms.runtime.synchronize')
@@ -265,7 +261,6 @@ class TestTrainingStateMonitorAbnormalGlobalNorm:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     @patch('mindformers.core.callback.callback.logger')
     @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
     def test_abnormal_global_norm_check_use_skip_data(self, mock_context, mock_logger, *mocks):
@@ -317,7 +312,6 @@ class TestTrainingStateMonitorAbnormalGlobalNorm:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
     def test_abnormal_global_norm_check_reset_count(self, mock_context, *mocks):
         """Test that global_norm_spike_count resets when norm is normal"""
@@ -368,95 +362,8 @@ class TestTrainingStateMonitorAbnormalGlobalNorm:
 class TestTrainingStateMonitorCalcMethods:
     """Test TrainingStateMonitor calculation methods"""
 
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback._get_weight_norm', return_value=2.5)
-    @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
-    def test_calc_weight_state(self, mock_context, mock_get_weight_norm, *mocks):
-        """Test _calc_weight_state method"""
 
-        config = {
-            'weight_state_format': ['log', 'tensorboard']
-        }
 
-        monitor = TrainingStateMonitor(
-            origin_epochs=10,
-            dataset_size=100,
-            config=config
-        )
-
-        cb_params = Mock()
-        cb_params.cur_step_num = 5
-        cb_params.network = Mock()
-        cb_params.network.network = Mock()
-
-        monitor._calc_weight_state(cb_params)
-
-        mock_get_weight_norm.assert_called_once()
-        monitor.tensor_writer.add_scalar.assert_called()
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
-    def test_calc_throughput_linearity(self, mock_context, *mocks):
-        """Test _calc_throughput_linearity method"""
-
-        config = {
-            'throughput_baseline': 100.0
-        }
-
-        monitor = TrainingStateMonitor(
-            origin_epochs=10,
-            dataset_size=100,
-            config=config,
-            global_batch_size=32
-        )
-
-        cb_params = Mock()
-        cb_params.cur_step_num = 5
-
-        # per_step_seconds = 100ms
-        monitor._calc_throughput_linearity(cb_params, 100.0)
-
-        # throughput = 32 / 8 / (100/1000) = 4 / 0.1 = 40
-        # linearity = 40 / 100 = 0.4
-        monitor.tensor_writer.add_scalar.assert_called()
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback.get_device_local_loss')
-    @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
-    def test_calc_device_local_loss(self, mock_context, mock_get_loss, *mocks):
-        """Test _calc_device_local_loss method"""
-
-        config = {
-            'device_local_loss_format': ['log', 'tensorboard']
-        }
-
-        monitor = TrainingStateMonitor(
-            origin_epochs=10,
-            dataset_size=100,
-            config=config
-        )
-
-        # Mock device local loss
-        mock_loss_tensor = Mock()
-        mock_loss_tensor.asnumpy.return_value = np.array(0.5)
-        mock_get_loss.return_value = {'lm': mock_loss_tensor}
-
-        cb_params = Mock()
-        cb_params.cur_step_num = 5
-
-        monitor._calc_device_local_loss(cb_params)
-
-        mock_get_loss.assert_called_once()
-        monitor.tensor_writer.add_scalar.assert_called()
 
 
 class TestTrainingStateMonitorStableRank:
@@ -465,7 +372,6 @@ class TestTrainingStateMonitorStableRank:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.ms.runtime.empty_cache')
     @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
     def test_do_stable_rank(self, mock_context, mock_empty_cache, *mocks):
@@ -499,7 +405,6 @@ class TestTrainingStateMonitorStableRank:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.context.get_auto_parallel_context')
     def test_calc_stable_rank_standalone(self, mock_get_context, *mocks):
         """Test _calc_stable_rank in standalone mode"""
@@ -546,7 +451,6 @@ class TestTrainingStateMonitorStableRank:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.context.get_auto_parallel_context')
     def test_calc_stable_rank_parallel_no_aggregation(self, mock_get_context, *mocks):
         """Test _calc_stable_rank in parallel mode without aggregation"""
@@ -596,7 +500,6 @@ class TestTrainingStateMonitorStableRank:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.context.get_auto_parallel_context')
     @patch('mindformers.core.callback.callback.Tensor')
     @patch('mindformers.core.callback.callback._get_merged_param_data')
@@ -662,7 +565,6 @@ class TestTrainingStateMonitorCheckSrTarget:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=None)
     @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
     def test_check_sr_target_match(self, mock_context, *mocks):
         """Test _check_sr_target with matching pattern"""
@@ -695,82 +597,7 @@ class TestTrainingStateMonitorCheckSrTarget:
 class TestTrainingStateMonitorPrintStableRank:
     """Test TrainingStateMonitor._print_stable_rank and related methods"""
 
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback._get_stable_rank')
-    @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
-    def test_print_stable_rank_2d_tensor(
-            self, mock_context, mock_get_stable_rank,
-            mock_tensorboard, mock_group_size):
-        """Test _print_stable_rank with 2D tensor"""
 
-        mock_get_stable_rank.return_value = (2.5, 3.0)
-
-        config = {
-            'stable_rank_config': {
-                'format': ['log', 'tensorboard'],
-                'step_interval': 10
-            }
-        }
-
-        monitor = TrainingStateMonitor(
-            origin_epochs=10,
-            dataset_size=100,
-            config=config
-        )
-
-        # Create a 2D mock parameter
-        mock_param = Mock()
-        mock_param.ndim = 2
-        mock_param.asnumpy.return_value = np.random.randn(10, 10)
-
-        monitor._print_stable_rank('test_layer', mock_param, 10)
-
-        mock_get_stable_rank.assert_called_once()
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback._get_stable_rank')
-    @patch('mindformers.core.callback.callback.context.get_auto_parallel_context', return_value=1)
-    @patch('mindformers.core.callback.callback.logger')
-    def test_print_stable_rank_3d_moe_all_mode(self, mock_logger, mock_context, mock_get_stable_rank,
-                                               mock_tensorboard, mock_group_size):
-        """Test _print_stable_rank with 3D tensor in MoE 'all' mode"""
-
-        mock_get_stable_rank.return_value = (
-            np.array([2.5, 2.6, 2.7]),
-            np.array([3.0, 3.1, 3.2])
-        )
-
-        config = {
-            'stable_rank_config': {
-                'format': ['log'],
-                'step_interval': 10,
-                'moe_show_mode': 'all'
-            }
-        }
-
-        monitor = TrainingStateMonitor(
-            origin_epochs=10,
-            dataset_size=100,
-            config=config
-        )
-
-        # Mock the _output method to avoid actual output operations
-        monitor._output = Mock()
-
-        # Create a 3D mock parameter (for MoE)
-        mock_param = Mock()
-        mock_param.ndim = 3
-        mock_param.asnumpy.return_value = np.random.randn(3, 10, 10)
-
-        monitor._print_stable_rank('moe_layer', mock_param, 10)
-
-        mock_get_stable_rank.assert_called_once()
 
 
 class TestTrainingStateMonitorDumpMethods:
@@ -779,7 +606,6 @@ class TestTrainingStateMonitorDumpMethods:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.get_real_rank', return_value=0)
     @patch('mindformers.core.callback.callback.glob.glob', return_value=[])
     def test_parse_step_no_files(self, mock_glob, mock_rank, *mocks):
@@ -818,7 +644,6 @@ class TestTrainingStateMonitorDumpMethods:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.get_real_rank', return_value=0)
     @patch('mindformers.core.callback.callback.os.listdir', return_value=[])
     def test_dump_data_in_step_empty(self, mock_listdir, mock_rank, *mocks):
@@ -854,54 +679,10 @@ class TestTrainingStateMonitorDumpMethods:
         # Should not raise error with empty directory
         monitor._dump_data_in_step(1)
 
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
-    @patch('mindformers.core.callback.callback.get_real_rank', return_value=0)
-    def test_dump_local_loss(self, mock_rank, *mocks):
-        """Test _dump_local_loss method"""
-
-        config = {
-            'local_loss_format': ['log', 'tensorboard']
-        }
-
-        # Mock both get_auto_parallel_context and context.get_auto_parallel_context
-        def get_context_side_effect(key):
-            if key == "dump_local_norm_path":
-                return None
-            if key == "pipeline_stages":
-                return 1
-            return None
-
-        with patch('mindformers.core.callback.callback.get_auto_parallel_context',
-                   side_effect=get_context_side_effect), \
-                patch('mindformers.core.callback.callback.context.get_auto_parallel_context',
-                      side_effect=get_context_side_effect):
-
-            monitor = TrainingStateMonitor(
-                origin_epochs=10,
-                dataset_size=100,
-                config=config
-            )
-
-        monitor.dump_step = 10
-        monitor._output = Mock()
-
-        local_losses = {
-            'main': [np.array(0.5), np.array(0.6)],
-            'aux': [np.array(0.1), np.array(0.2)]
-        }
-
-        monitor._dump_local_loss(local_losses)
-
-        # Should call _output for each loss
-        assert monitor._output.call_count > 0
 
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.get_real_rank', return_value=0)
     @patch('mindformers.core.callback.callback.get_rank', return_value=0)
     def test_dump_max_attention_logit(self, mock_get_rank, mock_real_rank, *mocks):
@@ -964,7 +745,6 @@ class TestTrainingStateMonitorDumpMethods:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.get_real_rank', return_value=0)
     @patch('mindformers.core.callback.callback._get_optimizer_state',
            return_value={'layer.weight': 2.5})
@@ -1012,7 +792,6 @@ class TestTrainingStateMonitorDumpMethods:
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu
     @patch('mindformers.core.callback.callback.get_real_group_size', return_value=8)
-    @patch('mindformers.core.callback.callback.get_tensorboard_writer', return_value=Mock())
     @patch('mindformers.core.callback.callback.get_real_rank', return_value=0)
     @patch('mindformers.core.callback.callback.get_output_root_path',
            return_value='/tmp/test_output')
