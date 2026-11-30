@@ -19,8 +19,6 @@ from mindspore import context
 import numpy as np
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.pynative.layers.layer_norm import get_norm_cls as get_pynative_norm_cls
-from mindformers.parallel_core.training_graph.transformer.norm import get_norm_cls as get_graph_norm_cls
-from mindformers.parallel_core.training_graph.device_matrix import layout
 from .data_gen_utils import get_init_params
 
 
@@ -31,13 +29,12 @@ class TestFusedNorm:
     def setup_method(self):
         """Setup method to prepare test environment"""
         init_params = get_init_params()
-        # Create only one float32 input, will be cast to appropriate dtype in run_norm_in_mode
+        # Use the same deterministic input for the layer and NumPy reference.
         self.inputs = ms.Tensor(init_params.get("inputs"), dtype=ms.float32)
 
-    def run_norm_in_mode(self, normalization: str, mode: int, dtype: str, hidden_size=32):
-        """Helper function to run norm in specific mode and return output"""
-        # Set execution mode
-        context.set_context(mode=mode)
+    def run_norm(self, normalization: str, dtype: str, hidden_size=32):
+        """Run the PyNative layer and return its output and numerical reference."""
+        context.set_context(mode=context.PYNATIVE_MODE)
 
         # Update config with current dtype - both params_dtype and layernorm_compute_dtype are set to the same value
         config = TransformerConfig(
@@ -47,24 +44,9 @@ class TestFusedNorm:
             num_layers=1,
             num_attention_heads=2
         )
-        layout.init_layout(config)
-
-        # Use appropriate norm implementation based on mode
-        if mode == context.PYNATIVE_MODE:  # Dynamic graph mode
-            # Get norm class and create instance
-            norm_cls = get_pynative_norm_cls(normalization=normalization, fused_norm=True)
-            norm = norm_cls(
-                dim=hidden_size,
-                compute_dtype=config.layernorm_compute_dtype
-            )
-            norm.reset_parameter()
-        else:  # Static graph mode
-            # Get norm factory class and create instance
-            norm_factory = get_graph_norm_cls(fused_norm=True)
-            norm = norm_factory(
-                config=config,
-                dim=hidden_size
-            )
+        norm_cls = get_pynative_norm_cls(normalization=normalization, fused_norm=True)
+        norm = norm_cls(dim=hidden_size, compute_dtype=config.layernorm_compute_dtype)
+        norm.reset_parameter()
 
         # Use the same input, cast to appropriate dtype if needed
         # For bfloat16, cast the input to bfloat16 before passing to norm
@@ -73,31 +55,22 @@ class TestFusedNorm:
         else:
             inputs = self.inputs
 
-        # Run forward pass
-        if mode == context.PYNATIVE_MODE:
-            output = norm.construct(inputs)
+        output = norm(inputs).astype(ms.float32).asnumpy()
+        reference_input = inputs.astype(ms.float32).asnumpy()
+        if normalization == "LayerNorm":
+            centered = reference_input - reference_input.mean(axis=-1, keepdims=True)
+            reference = centered / np.sqrt((centered ** 2).mean(axis=-1, keepdims=True) + norm.eps)
         else:
-            output = norm(inputs)
-
-        # Convert to numpy array for comparison
-        return output.asnumpy()
+            reference = reference_input / np.sqrt((reference_input ** 2).mean(axis=-1, keepdims=True) + norm.eps)
+        return output, reference
 
     @pytest.mark.level0
     @pytest.mark.platform_arm_ascend910b_training
     @pytest.mark.env_onecard
     @pytest.mark.parametrize("dtype", ["float32", "bfloat16"])
     @pytest.mark.parametrize("normalization", ["LayerNorm", "RMSNorm"])
-    def test_norm_precision_between_modes(self, normalization: str, dtype: str):
-        """Test precision consistency between PYNATIVE and GRAPH modes for different dtypes"""
-        # Run in PYNATIVE mode (dynamic graph)
-        pynative_output = self.run_norm_in_mode(normalization, context.PYNATIVE_MODE, dtype)
-
-        # Run in GRAPH mode (static graph)
-        graph_output = self.run_norm_in_mode(normalization, context.GRAPH_MODE, dtype)
-
-        assert (pynative_output == graph_output).all(), (
-            f"{normalization} precision inconsistency between modes for {dtype}.\n"
-            f"PYNATIVE mode output:\n{pynative_output}\n\n"
-            f"GRAPH mode output:\n{graph_output}\n\n"
-            f"Max difference: {np.max(np.abs(pynative_output - graph_output))}"
-        )
+    def test_norm_precision(self, normalization: str, dtype: str):
+        """Compare PyNative normalization against NumPy for both compute dtypes."""
+        output, reference = self.run_norm(normalization, dtype)
+        tolerance = 1e-2 if dtype == "bfloat16" else 1e-5
+        np.testing.assert_allclose(output, reference, rtol=tolerance, atol=tolerance)

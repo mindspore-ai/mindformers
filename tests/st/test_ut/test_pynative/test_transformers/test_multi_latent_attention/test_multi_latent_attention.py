@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 import numpy as np
 from tests.utils.double_benchmark import DoubleBenchmarkStandard, DoubleBenchmarkComparator
-from tests.st.test_ut.test_parallel_core.test_training_graph.test_transformer.test_multi_latent_attention.data_gen_utils import GOLDEN_DATA, GPU_DATA
+from tests.st.test_ut.test_pynative.test_transformers.test_multi_latent_attention.data_gen_utils import GOLDEN_DATA, GPU_DATA
 from mindformers.tools.logger import logger
 from mindformers.pynative.transformers.multi_latent_attention import MultiLatentAttention
 

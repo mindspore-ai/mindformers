@@ -27,7 +27,7 @@ from mindformers.pynative.transformers.multi_latent_attention import MLASelfAtte
     MLASelfAttentionSubmodules
 from mindformers.parallel_core.transformer_config import MLATransformerConfig
 from mindformers.pynative.layers.flash_attention import FlashAttention
-from mindformers.parallel_core.training_graph.transformer.identity_op import IdentityOp
+from mindformers.pynative.layers.identity_op import IdentityOp
 from mindformers.pynative.layers.layer_norm import FusedRMSNorm
 from mindformers.pynative.layers.linear import Linear
 from mindformers.parallel_core.inference.parallel_state import initialize_model_parallel
