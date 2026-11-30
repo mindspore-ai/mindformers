@@ -178,17 +178,7 @@ model:
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
   # balance topk bias with callback
-  - type: TopkBiasBalanceCallback
-  - type: CheckpointMonitor
-    prefix: "deepseekv3"
-    save_checkpoint_steps: 100
-    keep_checkpoint_max: 1
-    integrated_save: False
-    async_save: False
-    checkpoint_format: "safetensors"  # format of checkpoint files to save
-
 # wrapper cell config
 profile: False
 profile_start_step: 5

@@ -111,13 +111,6 @@ lr_scale_factor: 256
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
-  - type: CheckpointMonitor
-    prefix: "mindformers"
-    save_checkpoint_steps: 100
-    integrated_save: True
-    async_save: False
-
 # please edit by hand.
 metric:
   type: PerplexityMetric

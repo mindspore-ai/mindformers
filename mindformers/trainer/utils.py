@@ -765,19 +765,5 @@ def convert_checkpoint_config(config):
     compatible_with_both_old_new_config(deprecated_config_configs, config, checkpoint_config,
                                               opposite_value_config)
 
-    deprecated_callback_configs = [
-        ("keep_checkpoint_max", "save_max", 5),
-        ("save_checkpoint_steps", "save_interleaved_steps", 1),
-        ("save_optimizer", "no_save_optim", True),
-        ("remove_redundancy", "save_remove_redundancy", False),
-        ("async_save", "async_save", False),
-        ("directory", "save_path", os.path.join(config.output_dir, "checkpoint")),
-        ("prefix", "prefix", "CKP"),
-    ]
-    if config.get("callbacks"):
-        for callback in config.callbacks:
-            if callback.get("type") == "CheckpointMonitor":
-                compatible_with_both_old_new_config(deprecated_callback_configs, callback, checkpoint_config,
-                                                          opposite_value_config)
     validate_checkpoint_config(checkpoint_config)
     config.checkpoint = checkpoint_config

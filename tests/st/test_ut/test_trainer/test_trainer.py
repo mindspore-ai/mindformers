@@ -101,8 +101,6 @@ sys.modules['mindformers.core.context'] = core_mock.context
 sys.modules['mindformers.core.config_args'] = Mock()
 sys.modules['mindformers.core.lr'] = Mock()
 sys.modules['mindformers.core.optim'] = Mock()
-sys.modules['mindformers.core.callback'] = Mock()
-sys.modules['mindformers.core.callback_pynative'] = Mock()
 sys.modules['mindformers.core.metric'] = Mock()
 
 pet_mock = Mock()
@@ -236,14 +234,14 @@ class TestTrainerTrain:
         # Mock TrainerState
         with patch('trainer.train_state.TrainerState', return_value=mock_trainer_state):
             # Execute train
-            trainer.train(checkpoint_path=None, mode="pretrain", do_eval=False)
+            trainer.train(checkpoint_path=None, mode="pretrain")
 
         # Verify method calls
         trainer._init_parallel_config.assert_called_once()
         trainer._load_checkpoint.assert_not_called()  # No checkpoint in pretrain mode
         mock_callback_handler.on_train_begin.assert_called_once()
         mock_callback_handler.on_train_end.assert_called_once()
-        trainer._inner_train_loop.assert_called_once_with(False)
+        trainer._inner_train_loop.assert_called_once_with()
 
     def test_train_finetune_mode_requires_checkpoint(
         self, mock_config, mock_model, mock_dataset,
@@ -266,7 +264,7 @@ class TestTrainerTrain:
 
         # Should raise ValueError when checkpoint_path is None in finetune mode
         with pytest.raises(ValueError, match="checkpoint_path cannot be None"):
-            trainer.train(checkpoint_path=None, mode="finetune", do_eval=False)
+            trainer.train(checkpoint_path=None, mode="finetune")
 
     def test_train_finetune_mode_with_checkpoint(
         self, mock_config, mock_model, mock_dataset,
@@ -294,7 +292,7 @@ class TestTrainerTrain:
 
         with patch('trainer.train_state.TrainerState', return_value=mock_trainer_state):
             with patch('os.path.exists', return_value=True):
-                trainer.train(checkpoint_path=checkpoint_path, mode="finetune", do_eval=False)
+                trainer.train(checkpoint_path=checkpoint_path, mode="finetune")
 
         # Verify checkpoint loading
         trainer._load_checkpoint.assert_called_once_with(checkpoint_path, "finetune")
@@ -314,7 +312,7 @@ class TestTrainerTrain:
         trainer._init_parallel_config = Mock()
 
         with pytest.raises(ValueError, match="mode must be 'pretrain' or 'finetune'"):
-            trainer.train(checkpoint_path=None, mode="invalid_mode", do_eval=False)
+            trainer.train(checkpoint_path=None, mode="invalid_mode")
 
     def test_train_calls_callbacks_correctly(
         self, mock_config, mock_model, mock_dataset,
@@ -336,7 +334,7 @@ class TestTrainerTrain:
         trainer._inner_train_loop = Mock()
 
         with patch('trainer.train_state.TrainerState', return_value=mock_trainer_state):
-            trainer.train(checkpoint_path=None, mode="pretrain", do_eval=False)
+            trainer.train(checkpoint_path=None, mode="pretrain")
 
         # Verify callback call order
         assert mock_callback_handler.on_train_begin.called
@@ -349,28 +347,6 @@ class TestTrainerTrain:
         assert call_order[0][0] == 'on_train_begin'
         assert call_order[-1][0] == 'on_train_end'
 
-    def test_train_with_do_eval_true(
-        self, mock_config, mock_model, mock_dataset,
-        mock_optimizer, mock_callback_handler, mock_trainer_state
-    ):
-        """Test train() with do_eval=True passes flag to inner loop."""
-        trainer = Trainer.__new__(Trainer)
-        trainer.config = mock_config
-        trainer.model = mock_model
-        trainer.train_dataset = mock_dataset
-        trainer.optimizer = mock_optimizer
-        trainer.lr_scheduler = Mock()
-        trainer.callback_handler = mock_callback_handler
-
-        trainer._init_parallel_config = Mock()
-        trainer._get_dataset_size = Mock(return_value=10)
-        trainer._inner_train_loop = Mock()
-
-        with patch('trainer.train_state.TrainerState', return_value=mock_trainer_state):
-            trainer.train(checkpoint_path=None, mode="pretrain", do_eval=True)
-
-        # Verify do_eval flag is passed
-        trainer._inner_train_loop.assert_called_once_with(True)
 
 
 class TestTrainerGetBatch:

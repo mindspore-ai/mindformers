@@ -505,7 +505,6 @@ class MetricConfig(SpecConfig):
 
 
 class CallbackConfig(ListConfig):
-    callback1 = {"type": "MFLossMonitor"}
 
     _name = "callbacks"
     _required_keys = ["type"]

@@ -856,11 +856,6 @@ model:
     dsa_indexer_loss_coeff: 1.0           # DSA索引器对应loss的系数
     dsa_indexer_use_sparse_loss: False    # DSA索引器是否使用稀疏loss，设置为False以进入Dense阶段训练
 callbacks:
-  - type: CheckpointMonitor               # 保存权重相关配置根据实际需要进行修改
-    save_checkpoint_steps: 10000
-    remove_redundancy: True
-    async_save: False
-    checkpoint_format: "safetensors"
 ```
 
 ##### Sparse Training Stage

@@ -1852,7 +1852,6 @@ class TrainingArguments:
         self._adapt_lr_schedule_config(task_config)
         self._adapt_dataset_config(task_config)
         self._adapt_metric_config(task_config)
-        self._adapt_callback_config(task_config)
         self._adapt_eval_config(task_config)
         self._adapt_profile_config(task_config)
         self._adapt_auto_tune_config(task_config)
@@ -2146,53 +2145,6 @@ class TrainingArguments:
                 task_config.metric.append(
                     OrderedDict([("type", metric_type)]))
 
-    def _adapt_callback_config(self, task_config):
-        """adapt callback config."""
-        if not _check_task_config(task_config.callbacks):
-            task_config.callbacks = [OrderedDict([("type", "MFLossMonitor")]),
-                                     OrderedDict([("type", "CheckpointMonitor")])]
-
-        if not isinstance(task_config.callbacks, list):
-            raise ValueError(f"The type of config.callbacks should be List, but got {type(task_config.callbacks)}.")
-
-        new_callbacks = []
-        for callback in task_config.callbacks:
-            if not isinstance(callback, dict):
-                raise ValueError(f"The type of callback should be dict, but got {type(callback)}.")
-            if callback['type'] == "CheckpointMonitor" and self.save_strategy == 'no':
-                continue
-            new_callbacks.append(callback)
-        task_config.callbacks = new_callbacks
-
-        def _adapt_logging_callback(callback):
-            """adapt logging callback"""
-            if self.logging_strategy == LoggingIntervalStrategy.STEPS:
-                _adapt_dict_args(callback, 'per_print_times', self.logging_steps)
-            return callback
-
-        def _adapt_save_checkpoint_callback(callback):
-            """adapt save checkpoint callback"""
-            _adapt_dict_args(callback, 'prefix', self.save_prefix)
-            _adapt_dict_args(callback, 'directory', self.save_directory)
-            if self.save_strategy == SaveIntervalStrategy.STEPS:
-                _adapt_dict_args(callback, 'save_checkpoint_steps', self.save_steps)
-            elif self.save_strategy == SaveIntervalStrategy.SECONDS:
-                _adapt_dict_args(callback, 'save_checkpoint_seconds', self.save_seconds)
-            _adapt_dict_args(callback, 'keep_checkpoint_max', self.save_total_limit)
-            _adapt_dict_args(callback, 'keep_checkpoint_per_n_minutes', self.keep_checkpoint_per_n_minutes)
-            integrated_save = self.integrated_save if self.integrated_save is not None \
-                else not self.save_on_each_node
-            _adapt_dict_args(callback, 'integrated_save', integrated_save)
-            _adapt_dict_args(callback, 'save_network_params', self.save_network_params)
-            _adapt_dict_args(callback, 'save_trainable_params', self.save_trainable_params)
-            _adapt_dict_args(callback, 'async_save', self.async_save)
-            return callback
-
-        for i, callback in enumerate(task_config.callbacks):
-            if callback['type'] == "MFLossMonitor":
-                task_config.callbacks[i] = _adapt_logging_callback(task_config.callbacks[i])
-            if callback['type'] == "CheckpointMonitor":
-                task_config.callbacks[i] = _adapt_save_checkpoint_callback(task_config.callbacks[i])
 
     def _adapt_eval_config(self, task_config):
         """adapt eval config"""

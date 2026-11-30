@@ -121,9 +121,5 @@ model:
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
-    per_print_times: 1
   # balance topk bias with callback
-  - type: TopkBiasBalanceCallback
-
 # wrapper cell config

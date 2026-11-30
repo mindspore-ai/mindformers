@@ -103,14 +103,6 @@ recompute_config:
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
-  - type: CheckpointMonitor
-    prefix: "qwen2"
-    checkpoint_format: "ckpt" # recommend use 'safetensors'
-    save_checkpoint_steps: 5000
-    keep_checkpoint_max: 1
-    integrated_save: False
-
 # mindspore context init config
 context:
   jit_config:

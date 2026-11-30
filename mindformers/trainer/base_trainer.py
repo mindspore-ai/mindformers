@@ -32,7 +32,6 @@ from mindspore.nn import Optimizer, Cell
 from mindspore.nn.utils import no_init_parameters
 
 from mindformers.mindformer_book import MindFormerBook
-from mindformers.core.callback import build_callback
 from mindformers.core.context.build_context import (
     get_context as mf_get_context,
     set_context as mf_set_context,
@@ -42,14 +41,6 @@ from mindformers.models import build_network, build_processor, PreTrainedModel, 
 from mindformers.tools.register import MindFormerConfig
 from mindformers.tools.logger import logger
 from mindformers.tools.utils import count_params, get_real_group_size
-from mindformers.core.callback.callback import (
-    MFLossMonitor,
-    TrainingStateMonitor,
-    CheckpointMonitor,
-    ExpertMigrateCallback,
-    ColdHotExpertMonitor,
-    TopkBiasBalanceCallback
-)
 from .training_args import TrainingArguments
 from .utils import get_last_checkpoint, set_seed
 
@@ -59,10 +50,6 @@ SUPPORT_MODEL_NAMES = MindFormerBook().get_model_name_support_list()
 CURRENT_PROJECT_PATH = MindFormerBook().get_project_path()
 DEFAULT_CONFIG_DIR = 'configs'
 NEED_MERGES_FILE_TOKENIZERS = ["Qwen2Tokenizer"]
-CALLBACK_HAS_SORT = [
-    MFLossMonitor, TrainingStateMonitor, ExpertMigrateCallback, ColdHotExpertMonitor,
-    TopkBiasBalanceCallback, CheckpointMonitor
-]
 
 
 class BaseTrainer:
@@ -406,23 +393,6 @@ class BaseTrainer:
             self.config.processor.image_processor, default_args=default_args)
         return self.image_processor
 
-    def create_callbacks(self, default_args: dict = None):
-        """Create the callback list for training."""
-        logger.info(".........Build Callbacks for Train From Config..........")
-        self.callbacks = []
-        if self.config.profile:
-            self.callbacks.append(self.config.profile_cb)
-        self.callbacks.extend(build_callback(self.config.callbacks, default_args=default_args))
-        return self.callbacks
-
-    def create_eval_callbacks(self, default_args: dict = None):
-        """Create the eval callback list for training."""
-        logger.info(".........Build Callbacks for Evaluate From Config..........")
-        self.eval_callbacks = []
-        extend_eval_callbacks = build_callback(self.config.eval_callbacks, default_args=default_args)
-        if extend_eval_callbacks:
-            self.eval_callbacks.extend(extend_eval_callbacks)
-        return self.eval_callbacks
 
     def count_parameters(self):
         """Count network parameters number."""
@@ -645,10 +615,6 @@ class BaseTrainer:
                 self._check_input_sliced_sig(config, f"{dataloader_type} with packing")
                 config.train_dataset.data_loader.create_attention_mask = True
 
-            if dataloader_config.streaming and isinstance(config.callbacks, list):
-                for callback in config.callbacks:
-                    if callback.get('type') == 'CheckpointMonitor':
-                        dataloader_config.save_step = int(config.checkpoint.save_interleaved_steps)
 
         config, dataset_strategy, column_names, construct_args_key = self._get_columns_with_strategy(
             config, dataloader_config, dataloader_type)
@@ -760,19 +726,3 @@ class BaseTrainer:
                         audio_processor: Optional[BaseImageProcessor] = None, **kwargs):
         """Report that legacy prediction has been retired."""
         raise RuntimeError("Use mindformers.pynative.trainer.Trainer for inference.")
-
-    @staticmethod
-    def sort_callbacks(default_callbacks):
-        """Sort by execution order."""
-        callbacks = [None] * len(CALLBACK_HAS_SORT)
-
-        for callback in default_callbacks:
-            flag = False
-            for index, callback_ in enumerate(CALLBACK_HAS_SORT):
-                if isinstance(callback, callback_):
-                    callbacks[index] = callback
-                    flag = True
-            if not flag:
-                callbacks.append(callback)
-
-        return list(filter(lambda x: x is not None, callbacks))

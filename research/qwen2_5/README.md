@@ -141,8 +141,6 @@ safetensors相关配置项，更多介绍请参考[Safetensors权重使用文档
 load_ckpt_format: 'safetensors'
 # 指定保存的权重格式
 callbacks:
-  - type: CheckpointMonitor
-    checkpoint_format: safetensors
 ```
 
 #### Ckpt格式权重
@@ -239,8 +237,6 @@ mindspore_ckpt_path:    qkv_concat转换后权重文件保存路径,单卡权重
       merges_file: "./path/merges.txt" # 参考qwen2_5-7b官网下载的merge文件
    #callbacks config
    callbacks:
-    - type: CheckpointMonitor
-      checkpoint_format: safetensors   # 指定微调后保存的权重文件格式为safetensors
   ```
 
 - 动态shape配置：

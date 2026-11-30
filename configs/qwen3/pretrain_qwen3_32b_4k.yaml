@@ -164,15 +164,6 @@ model:
 
 # Callbacks configuration, reference: https://www.mindspore.cn/mindformers/docs/en/r1.5.0/appendix/conf_files.html?highlight=enable_alltoall#callbacks-configuration
 callbacks:
-  - type: MFLossMonitor  # Prints training progress information
-  - type: CheckpointMonitor  # Saves model weights during training
-    prefix: "qwen3"  # Prefix for saved file names
-    save_checkpoint_steps: 5000  # Interval steps for saving model weights
-    keep_checkpoint_max: 1  # Maximum number of saved model weight files
-    integrated_save: False  # Whether to aggregate weights for saving
-    async_save: False  # Whether to save model weights asynchronously
-    checkpoint_format: "safetensors"  # Format for saving checkpoints
-
 # Wrapper cell configuration
 profile: False
 profile_start_step: 1

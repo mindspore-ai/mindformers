@@ -146,10 +146,3 @@ recompute_config:
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
-  - type: CheckpointMonitor
-    prefix: "glm4"
-    checkpoint_format: "ckpt" # recommend use 'safetensors'
-    save_checkpoint_steps: 1000
-    keep_checkpoint_max: 1
-    integrated_save: False

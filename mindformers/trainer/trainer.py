@@ -33,7 +33,6 @@ from mindspore.train import Callback
 from mindspore.dataset import GeneratorDataset
 from mindspore.dataset.engine.datasets import BatchDataset, RepeatDataset, Dataset
 
-from mindformers.core.callback.callback import ProfileMonitor
 from mindformers.dataset import build_dataset_loader, check_dataset_config, BaseDataset
 from mindformers.mindformer_book import MindFormerBook
 from mindformers.models import PreTrainedModel, BaseImageProcessor, \
@@ -268,7 +267,6 @@ class Trainer:
         self.config = self._config_init(args, task_config)
         if self.config.get('optimizer') and self.config.optimizer.type == "Muon":
             self.config.model.model_config.track_max_attention_logit = True
-        self._reassign_monitor_config()
         if isinstance(args, TrainingArguments):
             ms.set_auto_parallel_context(pipeline_stages=args.pipeline_stage)
 
@@ -301,7 +299,6 @@ class Trainer:
         self.trainer = build_trainer(self.config.trainer)
 
         # define profile callback
-        self._build_profile_cb()
 
         # model init
         self._init_model()
@@ -323,42 +320,6 @@ class Trainer:
 
         logger.info("==========Trainer Init Success!==========")
 
-    def _reassign_monitor_config(self):
-        """parse config.monitor_config and supplement settings"""
-        if self.config.get('monitor_config') and self.config.monitor_config.monitor_on:
-            monitor_config = self.config.monitor_config
-            if not monitor_config.dump_path:
-                logger.warning("`monitor_config.dump_path` is unset or set to empty, "
-                               "so `device_local_norm` will not be monitored, "
-                               "and `local_norm` can not be monitored by tensorboard.")
-            step_interval = monitor_config.get('step_interval')
-            ms.set_auto_parallel_context(
-                dump_local_norm_path=monitor_config.dump_path,
-                dump_local_norm=bool(monitor_config.get('local_norm_format')),
-                dump_device_local_norm=bool(monitor_config.get('device_local_norm_format'))
-            )
-            if monitor_config.max_attention_logit_format:
-                self.config.model.model_config.track_max_attention_logit = True
-            if monitor_config.local_loss_format:
-                set_context(monitor_local_loss=True)
-            if monitor_config.device_local_loss_format:
-                set_context(monitor_device_local_loss=True)
-            for callback in self.config.callbacks:
-                if "type" in callback and callback["type"] == "TrainingStateMonitor":
-                    callback['config'] = monitor_config
-                    callback['step_interval'] = step_interval
-                    return
-            self.config.callbacks.append({
-                "type": "TrainingStateMonitor",
-                "config": monitor_config,
-                "step_interval": step_interval,
-                "check_for_nan_in_loss_and_grad": self.config.check_for_nan_in_loss_and_grad
-            })
-        elif self.config.check_for_nan_in_loss_and_grad:
-            self.config.callbacks.append({
-                "type": "TrainingStateMonitor",
-                "check_for_nan_in_loss_and_grad": self.config.check_for_nan_in_loss_and_grad
-            })
 
     @args_type_check(train_checkpoint=(str, bool), resume_from_checkpoint=(str, bool),
                      resume_training=(bool, str), auto_trans_ckpt=bool, src_strategy=str,
@@ -1111,44 +1072,6 @@ class Trainer:
 
         return task_config
 
-    def _build_profile_cb(self):
-        """build profile callback from config."""
-        if self.config.profile:
-            sink_size = self.config.runner_config.sink_size
-            sink_mode = self.config.runner_config.sink_mode
-            if sink_mode:
-                if self.config.profile_start_step % sink_size != 0:
-                    self.config.profile_start_step -= self.config.profile_start_step % sink_size
-                    self.config.profile_start_step = max(self.config.profile_start_step, sink_size)
-                    logger.warning("profile_start_step should divided by sink_size, \
-                        set profile_start_step to %s", self.config.profile_start_step)
-                if self.config.profile_stop_step % sink_size != 0:
-                    self.config.profile_stop_step += self.config.profile_stop_step % sink_size
-                    self.config.profile_stop_step = max(self.config.profile_stop_step, \
-                                                        self.config.profile_start_step + sink_size)
-                    logger.warning("profile_stop_step should divided by sink_size, \
-                        set profile_stop_step to %s", self.config.profile_stop_step)
-
-            start_profile = self.config.init_start_profile
-            profile_communication = self.config.profile_communication
-            profile_cb = ProfileMonitor(
-                start_step=self.config.profile_start_step,
-                stop_step=self.config.profile_stop_step,
-                start_profile=start_profile,
-                profile_rank_ids=self.config.profile_rank_ids,
-                profile_pipeline=self.config.profile_pipeline,
-                profile_communication=profile_communication,
-                profile_memory=self.config.profile_memory,
-                output_path=self.config.profile_output,
-                profiler_level=self.config.profiler_level,
-                with_stack=self.config.with_stack,
-                data_simplification=self.config.data_simplification,
-                config=self.config,
-                mstx=self.config.mstx
-            )
-            logger.warning("In profiler mode, auto-tune will be turned off.")
-            self.config.auto_tune = False
-            self.config.profile_cb = profile_cb
 
     def _init_model(self, is_train=False):
         """init network"""
@@ -1355,9 +1278,7 @@ class Trainer:
         self._using_checkpoint_name_or_path_if_needed()
         self._clear_redundant_model_checkpoint_name()
         self._warn_if_resume_training_is_string()
-        self._error_if_checkpoint_prefix_contains_rank_info()
         self._check_balanced_load_if_not_use_parallel()
-        self._convert_health_checkpoint_config()
         self._convert_quick_resume_training_config()
         self._migrate_checkpoint_config()
 
@@ -1394,39 +1315,6 @@ class Trainer:
                 self.config.monitor_config.health_checkpoint.global_norm_spike_threshold = (
                     legacy_global_norm_spike_threshold)
 
-    def _convert_health_checkpoint_config(self):
-        """Convert health checkpoint config."""
-        # get old config
-        use_checkpoint_health_monitor = self.config.get("use_checkpoint_health_monitor", None)
-        legacy_embedding_threshold = None
-        new_embedding_threshold = None
-        if self.config.callbacks:
-            for callback in self.config.callbacks:
-                if ("type" in callback and callback["type"] == "CheckpointMonitor"
-                        and "embedding_local_norm_threshold" in callback):
-                    legacy_embedding_threshold = callback.get("embedding_local_norm_threshold")
-        # get new config
-        if self.config.monitor_config and self.config.monitor_config.get("health_checkpoint", None):
-            new_embedding_threshold = (self.config.monitor_config.health_checkpoint
-                                       .get("embedding_local_norm_threshold", None))
-
-        if legacy_embedding_threshold or use_checkpoint_health_monitor:
-            logger.warning(
-                "The `embedding_local_norm_threshold` in `CheckpointMonitor` is deprecated. "
-                "Please use `embedding_local_norm_threshold` in `monitor_config.health_checkpoint` instead.")
-
-        if use_checkpoint_health_monitor and not legacy_embedding_threshold:
-            legacy_embedding_threshold = 1.0
-            logger.warning("The config `use_checkpoint_health_monitor` is set, "
-                           "but the `embedding_local_norm_threshold` "
-                           "is unset, set default to 1.0.")
-
-        if not new_embedding_threshold and legacy_embedding_threshold and use_checkpoint_health_monitor:
-            if not self.config.monitor_config:
-                self.config.monitor_config = MindFormerConfig()
-            if not self.config.monitor_config.health_checkpoint:
-                self.config.monitor_config.health_checkpoint = MindFormerConfig()
-            self.config.monitor_config.health_checkpoint.embedding_local_norm_threshold = legacy_embedding_threshold
 
     def _adjust_resume_training_if_ckpt_path_invalid(self):
         """Disable resume_training if checkpoint path is empty or invalid."""
@@ -1519,16 +1407,6 @@ class Trainer:
                            "when `load_checkpoint` is a file path.")
             self.config.resume_training = True
 
-    def _error_if_checkpoint_prefix_contains_rank_info(self):
-        """Error if checkpoint prefix contains rank info"""
-        if hasattr(self.config, "callbacks") and self.config.callbacks:
-            if not isinstance(self.config.callbacks, list):
-                raise ValueError("Expected 'callbacks' in config to be a list, "
-                                 f"but get {type(self.config.callbacks)}.")
-            for callback in self.config.callbacks:
-                if "type" in callback and callback["type"] == "CheckpointMonitor":
-                    if "rank" in callback.get("prefix", "mindformers"):
-                        raise ValueError("The prefix for saving checkpoint is not allowed to contain 'rank'.")
 
     def _check_balanced_load_if_not_use_parallel(self):
         if self.config.balanced_load and not self.config.use_parallel:
