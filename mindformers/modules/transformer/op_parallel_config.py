@@ -58,7 +58,7 @@ class MoEParallelConfig(_Config):
     """
 
     def __init__(self, data_parallel=1, model_parallel=1, expert_parallel=1, context_parallel=1,
-                 use_seq_parallel=False, select_recompute=False, enable_deredudency=False, npu_nums_per_device=1):
+                 use_seq_parallel=False, enable_deredudency=False, npu_nums_per_device=1):
         Validator.check_positive_int(data_parallel, "data_parallel")
         Validator.check_positive_int(model_parallel, "model_parallel")
         Validator.check_positive_int(context_parallel, "context_parallel")
@@ -69,11 +69,9 @@ class MoEParallelConfig(_Config):
         self._dpmp = OpParallelConfig(data_parallel=data_parallel,
                                       model_parallel=model_parallel,
                                       context_parallel=context_parallel,
-                                      use_seq_parallel=use_seq_parallel,
-                                      select_recompute=select_recompute)
+                                      use_seq_parallel=use_seq_parallel)
         self.expert_parallel = expert_parallel
         self.use_seq_parallel = use_seq_parallel
-        self.select_recompute = select_recompute
         self.enable_deredudency = enable_deredudency
         self.npu_nums_per_device = npu_nums_per_device
 
@@ -125,8 +123,8 @@ class ContextParallelAlgo(Enum):
     Args:
         Enum (str): chosses context parallel type
     """
-    colossalai_cp = "colossalai_cp"
-    ulysses_cp = "ulysses_cp"
+    colossalai_cp = "colossalai_cp"  # pylint: disable=invalid-name
+    ulysses_cp = "ulysses_cp"  # pylint: disable=invalid-name
 
 
 class OpParallelConfig(_Config):
@@ -138,7 +136,6 @@ class OpParallelConfig(_Config):
             model_parallel (int, optional): The number of model parallel. Default: ``1``.
             use_seq_parallel (bool, optional): Whether to use sequence parallelism. Default: ``False``.
             context_parallel (int, optional): The number of context parallelism. Default: ``1``.
-            select_recompute (bool, optional): Whether to select recomputation. Default: ``False``.
             context_parallel_algo (str, optional):  The context parallelism algorithm,
                 with options ``"colossalai_cp"`` and ``"ulysses_cp"``. Default: ``"colossalai_cp"``.
 
@@ -154,12 +151,11 @@ class OpParallelConfig(_Config):
             _model_parallel:1
             _context_parallel:1
             use_seq_parallel:False
-            select_recompute:False
             context_parallel_algo:ContextParallelAlgo.colossalai_cp
     """
 
     def __init__(self, data_parallel=1, model_parallel=1, use_seq_parallel=False, context_parallel=1,
-                 select_recompute=False, context_parallel_algo: str = "colossalai_cp"):
+                 context_parallel_algo: str = "colossalai_cp"):
         Validator.check_positive_int(data_parallel, "data_parallel")
         Validator.check_positive_int(model_parallel, "model_parallel")
         Validator.check_positive_int(context_parallel, "context_parallel")
@@ -168,7 +164,6 @@ class OpParallelConfig(_Config):
         self.model_parallel = model_parallel
         self.context_parallel = context_parallel
         self.use_seq_parallel = use_seq_parallel
-        self.select_recompute = select_recompute
         self.context_parallel_algo = ContextParallelAlgo(context_parallel_algo)
 
     def _check_context_parallel(self):
@@ -228,7 +223,6 @@ class OpParallelConfig(_Config):
             'model_parallel': self.model_parallel,
             'context_parallel': self.context_parallel,
             'use_seq_parallel': self.use_seq_parallel,
-            'select_recompute': self.select_recompute,
             'context_parallel_algo': self.context_parallel_algo.value,
         }
         return config_dict

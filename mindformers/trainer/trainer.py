@@ -930,41 +930,6 @@ class Trainer:
         self.reset_model = True
         logger.info("The incoming model will be reinit when parallel config is reconfigured.")
 
-    @args_type_check(recompute=bool, parallel_optimizer_comm_recompute=bool,
-                     select_recompute=bool, mp_comm_recompute=bool,
-                     recompute_slice_activation=bool)
-    def set_recompute_config(self, recompute=False, parallel_optimizer_comm_recompute=False, select_recompute=False,
-                             mp_comm_recompute=True, recompute_slice_activation=False):
-        r"""
-        Set recompute config.
-
-        Args:
-            recompute (bool):
-                Enable recomputation of the transformer block or not. Default: False.
-            select_recompute (bool):
-                Only Enable recomputation of the attention layer or not. Default: False.
-            parallel_optimizer_comm_recompute (bool):
-                Specifies whether the communication operator allgathers
-                introduced by optimizer shard are recomputed in auto parallel or semi auto parallel mode.
-                Default: False.
-            mp_comm_recompute (bool):
-                Specifies whether the model parallel communication operators
-                in the cell are recomputed in auto parallel or semi auto parallel mode. Default: True.
-            recompute_slice_activation (bool):
-                Slice the cell output which would remains in memory. Default: False.
-
-        Returns:
-            None
-        """
-        self.config.recompute_config.recompute = recompute
-        self.config.recompute_config.select_recompute = select_recompute
-        self.config.recompute_config.parallel_optimizer_comm_recompute = parallel_optimizer_comm_recompute
-        self.config.recompute_config.mp_comm_recompute = mp_comm_recompute
-        self.config.recompute_config.recompute_slice_activation = recompute_slice_activation
-
-        self.reset_model = True
-        logger.info("The incoming model will be reinit when recompute config is reconfigured.")
-
     @args_type_check(expert_num=int, capacity_factor=float, aux_loss_factor=float, num_experts_chosen=int,
                      expert_group_size=int, group_wise_a2a=bool, comp_comm_parallel=bool, comp_comm_parallel_degree=int)
     def _set_moe_config(self,
@@ -1683,12 +1648,10 @@ def _reset_config_for_save(config: dict = None):
         context_config = config2dict(config.pop('context'))
         parallel_context_config = config2dict(config.pop('parallel'))
         moe_config = config2dict(config.pop('moe_config'))
-        recompute_config = config2dict(config.pop('recompute_config'))
         parallel_config = config2dict(config.pop('parallel_config'))
         config_dict.setdefault('context', context_config)
         config_dict.setdefault('parallel', parallel_context_config)
         config_dict.setdefault('moe_config', moe_config)
-        config_dict.setdefault('recompute_config', recompute_config)
         config_dict.setdefault('parallel_config', parallel_config)
 
     if config.get('runner_config') is not None:

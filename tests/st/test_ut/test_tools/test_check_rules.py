@@ -19,8 +19,7 @@ import pytest
 from mindformers.tools.check_rules import (
     _restore_net_type,
     _rule_fa_only_for_train,
-    _check_context_parallel_algo_valid,
-    _check_recompute
+    _check_context_parallel_algo_valid
     )
 from mindformers import MindFormerConfig
 
@@ -69,20 +68,3 @@ def test_check_context_parallel_algo_valid():
     config.set_value('parallel_config.context_parallel_algo.value', "ulysses_cp")
     with pytest.raises(ValueError, match=r"cp \* mp <= attention head"):
         _check_context_parallel_algo_valid(config=config, cp=8, mp=8)
-
-
-@pytest.mark.level1
-@pytest.mark.platform_x86_cpu
-@pytest.mark.env_onecard
-def test_check_recompute():
-    """
-    Feature: Check rules
-    Description: Test check_rules.
-    Expectation: Run successfully.
-    """
-    config = MindFormerConfig()
-    config.set_value("swap_config.swap", True)
-    config.set_value("recompute_config.recompute", True)
-    config.set_value("recompute_config.select_recompute", True)
-    config.set_value("recompute_config.select_comm_recompute", True)
-    _check_recompute(config=config)

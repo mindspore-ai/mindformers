@@ -278,65 +278,6 @@ class TestTrainerParallelConfig(unittest.TestCase):
             cls._exit_stack.close()
 
 
-class TestTrainerRecomputeConfig(unittest.TestCase):
-    """Test Trainer recompute configuration methods."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls._exit_stack = ExitStack()
-        cls.temp_dir = cls._exit_stack.enter_context(tempfile.TemporaryDirectory())
-        config_path = os.path.join(os.path.dirname(__file__), 'test_trainer_config.yaml')
-        cls.config = MindFormerConfig(config_path)
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_set_recompute_config_basic(self):
-        """test set_recompute_config with basic parameters."""
-        trainer = Trainer(args=self.config, task='general', model_name='common')
-        trainer.set_recompute_config(recompute=True)
-        assert trainer.config.recompute_config.recompute is True
-        assert trainer.reset_model is True
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_set_recompute_config_all_params(self):
-        """test set_recompute_config with all parameters."""
-        trainer = Trainer(args=self.config, task='general', model_name='common')
-        trainer.set_recompute_config(
-            recompute=True,
-            parallel_optimizer_comm_recompute=True,
-            select_recompute=True,
-            mp_comm_recompute=False,
-            recompute_slice_activation=True
-        )
-        assert trainer.config.recompute_config.recompute is True
-        assert trainer.config.recompute_config.parallel_optimizer_comm_recompute is True
-        assert trainer.config.recompute_config.select_recompute is True
-        assert trainer.config.recompute_config.mp_comm_recompute is False
-        assert trainer.config.recompute_config.recompute_slice_activation is True
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_set_recompute_config_default_values(self):
-        """test set_recompute_config with default values."""
-        trainer = Trainer(args=self.config, task='general', model_name='common')
-        trainer.set_recompute_config()
-        assert trainer.config.recompute_config.recompute is False
-        assert trainer.config.recompute_config.parallel_optimizer_comm_recompute is False
-        assert trainer.config.recompute_config.select_recompute is False
-        assert trainer.config.recompute_config.mp_comm_recompute is True
-        assert trainer.config.recompute_config.recompute_slice_activation is False
-
-    @classmethod
-    def tearDownClass(cls):
-        """Clean up temporary directory."""
-        if hasattr(cls, '_exit_stack'):
-            cls._exit_stack.close()
-
-
 class TestTrainerMoeConfig(unittest.TestCase):
     """Test Trainer MoE configuration methods."""
 
@@ -903,13 +844,11 @@ class TestResetConfigForSave(unittest.TestCase):
         config.context = MindFormerConfig({'mode': 'GRAPH_MODE'})
         config.parallel = MindFormerConfig({'parallel_mode': 'semi_auto_parallel'})
         config.moe_config = MindFormerConfig({'expert_num': 4})
-        config.recompute_config = MindFormerConfig({'recompute': True})
         config.parallel_config = MindFormerConfig({'data_parallel': 2})
         result = _reset_config_for_save(config)
         assert 'context' in result
         assert 'parallel' in result
         assert 'moe_config' in result
-        assert 'recompute_config' in result
         assert 'parallel_config' in result
 
     @pytest.mark.level1

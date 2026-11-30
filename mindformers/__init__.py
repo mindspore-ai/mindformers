@@ -95,8 +95,7 @@ from mindformers.models import (
 from mindformers.modules import (
     EmbeddingOpParallelConfig,
     OpParallelConfig,
-    TransformerOpParallelConfig,
-    TransformerRecomputeConfig
+    TransformerOpParallelConfig
 )
 from mindformers.tools import (
     ActionDict,

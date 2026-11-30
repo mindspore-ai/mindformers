@@ -133,7 +133,7 @@ class TestDocstring:
             "mindformers.AutoTokenizer": ["from_pretrained", "register"],
             "mindformers.Trainer": ["evaluate", "finetune", "predict", "train"],
             "mindformers.TrainingArguments": ["convert_args_to_mindformers_config", "get_moe_config",
-                                              "get_parallel_config", "get_recompute_config", "get_warmup_steps",
+                                              "get_parallel_config", "get_warmup_steps",
                                               "set_dataloader", "set_logging", "set_lr_scheduler", "set_optimizer",
                                               "set_save", "set_training"],
             "mindformers.run_check": None,
