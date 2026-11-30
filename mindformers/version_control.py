@@ -19,7 +19,6 @@ from functools import wraps
 
 import mindspore as ms
 from mindspore import nn
-import mindspore.ops.operations as P
 import mindspore.ops.functional as F
 from mindspore._c_expression import MSContext
 from mindspore.mint.distributed import barrier
@@ -118,38 +117,10 @@ def get_lazy_inline(func):
     return decorator
 
 
-def get_dropout(dropout_prob):
-    if is_version_ge(ms.__version__, '1.11.0'):
-        dropout = nn.Dropout(p=dropout_prob)
-    else:
-        dropout = nn.Dropout(keep_prob=1 - dropout_prob)
-    return dropout
 
 
-def get_tril():
-    if is_version_ge(ms.__version__, '1.11.0'):
-        tril = P.Tril()
-    else:
-        tril = nn.Tril()
-    return tril
 
 
-def get_norm():
-    """Return ops.norm"""
-
-    def tensor_norm1(input_tensor, tensor_ord=None, dim=None, keepdim=False, dtype=None):
-        return F.norm(input_tensor, ord=tensor_ord, dim=dim, keepdim=keepdim, dtype=dtype)
-
-    def tensor_norm2(input_tensor, tensor_ord=2, dim=None, keepdim=False, dtype=None):
-        if dtype is not None:
-            logger.warning("The 'dtype' is not available when mindspore version < '1.11.0'")
-        if not isinstance(tensor_ord, int):
-            raise TypeError("The type of 'tensor_ord' should be int when mindspore version < '1.11.0'")
-        return F.norm(input_tensor, dim, p=tensor_ord, keep_dims=keepdim)
-
-    if is_version_ge(ms.__version__, '1.11.0'):
-        return tensor_norm1
-    return tensor_norm2
 
 
 def get_dataset_map(dataset, operations, input_columns=None, output_columns=None, num_parallel_workers=None, **kwargs):
@@ -177,13 +148,6 @@ def get_identity():
     return F.identity
 
 
-def check_valid_flash_attention(fa_type=None):
-    """check mindspore version is valid for input flash attention"""
-    if not is_910b() and fa_type in ["PromptFlashAttention"]:
-        logger.warning(f"Current device {MSContext.get_instance().get_ascend_soc_version()} do not support {fa_type}, "
-                       f"please use 910b device.")
-        return False
-    return True
 
 
 def is_version_python(cur_ver, tar_ver):
@@ -227,15 +191,6 @@ def check_valid_gmm_op(gmm_version=None):
     return True
 
 
-def check_valid_mindspore_gs():
-    """check mindspore golden-stick version is valid or not"""
-    import mindspore_gs
-    version_valid = is_version_ge(mindspore_gs.__version__, "0.6.0")
-    if not version_valid:
-        logger.warning("Current MindSpore Golden-Stick version does not match"
-                       "the MindFormers version, please upgrade to 0.6.0 or later version.")
-        return False
-    return True
 
 
 def check_tft_valid():
@@ -306,14 +261,8 @@ def check_seqpp_fa_opt_support():
     return is_version_ge(ms.__version__, "2.6.0")
 
 
-def check_moveto_op_support():
-    """Check whether MindSpore supports the MoveTo operator."""
-    return is_version_ge(ms.__version__, "2.6.0")
 
 
-def check_moev3_valid():
-    """Check whether the current MindSpore version is valid for MoeV3."""
-    return is_version_ge(ms.__version__, "2.6.0")
 
 
 def check_safetensors_addition_param_support():
