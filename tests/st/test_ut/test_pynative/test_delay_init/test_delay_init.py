@@ -70,26 +70,6 @@ class TestInitStatesModeHandling:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    def test_graph_mode_no_op(self):
-        """
-        Feature: Delay Initialization
-        Description: Test init_states in Graph mode should be no-op.
-        Expectation: Returns immediately without processing.
-        """
-        class TestModel(TrainModelMixin):
-            def __init__(self):
-                super().__init__()
-                self.model = MockModel()
-
-        mixin = TestModel()
-        with patch('mindspore.get_context', return_value=ms.GRAPH_MODE):
-            mixin.init_states()
-            # In Graph mode, reset_parameter should not be called
-            assert not mixin.model.layer1.reset_called
-
-    @pytest.mark.level0
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
     def test_no_model_attribute(self):
         """
         Feature: Delay Initialization

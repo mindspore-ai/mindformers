@@ -18,7 +18,6 @@ from pathlib import Path
 import subprocess
 import pytest
 import numpy as np
-from tests.utils.double_benchmark import DoubleBenchmarkStandard, DoubleBenchmarkComparator
 
 
 TOTAL_VOCAB_SIZE = 1024
@@ -65,7 +64,6 @@ class TestCrossEntropyLoss:
     """Test class for CrossEntropyLoss with different configurations"""
 
     OUTPUT_PYNATIVE_FILENAME = "output_pynative_loss.npz"
-    OUTPUT_STATIC_FILENAME = "output_static_loss.npz"
     OUTPUT_CPU_FILENAME = "output_cpu_loss.npz"
 
     def setup_method(self):
@@ -73,22 +71,15 @@ class TestCrossEntropyLoss:
         self.sh_path = Path(__file__).parent.resolve()
         self.run_script_path = self.sh_path / "run_cross_entropy_loss.py"
 
-    def check_acc(self, output_pynative_dict, output_static_dict, output_cpu_dict, data_keys):
+    def check_acc(self, output_pynative_dict, output_cpu_dict, data_keys):
         """
-        Compare output using DoubleBenchmarkComparator.
+        Compare PyNative outputs against the NumPy reference.
         """
-        standard = DoubleBenchmarkStandard(dtype="float32")
-
         for key, data_key in data_keys.items():
             assert key in output_pynative_dict, f"Key '{key}' not found in MindSpore output."
             assert data_key in output_cpu_dict, f"Golden data key '{data_key}' not found."
-            npu_data = output_pynative_dict.get(key)
-            golden_data = output_static_dict.get(data_key)
-            gpu_data = output_cpu_dict.get(data_key)
-
-            DoubleBenchmarkComparator.check_pass_or_not(
-                npu_data=npu_data, gpu_data=gpu_data, golden_data=golden_data, standard=standard
-            )
+            np.testing.assert_allclose(output_pynative_dict[key], output_cpu_dict[data_key],
+                                       rtol=1e-5, atol=1e-8)
 
     def run_test(
             self,
@@ -116,9 +107,8 @@ class TestCrossEntropyLoss:
         )
         assert output_file_path.exists(), f"Output file {output_file_path} was not created."
         output_pynative_dict = np.load(tmp_path / self.OUTPUT_PYNATIVE_FILENAME)
-        output_static_dict = np.load(tmp_path / self.OUTPUT_STATIC_FILENAME)
         output_cpu_dict = np.load(tmp_path / self.OUTPUT_CPU_FILENAME)
-        self.check_acc(output_pynative_dict, output_static_dict, output_cpu_dict, data_keys)
+        self.check_acc(output_pynative_dict, output_cpu_dict, data_keys)
 
     @pytest.mark.level0
     @pytest.mark.platform_arm_ascend910b_training

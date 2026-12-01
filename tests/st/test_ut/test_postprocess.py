@@ -18,7 +18,7 @@ import pytest
 import numpy as np
 
 import mindspore as ms
-from mindspore import set_context, Tensor
+from mindspore import Tensor
 
 from mindformers import build_context
 from mindformers import set_context as set_context_mf
@@ -27,6 +27,12 @@ from mindformers.generation.logits_process import TemperatureLogitsWarper, Repet
     TopPLogitsWarper, TopKLogitsWarper, MinLengthLogitsProcessor, MinNewTokensLengthLogitsProcessor, \
     SamplingLogitsProcessor, GreedySearchLogitsProcessor, \
     LogitNormalization, LogitsProcessorList
+
+
+def enable_numpy_postprocess():
+    """Restore the NumPy branch even when a previous test initialized the context."""
+    build_context({"context": {}, "parallel": {}})
+    set_context_mf(postprocess_use_numpy=True)
 
 
 def check_accuracy(output_np, output_ms, atol=1e-3, rtol=1e-2):
@@ -44,7 +50,6 @@ def test_repetition_penalty():
     Description: Check the accuracy of RepetitionPenalty between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -52,7 +57,7 @@ def test_repetition_penalty():
     repetition_penalty = float(np.random.uniform(low=0.1))
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = RepetitionPenaltyLogitsProcessor(repetition_penalty=repetition_penalty)
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -79,7 +84,6 @@ def test_frequency_penalty():
     Description: Check the accuracy of Frequency Penalty between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -87,7 +91,7 @@ def test_frequency_penalty():
     output_tokens_counts = np.random.uniform(low=1, high=4096, size=(1, 4096)).astype(np.int32)
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = FrequencyPenaltyLogitsProcessor(frequency_penalty=frequency_penalty,
                                                    output_tokens_counts=output_tokens_counts)
     output_np = processor_np(input_ids.copy(), scores.copy())
@@ -117,7 +121,6 @@ def test_presence_penalty():
     Description: Check the accuracy of Presence Penalty between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -125,7 +128,7 @@ def test_presence_penalty():
     output_tokens_mask = np.random.uniform(low=1, high=4096, size=(1, 4096)) > 0.5
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = PresencePenaltyLogitsProcessor(presence_penalty=presence_penalty,
                                                   output_tokens_mask=output_tokens_mask)
     output_np = processor_np(input_ids.copy(), scores.copy())
@@ -156,7 +159,6 @@ def test_temperature():
     Description: Check the accuracy of Temperature between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -164,7 +166,7 @@ def test_temperature():
     temperature = float(np.random.uniform(low=0.1))
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = TemperatureLogitsWarper(temperature=temperature)
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -191,7 +193,6 @@ def test_top_k():
     Description: Check the accuracy of TopK between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -202,7 +203,7 @@ def test_top_k():
     top_k = np.array([[max(max_top_k, min_tokens_to_keep) - 1]] * scores.shape[0])
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = TopKLogitsWarper(top_k=max_top_k, filter_value=filter_value, min_tokens_to_keep=min_tokens_to_keep)
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -232,7 +233,6 @@ def test_top_p():
     Description: Check the accuracy of TopP between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -242,7 +242,7 @@ def test_top_p():
     min_tokens_to_keep = int(np.random.uniform(low=1, high=4096))
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = TopPLogitsWarper(top_p=top_p, filter_value=filter_value, min_tokens_to_keep=min_tokens_to_keep)
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -271,7 +271,6 @@ def test_sampling():
     Description: Check the accuracy of MinLength between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(32, 4096).astype(np.float32)
@@ -279,7 +278,7 @@ def test_sampling():
     seed_array = (np.random.rand(32,) * 1000.0).astype(np.int32)
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = SamplingLogitsProcessor(do_sample=do_sample, seed_array=seed_array)
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -308,7 +307,6 @@ def test_min_length():
     Description: Check the accuracy of MinLength between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -318,7 +316,7 @@ def test_min_length():
     pad_token_id = int(np.random.uniform(low=-1, high=4096))
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = MinLengthLogitsProcessor(min_length=min_length, eos_token_id=eos_token_id, pad_token_id=pad_token_id)
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -347,7 +345,6 @@ def test_min_new_tokens_length():
     Description: Check the accuracy of MinNewTokensLength between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
@@ -358,7 +355,7 @@ def test_min_new_tokens_length():
     pad_token_id = int(np.random.uniform(low=-1, high=4096))
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = MinNewTokensLengthLogitsProcessor(prompt_length_to_skip=prompt_length_to_skip,
                                                      min_new_tokens=min_new_tokens, eos_token_id=eos_token_id,
                                                      pad_token_id=pad_token_id)
@@ -393,13 +390,12 @@ def test_normalization():
     Description: Check the accuracy of Normalization between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = LogitNormalization()
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -420,13 +416,12 @@ def test_greedy_search():
     Description: Check the accuracy of GreedySearch between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(1, 4096)).astype(np.int32)
     scores = np.random.randn(1, 4096).astype(np.float32)
 
     # Test Numpy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processor_np = GreedySearchLogitsProcessor()
     output_np = processor_np(input_ids.copy(), scores.copy())
 
@@ -464,13 +459,12 @@ def test_logits_processor_list():
     Description: Check the accuracy of LogitsProcessorList between Numpy and MindSpore operators.
     Expectation: Outputs between them are the same.
     """
-    set_context(mode=ms.GRAPH_MODE)
     ms.set_device(device_target='Ascend')
     input_ids = np.random.uniform(low=0, high=4096, size=(32, 4096)).astype(np.int32)
     scores = np.random.randn(32, 4096).astype(np.float32)
 
     # Test NumPy
-    build_context({"postprocess_use_numpy": True, "context": {}, "parallel": {}})
+    enable_numpy_postprocess()
     processors_np = init_logits_processor_list()
     output_np = processors_np(input_ids.copy(), scores.copy())
 

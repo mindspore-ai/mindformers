@@ -15,7 +15,6 @@
 """Configuration types used by the context operators."""
 import os
 from dataclasses import dataclass
-from typing import Union
 
 from mindformers.tools.utils import get_real_group_size
 
@@ -57,8 +56,6 @@ class ContextConfig(BaseArgsConfig):
 
     Note:
         Attribute name is required for setting attributes.
-        The mode is not recommended to be changed after net was initialized because the implementations of some
-        operations are different in graph mode and pynative mode. Default: ``PYNATIVE_MODE`` .
 
     Some configurations are device specific, see the below table for details:
 
@@ -87,15 +84,11 @@ class ContextConfig(BaseArgsConfig):
     |                         +------------------------------+----------------------------+
     |                         |  env_config_path             |  CPU/GPU/Ascend            |
     |                         +------------------------------+----------------------------+
-    |                         |  precompile_only             |  CPU/GPU/Ascend            |
-    |                         +------------------------------+----------------------------+
     |                         |  reserve_class_name_in_scope |  CPU/GPU/Ascend            |
     |                         +------------------------------+----------------------------+
     |                         |  pynative_synchronize        |  GPU/Ascend                |
     +-------------------------+------------------------------+----------------------------+
-    | Executive Control       |   mode                       |   CPU/GPU/Ascend           |
-    |                         +------------------------------+----------------------------+
-    |                         |  enable_reduce_precision     |  Ascend                    |
+    | Executive Control       |  enable_reduce_precision     |  Ascend                    |
     |                         +------------------------------+----------------------------+
     |                         |  check_bprop                 |  CPU/GPU/Ascend            |
     |                         +------------------------------+----------------------------+
@@ -197,9 +190,6 @@ class ContextConfig(BaseArgsConfig):
             - mem_Reuse: controls whether the memory reuse function is turned on. When set to ``True`` ,
               the memory reuse function is turned on. When set to ``False`` , the memory reuse function is turned off.
 
-        precompile_only (bool):
-            Whether to only precompile the network. Default: ``False`` .
-            If set to ``True`` , the network will only be compiled, not executed.
         reserve_class_name_in_scope (bool) :
             Whether to save the network class name in the scope. Default: ``True`` .
             Each node has a scope. A scope of a subnode is the name of its parent node. If reserve_class_name_in_scope
@@ -218,9 +208,6 @@ class ContextConfig(BaseArgsConfig):
             device. It will reduce the execution performance of the program. At this time, when an error occurs in the
             execution of the operator, the location of the error script code can be located according to the call stack
             of the error.
-        mode (int):
-            Running in GRAPH_MODE(0) or PYNATIVE_MODE(1).
-            Both modes support all backends. Default: ``PYNATIVE_MODE`` .
         enable_reduce_precision (bool):
             Whether to enable precision reduction.
             If the operator does not support the user-specified precision, the precision will
@@ -337,7 +324,7 @@ class ContextConfig(BaseArgsConfig):
               - interleaved_layernorm_comm (bool): Enable interleaved optimization of LayerNorm-Comm if True.
                 Default: False.
         jit_syntax_level (int):
-            Set JIT syntax level for graph compiling, triggered by GRAPH_MODE and @jit decorator.
+            Set the JIT syntax level for functions compiled with the @jit decorator.
             The value must be in [STRICT, LAX]. Default: LAX. All levels
             support all backends.
 
@@ -416,8 +403,6 @@ class ContextConfig(BaseArgsConfig):
         ValueError: If input key is not an attribute in context.
     """
     _support_kwargs = [
-        'mode',
-        'precompile_only',
         'device_target',
         'device_id',
         'save_graphs',
@@ -448,7 +433,6 @@ class ContextConfig(BaseArgsConfig):
 
     def __init__(
             self,
-            mode: Union[int, str] = 0,
             device_target: str = "Ascend",
             device_id: int = int(os.getenv('DEVICE_ID', '0')),
             save_graphs: bool = False,
@@ -456,7 +440,6 @@ class ContextConfig(BaseArgsConfig):
             **kwargs,
     ):
         super().__init__(
-            mode=mode,
             device_id=device_id,
             device_target=device_target,
             save_graphs=save_graphs,
@@ -473,10 +456,6 @@ class MFContextConfig(BaseArgsConfig):
         'seed',
         'output_dir',
         'load_checkpoint',
-        'src_strategy_path_or_dir',
-        'auto_trans_ckpt',
-        'only_save_strategy',
-        'use_legacy_format',
         'balanced_load',
         'reshard_worker_num',
         'run_mode',
@@ -598,9 +577,7 @@ class ParallelContextConfig(BaseArgsConfig):
                        currently, it is better using 'dataset_strategy' to replace it.
         dataset_strategy (Union[str, tuple]): Dataset sharding strategy. Default: ``"data_parallel"`` .
                        dataset_strategy="data_parallel" is equal to full_batch=False, dataset_strategy="full_batch" is
-                       equal to full_batch=True. For execution mode is 'GRAPH_MODE' and dataset load into net by model
-                       parallel strategy likes ds_stra ((1, 8), (1, 8)), it requires using
-                       set_auto_parallel_context(dataset_strategy=ds_stra).
+                       equal to full_batch=True.
         enable_parallel_optimizer (bool): This is a developing feature, which shards the weight update computation for
                        data parallel training in the benefit of time and memory saving. Currently, auto and semi auto
                        parallel mode support all optimizers in both Ascend and GPU. Data parallel mode only supports

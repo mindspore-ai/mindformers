@@ -302,7 +302,9 @@ class TestParallelOperator:
             parallel_config={}
         )
         operator = ParallelOperator(config)
-        rank, device_num = operator.init_communication()
+        with patch.object(ms_context, "set_auto_parallel_context") as set_parallel_context:
+            rank, device_num = operator.init_communication()
+        set_parallel_context.assert_called_once_with(parallel_mode="semi_auto_parallel", device_num=8)
 
         assert rank == 0
         assert device_num == 8

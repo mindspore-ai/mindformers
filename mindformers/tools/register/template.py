@@ -244,12 +244,8 @@ class GeneralConfig(Config):
     # checkpoint
     load_checkpoint = ""
     load_ckpt_format = "ckpt"
-    auto_trans_ckpt = False
     transform_process_num = 1
-    src_strategy_path_or_dir = ""
-    only_save_strategy = False
     load_ckpt_async = False
-    use_legacy_format = True
     pretrained_model_dir = ""
     balanced_load = False
     reshard_worker_num = 1
@@ -396,7 +392,6 @@ class MsParallelConfig(Config):
 
 
 class ContextConfig(Config):
-    mode = 0
     device_target = "Ascend"
     device_id = 0
     max_device_memory = "58GB"

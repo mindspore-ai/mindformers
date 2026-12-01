@@ -47,11 +47,6 @@ PARALLEL_MODE = {'DATA_PARALLEL': context.ParallelMode.DATA_PARALLEL,
                  2: context.ParallelMode.AUTO_PARALLEL,
                  3: context.ParallelMode.HYBRID_PARALLEL}
 
-MODE = {'PYNATIVE_MODE': context.PYNATIVE_MODE,
-        'GRAPH_MODE': context.GRAPH_MODE,
-        0: context.GRAPH_MODE,
-        1: context.PYNATIVE_MODE}
-
 DEBUG_INFO_PATH = '/cache/debug'
 PROFILE_INFO_PATH = '/cache/profile'
 PLOG_PATH = '/root/ascend/log'
@@ -515,7 +510,8 @@ def set_safe_mode_for_file_or_dir(path, max_retries=5, retry_interval=2):
                     continue
                 success = False
                 err_msg = e
-            except Exception as e:
+            # Retry all ordinary exceptions and preserve the final error for the caller.
+            except Exception as e:  # pylint: disable=broad-exception-caught
                 if attempt < max_retries - 1:
                     continue
                 success = False

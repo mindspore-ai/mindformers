@@ -15,10 +15,6 @@
 """Data generation utilities for pynative CrossEntropyLoss tests with random data"""
 import numpy as np
 
-import mindspore as ms
-
-from mindformers.parallel_core.training_graph.loss_func import CrossEntropyLoss
-from mindformers.parallel_core.transformer_config import default_transformer_config
 
 def get_init_params(batch_size, seq_length, vocab_size):
     """
@@ -40,24 +36,6 @@ def get_init_params(batch_size, seq_length, vocab_size):
         "logits": logits,
         "target": target,
         "input_mask": input_mask,
-    }
-
-
-def get_static_output(logits, target, input_mask):
-    """get GRAPH_MODE CELoss result"""
-    ms.set_context(mode=0)
-    config = default_transformer_config
-    config.calculate_per_token_loss = True
-    net = CrossEntropyLoss(config)
-    grad_fn = ms.value_and_grad(net, grad_position=0)
-    result, grad = grad_fn(logits, target, input_mask)
-    numerator, denominator = result
-    loss = numerator / denominator
-    return {
-        "numerator": numerator,
-        "denominator": denominator,
-        "loss": loss,
-        "grad": grad
     }
 
 
