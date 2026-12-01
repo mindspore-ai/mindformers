@@ -21,10 +21,3 @@ mindformers.core
 .. mscnautosummary::
     :toctree: core
     :nosignatures:
-
-    mindformers.core.CheckpointMonitor
-    mindformers.core.EvalCallBack
-    mindformers.core.MFLossMonitor
-    mindformers.core.ProfileMonitor
-    mindformers.core.SummaryMonitor
-    mindformers.core.TrainingStateMonitor

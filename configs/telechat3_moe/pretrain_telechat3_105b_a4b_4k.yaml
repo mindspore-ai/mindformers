@@ -238,24 +238,7 @@ model:
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
-    per_print_times: 1
   # balance topk bias with callback
-  - type: TopkBiasBalanceCallback
-    balance_via_topk_bias: *moe_router_enable_expert_bias
-    topk_bias_update_rate: *moe_router_bias_update_rate
-    expert_num: *expert_num
-    micro_batch_num: *micro_batch_num
-  - type: CheckpointMonitor
-    prefix: "telechat3_moe"
-    save_checkpoint_steps: 1000
-    keep_checkpoint_max: 10
-    integrated_save: False
-    remove_redundancy: True
-    async_save: False
-    checkpoint_format: "safetensors"  # format of checkpoint files to save
-
-
 # wrapper cell config
 profile: False
 profile_start_step: 1000

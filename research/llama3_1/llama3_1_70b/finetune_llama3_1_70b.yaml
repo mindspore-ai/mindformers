@@ -86,13 +86,6 @@ recompute_config:
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
-  - type: CheckpointMonitor
-    prefix: "llama3_1_70b"
-    checkpoint_format: "ckpt" # recommend use 'safetensors'
-    save_checkpoint_steps: 10000
-    integrated_save: False
-
 # mindspore context init config
 context:
   mode: 0 #0--Graph Mode; 1--Pynative Mode

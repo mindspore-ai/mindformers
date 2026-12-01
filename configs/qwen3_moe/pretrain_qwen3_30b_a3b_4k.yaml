@@ -193,8 +193,6 @@ model:
 
 # callbacks
 callbacks:
-  - type: MFLossMonitor
-
 # wrapper cell config
 profile: False
 profile_start_step: 1

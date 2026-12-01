@@ -646,44 +646,6 @@ class TestTrainerInitMethods(unittest.TestCase):
             trainer._init_dataset()
         assert 'must be exist' in str(exc_info.value)
 
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    @patch('mindformers.core.callback.callback.get_context', return_value="CPU")
-    def test_build_profile_cb_enabled(self, mock_get_context):  # pylint: disable=unused-argument
-        """test _build_profile_cb when profile is enabled."""
-        config = deepcopy(self.config)
-        config.profile = True
-        config.profile_start_step = 10
-        config.profile_stop_step = 20
-        config.init_start_profile = False
-        config.profile_communication = False
-        config.profile_memory = False
-        config.profile_output = self.temp_dir
-        config.profiler_level = 0
-        config.with_stack = False
-        config.data_simplification = True
-        config.runner_config.sink_size = 1
-        config.mstx = False
-        config.runner_config.sink_mode = False
-        trainer = Trainer(args=config, task='general', model_name='common')
-
-
-        trainer._build_profile_cb()
-        assert hasattr(trainer.config, 'profile_cb')
-        assert trainer.config.profile_cb is not None
-        assert trainer.config.auto_tune is False
-
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_build_profile_cb_disabled(self):
-        """test _build_profile_cb when profile is disabled."""
-        config = deepcopy(self.config)
-        config.profile = False
-        trainer = Trainer(args=config, task='general', model_name='common')
-        trainer._build_profile_cb()
-        assert not hasattr(trainer.config, 'profile_cb') or trainer.config.profile_cb is None
 
     @classmethod
     def tearDownClass(cls):
@@ -863,15 +825,6 @@ class TestResetConfigForSave(unittest.TestCase):
         assert 'optimizer' in result
         assert 'lr_schedule' in result
 
-    @pytest.mark.level1
-    @pytest.mark.platform_x86_cpu
-    @pytest.mark.env_onecard
-    def test_reset_config_for_save_with_callbacks(self):
-        """test _reset_config_for_save with callbacks config."""
-        config = MindFormerConfig()
-        config.callbacks = [{'type': 'CheckpointMonitor'}]
-        result = _reset_config_for_save(config)
-        assert 'callbacks' in result
 
     @pytest.mark.level1
     @pytest.mark.platform_x86_cpu

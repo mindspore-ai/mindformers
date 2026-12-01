@@ -109,13 +109,6 @@ micro_batch_interleave_num: 1  # Set the size of the interleave micro batch data
 
 # callbacks
 callbacks:
-  - type: CheckpointMonitor      # Set the callbacks class
-    prefix: "llm"                # Set the prefix for saving file names
-    save_checkpoint_steps: 5000  # Set the number of interval steps for saving model weights
-    keep_checkpoint_max: 1       # Set the maximum number of model weight files to be saved, if there are more model weight files in the save path, they will be deleted starting from the earliest file created to ensure that the total number of files does not exceed `keep_checkpoint_max`
-    integrated_save: False       # Turn on aggregation to save the weights file
-    async_save: False            # Set an asynchronous execution to save the model weights file
-
 # parallel context config
 parallel:
   parallel_mode: 1                                             # 0-data parallel, 1-semi-auto parallel, 2-auto parallel, 3-hybrid parallel
