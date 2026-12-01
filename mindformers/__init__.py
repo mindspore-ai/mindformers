@@ -24,15 +24,6 @@ from mindformers import (
     modules,
     pet,
     tools,
-    trainer
-)
-from mindformers.trainer import (
-    BaseTrainer,
-    CausalLanguageModelingTrainer,
-    GeneralTaskTrainer,
-    MultiModalToTextGenerationTrainer,
-    Trainer,
-    TrainingArguments,
 )
 from mindformers.core import (
     build_context,
@@ -143,4 +134,3 @@ __all__.extend(generation.__all__)
 __all__.extend(models.__all__)
 __all__.extend(pet.__all__)
 __all__.extend(tools.__all__)
-__all__.extend(trainer.__all__)

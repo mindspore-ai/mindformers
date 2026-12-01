@@ -21,8 +21,6 @@ Trainer高阶接口
     :toctree: mindformers
     :nosignatures:
 
-    mindformers.Trainer
-    mindformers.TrainingArguments
 
 运行检查
 ---------
