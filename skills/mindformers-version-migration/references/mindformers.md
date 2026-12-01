@@ -5,7 +5,7 @@
 | 检查面 | 关注内容 | 检索入口 |
 |---|---|---|
 | 实现与配置 | 模型构建、配置字段/默认值、配置解析与入口参数 | `mindformers/models/`、`mindformers/pynative/config/`、`mindformers/pynative/trainer/`、`run_mindformer.py` |
-| 数学语义 | QKV/GQA、RoPE、Norm、mask、残差精度、共享嵌入、MoE | `mindformers/pynative/base_models/`、`mindformers/pynative/transformers/`、`mindformers/parallel_core/` |
+| 数学语义 | QKV/GQA、RoPE、Norm、mask、残差精度、共享嵌入、MoE | `mindformers/base_models/`、`mindformers/transformers/`、`mindformers/parallel_core/` |
 | 权重 | 参数名、shape/dtype、拼接/重排、别名、分片与去冗余 | `mindformers/checkpoint/`、`toolkit/safetensors/` |
 | 并行 | TP/PP/EP/CP/DP、优化器布局、拓扑变化和重切分 | `mindformers/pynative/distributed/`、`mindformers/checkpoint/layout_adapter.py` |
 | 续训 | 优化器、主权重、计步、学习率、随机状态、数据游标 | `mindformers/checkpoint/`、`mindformers/pynative/trainer/trainer.py` |

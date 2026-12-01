@@ -26,7 +26,7 @@ from data_gen_utils import get_init_params, get_golden_datas, get_gpu_datas
 from tests.utils.double_benchmark import DoubleBenchmarkStandard, DoubleBenchmarkComparator
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.parallel_core.utils.spec_utils import ModuleSpec
-from mindformers.pynative.transformers.multi_token_prediction import (
+from mindformers.transformers.multi_token_prediction import (
     MultiTokenPredictionBlock,
     MultiTokenPredictionBlockSubmodules,
     MultiTokenPredictionLayer,
@@ -35,17 +35,17 @@ from mindformers.pynative.transformers.multi_token_prediction import (
     save_to_mtp_losses_tracker,
     track_mtp_metrics,
 )
-from mindformers.pynative.transformers.attention import SelfAttention, SelfAttentionSubmodules
-from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-from mindformers.pynative.transformers.transformer_layer import TransformerLayer, TransformerLayerSubmodules
-from mindformers.pynative.layers.linear import Linear
-from mindformers.pynative.layers.layer_norm import FusedRMSNorm
-from mindformers.pynative.layers.flash_attention import FlashAttention
-from mindformers.pynative.layers.identity_op import IdentityOp
-from mindformers.pynative.base_models.common.embeddings.language_model_embedding import (
+from mindformers.transformers.attention import SelfAttention, SelfAttentionSubmodules
+from mindformers.transformers.mlp import MLP, MLPSubmodules
+from mindformers.transformers.transformer_layer import TransformerLayer, TransformerLayerSubmodules
+from mindformers.layers.linear import Linear
+from mindformers.layers.layer_norm import FusedRMSNorm
+from mindformers.layers.flash_attention import FlashAttention
+from mindformers.layers.identity_op import IdentityOp
+from mindformers.base_models.common.embeddings.language_model_embedding import (
     LanguageModelEmbedding,
 )
-from mindformers.pynative.loss import CrossEntropyLoss
+from mindformers.loss import CrossEntropyLoss
 
 
 def _build_mtp_block_spec():

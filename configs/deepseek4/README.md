@@ -196,7 +196,6 @@ DeepSeek-V4 的模型文件结构如下（以 `mindformers` 为例）：
 │           ├── 📄__init__.py
 │           ├── 📄configuration_deepseek_v4.py
 │           ├── 📄modeling_deepseek_v4.py
-│           ├── 📄modeling_deepseek_v4_pynative.py
 │           └── 📄utils.py
 ├── 📂configs
 │   └── 📂deepseek4

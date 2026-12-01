@@ -52,7 +52,6 @@ PyNative 模式的 DeepSeek-V3 代码结构如下：
 │           ├── 📄__init__.py                         # DeepSeek-V3模块初始化文件
 │           ├── 📄configuration_deepseek_v3.py        # DeepSeek-V3模型配置类定义
 │           ├── 📄modeling_deepseek_v3.py             # DeepSeek-V3模型主体实现
-│           ├── 📄modeling_deepseek_v3_pynative.py    # DeepSeek-V3动态图训练模型实现
 │           └── 📄utils.py                            # DeepSeek-V3工具函数和基础类
 ├── 📂configs
 │   └── 📂deepseek3

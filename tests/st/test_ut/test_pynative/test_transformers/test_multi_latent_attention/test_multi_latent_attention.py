@@ -21,7 +21,7 @@ import numpy as np
 from tests.utils.double_benchmark import DoubleBenchmarkStandard, DoubleBenchmarkComparator
 from tests.st.test_ut.test_pynative.test_transformers.test_multi_latent_attention.data_gen_utils import GOLDEN_DATA, GPU_DATA
 from mindformers.tools.logger import logger
-from mindformers.pynative.transformers.multi_latent_attention import MultiLatentAttention
+from mindformers.transformers.multi_latent_attention import MultiLatentAttention
 
 BATCH_SIZE = 2
 SEQ_LENGTH = 4

@@ -21,9 +21,9 @@ import pytest
 from mindspore import Tensor
 from mindspore import dtype as mstype
 
-from mindformers.pynative.layers import tnd_softmax_out as tnd_module
-from mindformers.pynative.layers.flash_attention import FlashAttention
-from mindformers.pynative.transformers.experimental_attention_variant import dsa as dsa_module
+from mindformers.layers import tnd_softmax_out as tnd_module
+from mindformers.layers.flash_attention import FlashAttention
+from mindformers.transformers.experimental_attention_variant import dsa as dsa_module
 from mindformers.parallel_core.transformer_config import TransformerConfig
 
 

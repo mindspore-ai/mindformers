@@ -36,9 +36,9 @@ import mindspore as ms
 from mindspore import Tensor, Parameter, nn, mint, dtype as mstype
 from hyper_parallel.core.dtensor.placement_types import Replicate, Shard
 
-from mindformers.pynative.optimizer import muon as muon_mod
-from mindformers.pynative.optimizer.muon import Muon, newton_schulz
-from mindformers.pynative.optimizer.muon_utils import make_muon_fns
+from mindformers.optimizer import muon as muon_mod
+from mindformers.optimizer.muon import Muon, newton_schulz
+from mindformers.optimizer.muon_utils import make_muon_fns
 
 
 # Classic single-triple Newton-Schulz coefficients, expanded to a 5-step schedule.

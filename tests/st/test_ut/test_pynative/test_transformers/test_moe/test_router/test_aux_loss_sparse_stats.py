@@ -22,11 +22,11 @@ import mindspore as ms
 from mindspore import Tensor, context, mint
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.moe.moe_utils import (
+from mindformers.transformers.moe.moe_utils import (
     compute_routing_scores_for_aux_loss,
     get_moe_layer_wise_logging_tracker,
 )
-from mindformers.pynative.transformers.moe.router import TopKRouter
+from mindformers.transformers.moe.router import TopKRouter
 
 
 def _build_router() -> TopKRouter:

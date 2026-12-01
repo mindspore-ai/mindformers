@@ -34,8 +34,8 @@ from hyper_parallel.platform.mindspore.autograd_compat import enable_mindspore_b
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.parallel_core.utils.spec_utils import build_module
 from mindformers.parallel_core.utils.model_mixin import TrainModelMixin
-from mindformers.pynative.base_models.gpt.kda import get_kda_module_spec
-from mindformers.pynative.base_models.gpt.parallelize import _apply_layers_tp, _build_layer_fsdp_policy
+from mindformers.base_models.gpt.kda import get_kda_module_spec
+from mindformers.base_models.gpt.parallelize import _apply_layers_tp, _build_layer_fsdp_policy
 from mindformers.pynative.distributed.context_parallel import build_context_parallel_attention_style
 
 

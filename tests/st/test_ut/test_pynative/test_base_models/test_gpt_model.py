@@ -18,8 +18,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mindformers.pynative.base_models.gpt import gpt_model as gpt_model_module
-from mindformers.pynative.base_models.gpt.gpt_model import GPTModel
+from mindformers.base_models.gpt import gpt_model as gpt_model_module
+from mindformers.base_models.gpt.gpt_model import GPTModel
 
 
 @pytest.mark.level0

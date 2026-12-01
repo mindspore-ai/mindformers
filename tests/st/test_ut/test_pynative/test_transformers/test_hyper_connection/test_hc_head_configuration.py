@@ -22,13 +22,13 @@ from mindspore import Tensor
 
 from mindformers.models.deepseek4.configuration_deepseek_v4 import DeepseekV4Config
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.base_models.gpt.gpt_layer_specs import (
+from mindformers.base_models.gpt.gpt_layer_specs import (
     get_gpt_decoder_block_spec,
     get_gpt_mtp_block_spec,
 )
-from mindformers.pynative.layers.identity_op import IdentityOp
-from mindformers.pynative.transformers.hyper_connection import HyperConnectionHead
-from mindformers.pynative.transformers.transformer_block import (
+from mindformers.layers.identity_op import IdentityOp
+from mindformers.transformers.hyper_connection import HyperConnectionHead
+from mindformers.transformers.transformer_block import (
     TransformerBlock,
     TransformerBlockSubmodules,
 )

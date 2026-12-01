@@ -33,10 +33,10 @@ from mindformers.pynative.distributed.expert_parallel import (
     ExpertParallel,
 )
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.layers.linear import Linear
+from mindformers.layers.linear import Linear
 from mindformers.pynative.pet.moe_lora_layer import GroupedMLPWithLoRA
-from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-from mindformers.pynative.transformers.moe.experts import GroupedMLP
+from mindformers.transformers.mlp import MLP, MLPSubmodules
+from mindformers.transformers.moe.experts import GroupedMLP
 
 HIDDEN_SIZE = 32
 EXPERT_NUM = 4

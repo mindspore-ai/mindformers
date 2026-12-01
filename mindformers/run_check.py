@@ -146,10 +146,10 @@ class MFCheck(BaseCheck):
     def _build_model(self):
         """Build a tiny pynative Qwen3 model for the self-check."""
         from mindformers.models.qwen3.configuration_qwen3 import Qwen3Config
-        from mindformers.models.qwen3.modeling_qwen3_train_pynative import PyNativeQwen3ForCausalLM
+        from mindformers.models.qwen3.modeling_qwen3 import Qwen3ForCausalLM
 
         model_config = Qwen3Config(**self.model_config_kwargs)
-        model = PyNativeQwen3ForCausalLM(model_config)
+        model = Qwen3ForCausalLM(model_config)
         model.set_train(True)
         return model
 

@@ -22,7 +22,7 @@ from mindspore import context
 from mindspore.communication import init
 
 from data_gen_utils import get_init_params
-from mindformers.pynative.transformers.moe.moe_layer import MoELayer
+from mindformers.transformers.moe.moe_layer import MoELayer
 from mindformers.parallel_core.transformer_config import TransformerConfig
 
 SCRIPT_DIR = Path(__file__).parent.resolve()

@@ -23,7 +23,7 @@ import numpy as np
 import mindspore as ms
 from mindspore.mint.distributed import get_rank
 
-from mindformers.pynative.base_models.gpt import parallelize as gpt_parallelize
+from mindformers.base_models.gpt import parallelize as gpt_parallelize
 from mindformers.pynative.distributed.activation_checkpoint import is_in_recompute
 from mindformers.pynative.trainer import Trainer as PynativeTrainer
 

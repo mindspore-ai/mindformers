@@ -29,14 +29,14 @@ from mindspore import nn
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.parallel_core.utils.spec_utils import build_module
-from mindformers.pynative.base_models.gpt import parallelize
-from mindformers.pynative.base_models.gpt.kda import get_kda_module_spec
+from mindformers.base_models.gpt import parallelize
+from mindformers.base_models.gpt.kda import get_kda_module_spec
 from mindformers.pynative.distributed.context_parallel import (
     ContextParallelModelIOStyle,
     apply_context_parallel_model_io,
     build_context_parallel_attention_style,
 )
-from mindformers.pynative.base_models.gpt.gpt_model import GPTModel
+from mindformers.base_models.gpt.gpt_model import GPTModel
 
 
 def make_config(**kwargs):
@@ -223,7 +223,7 @@ def test_cp_convolution_and_normalization_keep_dtensors():
     from hyper_parallel import DTensor, init_device_mesh
     from hyper_parallel.core.context_parallel import KDAContextParallel
     from hyper_parallel.core.dtensor.placement_types import Replicate
-    from mindformers.pynative.transformers.kda import KimiDeltaCoreAttention
+    from mindformers.transformers.kda import KimiDeltaCoreAttention
     with patch("hyper_parallel.core.dtensor.device_mesh.platform") as platform:
         platform.get_rank.return_value = 0
         platform.get_world_size.return_value = 1

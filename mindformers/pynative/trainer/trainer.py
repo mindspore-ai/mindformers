@@ -69,7 +69,7 @@ from mindformers.pynative.distributed.parallelize import parallelize_model
 from mindformers.pynative.distributed.utils import get_loss_sense
 from mindformers.pynative.pet.lora_adapter import freeze_base_params
 from mindformers.pynative.pet.utils import reinitialize_lora_parameters
-from mindformers.pynative.transformers.experimental_attention_variant.indexer import (
+from mindformers.transformers.experimental_attention_variant.indexer import (
     layerwise_indexer_backward,
 )
 

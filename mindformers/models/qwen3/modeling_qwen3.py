@@ -1,4 +1,4 @@
-# Copyright 2025 Huawei Technologies Co., Ltd
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,43 +13,83 @@
 # limitations under the License.
 # ============================================================================
 """Qwen3 models' APIs."""
-__all__ = [
-    'Qwen3ForCausalLM',
-]
+from mindspore import Tensor
 
-from mindformers.tools.logger import logger
-from mindformers.tools.register import MindFormerRegister, MindFormerModuleType
+from mindformers.pynative.distributed import register_parallelize
+from mindformers.base_models.gpt.parallelize import parallelize_gptmodel
+from mindformers.parallel_core.transformer_config import TransformerConfig
+from mindformers.base_models.gpt.gpt_model import GPTModel
+from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_layer_local_spec
+from mindformers.parallel_core.utils.model_mixin import TrainModelMixin
+from mindformers.tools.register import MindFormerModuleType, MindFormerRegister
 
 from .configuration_qwen3 import Qwen3Config
 from .utils import Qwen3PreTrainedModel
 
-try:
-    from .modeling_qwen3_train_pynative import PyNativeQwen3ForCausalLM
-except ImportError as e:
-    PyNativeQwen3ForCausalLM = None
-    logger.warning(f"Import PyNativeQwen3ForCausalLM failed: {e}.")
+
+__all__ = ['Qwen3ForCausalLM']
 
 
 @MindFormerRegister.register(MindFormerModuleType.MODELS, search_names=Qwen3Config.model_type)
-class Qwen3ForCausalLM(Qwen3PreTrainedModel):
-    r"""
-    Provide Qwen3 Model for training and inference.
+@register_parallelize(parallelize_gptmodel)
+class Qwen3ForCausalLM(TrainModelMixin, Qwen3PreTrainedModel):
+    """
+    Provide qwen3 model train through network.
+
     Args:
-        config (Qwen3Config): The config of Qwen3 model.
+        config (Qwen3Config): The config of qwen3 model.
 
     Returns:
-        Tensor, the loss or logits of the network.
+        output: Tensor, the output of qwen3 decoderlayer
+
     """
 
-    def __new__(cls, config):
-        r"""
-        get pynative model.
+    def __init__(self, config: Qwen3Config, **kwargs):
+        super().__init__(config, auto_prefix=False)
+        config: TransformerConfig = self.convert_to_transformer_config(self.config)
 
-        Args:
-            config (Qwen3Config): The config of qwen3 model.
+        self.model = GPTModel(
+            config=config,
+            transformer_layer_spec=get_gpt_layer_local_spec(
+                normalization=config.normalization,
+                qk_layernorm=True,
+            ),
+            vocab_size=config.vocab_size,
+            max_sequence_length=config.max_position_embeddings,
+            position_embedding_type=config.position_embedding_type,
+            rotary_base=config.rotary_base,
+            share_embeddings_and_output_weights=config.tie_word_embeddings,
+            pre_process=kwargs.get("pre_process", True),
+            post_process=config.post_process and kwargs.get("post_process", True),
+            layer_start=kwargs.get("layer_start", 0),
+            layer_end=kwargs.get("layer_end", None),
+            stage_idx=kwargs.get("stage_idx", 0),
+            vp_size=kwargs.get("vp_size", 1),
+        )
 
-        Returns:
-            Tensor, the loss or logits of the network
-
-        """
-        return PyNativeQwen3ForCausalLM(config=config)
+    def construct(
+            self,
+            stage_input: Tensor = None,
+            position_ids: Tensor = None,
+            attention_mask: Tensor = None,
+            decoder_input: Tensor = None,
+            labels: Tensor = None,
+            loss_mask=None,
+            actual_seq_len=None,
+            *,
+            input_ids: Tensor = None,
+    ):
+        """Accept positional token IDs or the pipeline's positional activation."""
+        if input_ids is None:
+            input_ids = stage_input
+        elif decoder_input is None:
+            decoder_input = stage_input
+        return self.model(
+            input_ids=input_ids,
+            position_ids=position_ids,
+            attention_mask=attention_mask,
+            decoder_input=decoder_input,
+            labels=labels,
+            loss_mask=loss_mask,
+            actual_seq_len=actual_seq_len
+        )

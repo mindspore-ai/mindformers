@@ -22,10 +22,10 @@ from mindspore import context
 
 from data_gen_utils import get_init_params
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.layers.linear import Linear
-from mindformers.pynative.layers.flash_attention import FlashAttention
-from mindformers.pynative.layers.layer_norm import FusedLayerNorm
-from mindformers.pynative.transformers.attention import SelfAttention, \
+from mindformers.layers.linear import Linear
+from mindformers.layers.flash_attention import FlashAttention
+from mindformers.layers.layer_norm import FusedLayerNorm
+from mindformers.transformers.attention import SelfAttention, \
     SelfAttentionSubmodules
 
 SCRIPT_DIR = Path(__file__).parent.resolve()

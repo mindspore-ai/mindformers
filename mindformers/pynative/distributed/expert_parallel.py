@@ -35,7 +35,7 @@ from mindformers.pynative.distributed.activation_checkpoint import (
     is_in_recompute,
     save_for_recompute,
 )
-from mindformers.pynative.transformers.moe.experts import GroupedMLP
+from mindformers.transformers.moe.experts import GroupedMLP
 
 
 GROUP_NAME = {}

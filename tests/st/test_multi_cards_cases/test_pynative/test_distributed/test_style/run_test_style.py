@@ -25,14 +25,14 @@ from hyper_parallel import DTensor, init_device_mesh
 from hyper_parallel.core.dtensor.dtensor import distribute_tensor
 from hyper_parallel.core.dtensor.placement_types import Shard
 from mindformers.parallel_core.utils.init_method import init_method_normal
-from mindformers.pynative.base_models.common.embeddings.vocab_embedding import VocabEmbedding
+from mindformers.base_models.common.embeddings.vocab_embedding import VocabEmbedding
 from mindformers.pynative.distributed.style import (
     ColwiseParallel,
     RowwiseParallel,
     SequenceParallel,
 )
-from mindformers.pynative.layers.linear import Linear
-from mindformers.pynative.optimizer.adamw import AdamW
+from mindformers.layers.linear import Linear
+from mindformers.optimizer.adamw import AdamW
 
 
 class _TwoLinear(nn.Cell):

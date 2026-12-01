@@ -26,7 +26,7 @@ import pytest
 import mindspore as ms
 from mindspore import Tensor, Parameter, nn, dtype as mstype
 
-from mindformers.pynative.optimizer.muon import Muon
+from mindformers.optimizer.muon import Muon
 
 
 class MixedNet(nn.Cell):

@@ -22,29 +22,29 @@ import pytest
 import mindspore as ms
 from mindspore import Tensor, mint, nn, ops
 
-from mindformers.pynative.base_models.gpt.experimental_attention_variant_module_specs import (
+from mindformers.base_models.gpt.experimental_attention_variant_module_specs import (
     get_attention_variant_module_spec,
 )
-from mindformers.pynative.base_models.gpt.gpt_layer_specs import get_gpt_layer_local_spec
-from mindformers.pynative.base_models.gpt import parallelize as gpt_parallelize
+from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_layer_local_spec
+from mindformers.base_models.gpt import parallelize as gpt_parallelize
 from mindformers.pynative.distributed.style import AllGather, SequenceParallel
-from mindformers.pynative.transformers.experimental_attention_variant.dsa import (
+from mindformers.transformers.experimental_attention_variant.dsa import (
     DSAttention,
     DSASoftmaxConverter,
     DSASparseFlashAttention,
 )
-from mindformers.pynative.transformers.experimental_attention_variant.dsa_attention import (
+from mindformers.transformers.experimental_attention_variant.dsa_attention import (
     DSASelfAttention,
     IndexShareGroup,
 )
-from mindformers.pynative.transformers.experimental_attention_variant.deepseek_v4_hybrid_attention import (
+from mindformers.transformers.experimental_attention_variant.deepseek_v4_hybrid_attention import (
     DSv4HybridSelfAttention,
 )
-from mindformers.pynative.transformers.experimental_attention_variant.indexer import (
+from mindformers.transformers.experimental_attention_variant.indexer import (
     CSAIndexer,
     UnfusedCSAIndexerLoss,
 )
-from mindformers.pynative.transformers.multi_latent_attention import MLASelfAttention
+from mindformers.transformers.multi_latent_attention import MLASelfAttention
 
 
 class _FakeTPMesh:
@@ -312,7 +312,7 @@ def test_sparse_flash_attention_forwards_layout_and_sequence_lengths(monkeypatch
                       "topk_indices": topk_indices, "scale": scale, **kwargs})
         return query, mint.ones((1, 1, 1), dtype=ms.float32), mint.zeros((1, 1, 1), dtype=ms.float32)
 
-    monkeypatch.setattr("mindformers.pynative.transformers.experimental_attention_variant.dsa.ops"
+    monkeypatch.setattr("mindformers.transformers.experimental_attention_variant.dsa.ops"
                         ".sparse_flash_attention", fake_sparse_flash_attention)
     module = DSASparseFlashAttention("TND", 0.5, attention_mode=2)
     query = mint.zeros((2, 1, 4), dtype=ms.float32)

@@ -39,9 +39,9 @@ MODEL_WITH_LM_HEAD_MAPPING_NAMES = OrderedDict(
 
 MODEL_FOR_CAUSAL_LM_MAPPING_NAMES = OrderedDict(
     [
-        ("deepseek_v3", "PyNativeDeepseekV3ForCausalLM"),
-        ("deepseek_v4", "PyNativeDeepseekV4ForCausalLM"),
-        ("qwen3", "PyNativeQwen3ForCausalLM"),
+        ("deepseek_v3", "DeepseekV3ForCausalLM"),
+        ("deepseek_v4", "DeepseekV4ForCausalLM"),
+        ("qwen3", "Qwen3ForCausalLM"),
         ("xing4_v4", "Xing4ForCausalLM"),
         ("xing4_v41", "Xing4ForCausalLM"),
     ]

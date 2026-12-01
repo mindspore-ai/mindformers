@@ -21,7 +21,7 @@ import mindspore as ms
 from mindspore import context
 from mindspore.communication import init
 from data_gen_utils import get_init_params
-from mindformers.pynative.base_models.common.embeddings.rotary_pos_embedding import RotaryEmbedding
+from mindformers.base_models.common.embeddings.rotary_pos_embedding import RotaryEmbedding
 SCRIPT_DIR = Path(__file__).parent.resolve()
 
 class RotaryEmbeddingRunner:

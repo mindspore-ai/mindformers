@@ -36,7 +36,7 @@ import mindspore as ms
 from mindspore import Tensor, context
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.moe.router import TopKRouter
+from mindformers.transformers.moe.router import TopKRouter
 from tests.utils.double_benchmark import DoubleBenchmarkComparator, DoubleBenchmarkStandard
 
 from .hash_routing_data_gen import (

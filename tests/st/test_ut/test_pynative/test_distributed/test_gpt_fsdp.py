@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mindformers.pynative.base_models.gpt import parallelize
+from mindformers.base_models.gpt import parallelize
 
 
 class _FakeModule:

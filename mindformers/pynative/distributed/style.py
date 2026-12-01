@@ -41,8 +41,8 @@ from hyper_parallel.core.context_parallel.dsa_context_parallel import (
 )
 from hyper_parallel.core.dtensor.placement_types import Shard, Replicate
 
-from mindformers.pynative.layers.linear import Linear
-from mindformers.pynative.base_models.common.embeddings.vocab_embedding import VocabEmbedding
+from mindformers.layers.linear import Linear
+from mindformers.base_models.common.embeddings.vocab_embedding import VocabEmbedding
 from mindformers.pynative.distributed.utils import distribute_module
 
 __all__ = [

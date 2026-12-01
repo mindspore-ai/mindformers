@@ -20,7 +20,7 @@ import pytest
 import mindspore as ms
 from mindspore import Tensor, Parameter, nn, dtype as mstype
 
-from mindformers.pynative.optimizer.adamw import AdamW, _run_adamw_opt
+from mindformers.optimizer.adamw import AdamW, _run_adamw_opt
 
 
 class MixedNet(nn.Cell):

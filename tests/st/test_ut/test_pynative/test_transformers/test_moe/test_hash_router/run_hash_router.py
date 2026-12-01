@@ -35,8 +35,8 @@ from mindspore.communication import init
 
 from hash_routing_data_gen import CASE_INPUT_REGISTRY
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.moe.router import TopKRouter
-from mindformers.pynative.transformers.moe.moe_utils import (
+from mindformers.transformers.moe.router import TopKRouter
+from mindformers.transformers.moe.moe_utils import (
     get_moe_layer_wise_logging_tracker,
 )
 

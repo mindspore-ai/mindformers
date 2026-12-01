@@ -23,13 +23,13 @@ import mindspore as ms
 from mindspore.communication import init
 
 from tests.st.test_ut.test_pynative.test_transformers.test_multi_latent_attention.data_gen_utils import get_init_params
-from mindformers.pynative.transformers.multi_latent_attention import MLASelfAttention, \
+from mindformers.transformers.multi_latent_attention import MLASelfAttention, \
     MLASelfAttentionSubmodules
 from mindformers.parallel_core.transformer_config import MLATransformerConfig
-from mindformers.pynative.layers.flash_attention import FlashAttention
-from mindformers.pynative.layers.identity_op import IdentityOp
-from mindformers.pynative.layers.layer_norm import FusedRMSNorm
-from mindformers.pynative.layers.linear import Linear
+from mindformers.layers.flash_attention import FlashAttention
+from mindformers.layers.identity_op import IdentityOp
+from mindformers.layers.layer_norm import FusedRMSNorm
+from mindformers.layers.linear import Linear
 from mindformers.parallel_core.inference.parallel_state import initialize_model_parallel
 from mindformers.parallel_core.training_graph.device_matrix import layout
 from mindformers.parallel_core.utils.spec_utils import ModuleSpec, build_module

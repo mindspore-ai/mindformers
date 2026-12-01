@@ -23,7 +23,7 @@ from mindspore import context
 from mindspore.communication import init
 
 from data_gen_utils import get_init_params
-from mindformers.pynative.layers.mask_generate import CausalMaskGenerate
+from mindformers.layers.mask_generate import CausalMaskGenerate
 
 SCRIPT_DIR = Path(__file__).parent.resolve()
 
