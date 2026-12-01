@@ -28,19 +28,18 @@ TRUST_REMOTE_CODE_ON = re.compile(r"^\s*trust_remote_code\s*:\s*(true|yes|on)\b"
 @pytest.mark.env_onecard
 def test_shipped_configs_do_not_trust_remote_code():
     """
-    Feature: configs/ and research/ yaml files.
+    Feature: configs/ yaml files.
     Description: scan every shipped yaml for `trust_remote_code: True`.
     Expectation: none; running a model directory's custom code must stay an explicit user choice.
     """
     root = MindFormerBook.get_project_path()
     offenders = []
-    for top in ("configs", "research"):
-        for dirpath, _, filenames in os.walk(os.path.join(root, top)):
-            for name in filenames:
-                if not name.endswith((".yaml", ".yml")):
-                    continue
-                path = os.path.join(dirpath, name)
-                with open(path, "r", encoding="utf-8") as f:
-                    offenders += [f"{os.path.relpath(path, root)}:{lineno}"
-                                  for lineno, line in enumerate(f, 1) if TRUST_REMOTE_CODE_ON.match(line)]
+    for dirpath, _, filenames in os.walk(os.path.join(root, "configs")):
+        for name in filenames:
+            if not name.endswith((".yaml", ".yml")):
+                continue
+            path = os.path.join(dirpath, name)
+            with open(path, "r", encoding="utf-8") as f:
+                offenders += [f"{os.path.relpath(path, root)}:{lineno}"
+                              for lineno, line in enumerate(f, 1) if TRUST_REMOTE_CODE_ON.match(line)]
     assert not offenders, f"trust_remote_code is enabled by default in: {offenders}"

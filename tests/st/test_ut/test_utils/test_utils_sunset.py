@@ -63,7 +63,7 @@ class TestUtilsSunset(unittest.TestCase):
         self.assertLessEqual(set(exports), symbols)
 
     def test_repository_utils_imports(self):
-        """Check every tracked Python caller, including tests, research and toolkit."""
+        """Check every tracked Python caller, including tests and toolkit."""
         paths = subprocess.check_output(['git', 'ls-files', '-z', '--', '*.py'], cwd=ROOT).decode().split('\0')
         errors = []
         for name in filter(None, paths):

@@ -10,5 +10,3 @@
 "mindformers/mindformers/parallel_core/transformer_config.py"                                                                 "no-else-raise"
 "mindformers/mindformers"                                                                                                     "W0613"
 "mindformers/mindformers"                                                                                                     "W0221"
-"mindformers/research"                                                                                                        "W0613"
-"mindformers/research"                                                                                                        "W0221"

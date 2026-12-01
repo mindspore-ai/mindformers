@@ -15,8 +15,6 @@ mindformers/mindformers/generation/text_generator.py:generate
 mindformers/mindformers/generation/text_generator.py:postprocess
 mindformers/mindformers/models/modeling_utils.py:from_pretrained_experimental_mode
 mindformers/mindformers/models/modeling_utils.py:_load_pretrained_model
-mindformers/research/deepseek3/deepseek2_model.py:__init__
-mindformers/research/telechat2/telechat.py:__init__
 mindformers/mindformers/trainer/causal_language_modeling/causal_language_modeling.py:generate_evaluate
 mindformers/mindformers/trainer/trainer.py:__init__
 mindformers/mindformers/trainer/trainer.py:train
@@ -28,7 +26,6 @@ mindformers/mindformers/generation/logits_process.py:check_params
 mindformers/mindformers/model_runner.py:__init__
 mindformers/mindformers/modules/transformer/moe.py:__init__
 mindformers/mindformers/models/llama/llama_layer.py:__init__
-mindformers/research/deepseek3/deepseek2_config.py:__init__
 mindformers/mindformers/models/tokenization_utils_base.py:_from_experimental_pretrained
 mindformers/mindformers/models/tokenization_utils_base.py:save_experimental_pretrained
 mindformers/mindformers/models/tokenization_utils_base.py:_get_padding_truncation_strategies
@@ -38,13 +35,6 @@ mindformers/mindformers/models/tokenization_utils_base.py:truncate_sequences
 mindformers/mindformers/tools/hub/dynamic_module_utils.py:get_cached_module_file
 mindformers/mindformers/tools/hub/dynamic_module_utils.py:get_class_from_dynamic_module
 mindformers/mindformers/models/llama/llama_config.py:__init__
-mindformers/research/deepseek3/deepseek3_config.py:__init__
-mindformers/research/telechat2/telechat_config.py:__init__
 mindformers/mindformers/tools/hub/hub.py:cached_file
-mindformers/research/telechat3/telechat_config.py:__init__
-mindformers/research/telechat3/telechat_transformer.py:__init__
-mindformers/research/telechat3/telechat_interleave.py:__init__
-mindformers/research/telechat3/telechat_interleave.py:__init__
-mindformers/research/telechat3/telechat.py:__init__
 mindformers/mindformers/pynative/base_models/gpt/gpt_model.py:__init__
 mindformers/mindformers/models/utils.py:num_floating_point_operations.transformer_flops

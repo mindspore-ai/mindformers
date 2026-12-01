@@ -35,13 +35,10 @@ reversed_dtype_map = {
 }
 
 convert_map = {
-    'qwen2_5': 'research.qwen2_5.convert_weight.convert_weight',
-    'telechat': 'research.telechat.convert_weight.convert_pt_to_ms',
     'deepseekv3': 'toolkit.weight_convert.deepseekv3.convert_deepseekv3_hf_weight.convert_weight'
 }
 
 reversed_convert_map = {
-    'telechat': 'research.telechat.convert_reversed.convert_ms_to_pt',
     'deepseekv3': 'toolkit.weight_convert.deepseekv3.reverse_mcore_deepseekv3_weight_to_hf.reverse_weight',
     'qwen3': 'toolkit.weight_convert.qwen3.reverse_mcore_qwen3_weight_to_hf.reverse_weight',
     'qwen3-moe': 'toolkit.weight_convert.qwen3_moe.reverse_mcore_qwen3_moe_weight_to_hf.reverse_weight'
@@ -57,8 +54,6 @@ def main(args_list=None):
     parser.add_argument('--dtype', default=None, type=str, required=False)
     parser.add_argument('--qkv_concat', default=False, type=str2bool, required=False)
 
-    parser.add_argument('--telechat_type', default="telechat_12b", type=str, required=False,
-                        help="Only for telechat. Telechat version.")
     parser.add_argument('--is_lora', default=False, type=str2bool, required=False)
 
     if args_list is not None:
