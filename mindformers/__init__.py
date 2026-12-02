@@ -22,7 +22,6 @@ from mindformers import (
     dataset,
     models,
     modules,
-    pet,
     tools,
 )
 from mindformers.core import (
@@ -111,19 +110,7 @@ from mindformers.generation import (
     TopKLogitsWarper,
     TopPLogitsWarper
 )
-from mindformers.pet import (
-    AdaAdapter,
-    AdaLoraAdapter,
-    LoraAdapter,
-    LoraConfig,
-    LoraModel,
-    PetAdapter,
-    PetConfig,
-    PrefixTuningAdapter,
-    PrefixTuningConfig,
-    Ptuning2Adapter,
-    Ptuning2Config
-)
+
 from mindformers.run_check import run_check
 from mindformers.mindformer_book import MindFormerBook
 
@@ -132,5 +119,4 @@ __all__.extend(name for name in core.__all__ if name in globals())
 __all__.extend(dataset.__all__)
 __all__.extend(generation.__all__)
 __all__.extend(models.__all__)
-__all__.extend(pet.__all__)
 __all__.extend(tools.__all__)

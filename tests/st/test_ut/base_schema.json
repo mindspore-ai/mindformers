@@ -620,57 +620,6 @@
     "mindformers.PreTrainedModel.get_model_parameters": {
         "signature": "(self, only_trainable=True)"
     },
-    "mindformers.LoraConfig": {
-        "signature": "(lora_rank: int = 8, lora_alpha: int = 16, lora_dropout: float = 0.01, lora_a_init: str = 'normal', lora_b_init: str = 'zero', param_init_type: str = None, compute_dtype: str = None, target_modules: str = None, exclude_layers: str = None, freeze_include: List[str] = None, freeze_exclude: List[str] = None, **kwargs)"
-    },
-    "mindformers.PetConfig": {
-        "signature": "(pet_type: str = None, **kwargs)"
-    },
-    "mindformers.LoraModel": {
-        "signature": "(config: mindformers.pet.pet_config.LoraConfig, base_model: mindformers.models.modeling_utils.PreTrainedModel)"
-    },
-    "mindformers.LoraModel.add_adapter": {
-        "signature": "(self, base_model: mindformers.models.modeling_utils.PreTrainedModel)"
-    },
-    "mindformers.LoraModel.update_model_kwargs_before_generate": {
-        "signature": "(self, input_ids, model_kwargs: dict)"
-    },
-    "mindformers.LoraModel.prepare_inputs_for_generation": {
-        "signature": "(self, input_ids, **kwargs)"
-    },
-    "mindformers.LoraModel.prepare_inputs_for_predict_layout": {
-        "signature": "(self, input_ids, **kwargs)"
-    },
-    "mindformers.LoraModel.slice_incremental_inputs": {
-        "signature": "(self, model_inputs: dict, current_index, need_flatten: bool = False)"
-    },
-    "mindformers.LoraModel.set_dynamic_inputs": {
-        "signature": "(self, **kwargs)"
-    },
-    "mindformers.LoraModel.save_pet_config": {
-        "signature": "(self, save_path: str)"
-    },
-    "mindformers.LoraModel.to_embeddings": {
-        "signature": "(self, tokens)"
-    },
-    "mindformers.LoraModel.convert_name": {
-        "signature": "(self, weight_name)"
-    },
-    "mindformers.LoraModel.convert_weight_dict": {
-        "signature": "(self, source_dict, **kwargs)"
-    },
-    "mindformers.LoraModel.convert_map_dict": {
-        "signature": "(self, source_dict, **kwargs)"
-    },
-    "mindformers.LoraModel.obtain_name_map": {
-        "signature": "(self, load_checkpoint_files)"
-    },
-    "mindformers.LoraModel.get_gpt_transformer_config": {
-        "signature": "(self)"
-    },
-    "mindformers.LoraModel.construct": {
-        "signature": "(self, *inputs, **kwargs)"
-    },
     "mindformers.MindFormerConfig": {
         "signature": "(*args, **kwargs)"
     },

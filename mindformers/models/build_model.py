@@ -74,10 +74,8 @@ def build_model(
 
 def build_network(
         config: dict = None, default_args: dict = None):
-    """Create the quant/pet network For MindFormer"""
+    """Create a network with its generation configuration."""
     network = build_model(config, default_args=default_args)
-    ckpt_cfg = getattr(network.config, "checkpoint_name_or_path", None)
-    pet_config = getattr(network.config, "pet_config", None)
     if network.can_generate() and config.get("pretrained_model_dir", None):
         network.generation_config = GenerationConfig.from_pretrained(
             config.pretrained_model_dir,
@@ -86,12 +84,6 @@ def build_network(
         merged_dict = network.generation_config.to_dict()
         merged_dict.update(config.generation_config.to_dict())
         network.generation_config = GenerationConfig.from_dict(merged_dict)
-    if pet_config:
-        from mindformers.pet import get_pet_model, is_supported_pet_type
-        if is_supported_pet_type(pet_config.pet_type):
-            config.model_config.checkpoint_name_or_path = None
-        network.checkpoint_name_or_path = ckpt_cfg
-        network = get_pet_model(network, pet_config)
     return network
 
 
