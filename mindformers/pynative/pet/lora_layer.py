@@ -27,7 +27,7 @@ NOTE on initialisation: standard LoRA init — ``lora_a`` ~ N(0, sigma^2) random
 ``lora_b`` = 0, so ``Delta W = 0`` at step 0 (an exact identity start). This is the default
 (``lora_b_std`` = 0.0) and it trains correctly in PyNative once a pretrained checkpoint is
 loaded (the normal fine-tuning case): with a non-zero base weight, B=0 still yields a non-zero
-adapter gradient (verified — and graph and pynative agree bit-for-bit).
+adapter gradient.
 
 The one degenerate case to be aware of: if the *base* weight ``W`` is *also* zero (no
 checkpoint loaded / a smoke test on an empty model), this Linear's total output
@@ -38,8 +38,8 @@ zero gradient and never trains. This is gate calculus, **not** a framework (Mind
 hyper_parallel) bug; loading a checkpoint (``W`` != 0) removes the condition. If you must train
 on an un-checkpointed model, pass a tiny ``lora_b_std`` > 0 to break the exact zero.
 
-Parameter naming ``lora_a``/``lora_b`` matches the static-graph implementation so the
-``transform_ckpt_lora.py`` merge tool stays compatible.
+Parameter naming ``lora_a``/``lora_b`` follows the adapter naming conventions used by
+``transform_safetensors_lora.py``.
 """
 __all__ = ["LinearWithLoRA"]
 
