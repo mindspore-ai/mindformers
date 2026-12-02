@@ -30,8 +30,6 @@ from mindformers.layers.flash_attention import FlashAttention
 from mindformers.layers.identity_op import IdentityOp
 from mindformers.layers.layer_norm import FusedRMSNorm
 from mindformers.layers.linear import Linear
-from mindformers.parallel_core.inference.parallel_state import initialize_model_parallel
-from mindformers.parallel_core.training_graph.device_matrix import layout
 from mindformers.parallel_core.utils.spec_utils import ModuleSpec, build_module
 
 SCRIPT_DIR = Path(__file__).parent.resolve()
@@ -76,15 +74,6 @@ class MLARunner:
                 full_batch=True
             )
             init()
-            self.tp = self.config.tensor_model_parallel_size \
-                if self.config.tensor_model_parallel_size is not None else 1
-            self.dp = self.config.data_parallel_size if self.config.data_parallel_size is not None else 1
-            self.pp = self.config.pipeline_model_parallel_size \
-                if self.config.pipeline_model_parallel_size is not None else 1
-            initialize_model_parallel(tensor_model_parallel_size=self.tp, data_parallel_size=self.dp,
-                                      pipeline_model_parallel_size=self.pp)
-
-        layout.init_layout(self.config)
 
     def build_model(self):
         """Build and initialize Multi-head Latent Attention model."""

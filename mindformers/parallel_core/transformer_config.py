@@ -90,7 +90,6 @@ class ParamSource:
 
 
 class ParamMode:
-    GRAPH = "graph"
     PYNATIVE = "pynative"
     COMMON = "common"
 
@@ -2693,8 +2692,6 @@ class TransformerConfig:
             if not self.use_flash_attention:
                 raise ValueError("DeepSeek Sparse Attention is only available for flash attention for now, "
                                  "please set use_flash_attention=True.")
-            if ms.get_auto_parallel_context("pipeline_scheduler") == "zero_bubble_v":
-                raise ValueError("When experimental_attention_variant == 'dsa', zero_bubble_v is not supported.")
         elif self.dsa_indexer_layerwise_backward:
             # Inert rather than fatal, for the same reason as the sharing knobs above.
             logger.warning(
@@ -3010,26 +3007,6 @@ class TransformerConfig:
 
         if self.moe_aux_loss_coeff is not None and not isinstance(self.moe_aux_loss_coeff, (float, int)):
             raise TypeError(f"moe_aux_loss_coeff must be a float or int, but got {type(self.moe_aux_loss_coeff)}.")
-
-        if ms.get_auto_parallel_context("pipeline_scheduler") == "zero_bubble_v":
-            if self.virtual_pipeline_model_parallel_size != 2:
-                raise ValueError(
-                    f"When zero_bubble_v is enabled, pp_interleave_num must be set to 2. "
-                    f"But get {self.virtual_pipeline_model_parallel_size}.")
-            if self.pipeline_model_parallel_size < 2:
-                raise ValueError(
-                    f"When zero_bubble_v is enabled, pp must be greater than or equal to 2. "
-                    f"But get {self.pipeline_model_parallel_size}.")
-            if self.micro_batch_num < 2 * self.pipeline_model_parallel_size:
-                raise ValueError(
-                    f"When zero_bubble_v is enabled, micro_batch_num({self.micro_batch_num}) >= 2 * stage_num"
-                    f"({self.pipeline_model_parallel_size}) must be met.")
-            if isinstance(self.recompute, (list, tuple)):
-                if all(isinstance(item, (int, bool)) for item in self.recompute) or len(self.recompute) < 2:
-                    raise ValueError(
-                        "When zero_bubble_v is enabled, "
-                        "'recompute' must provide explicit 2D configuration for each interleave, "
-                        "such as [[stage0_recompute, stage1_recompute], [stage0_recompute, stage1_recompute]].")
 
         if self.recompute_slice_activation:
             raise ValueError("For recompute, `recompute_slice_activation` is not supported in Mcore.")
