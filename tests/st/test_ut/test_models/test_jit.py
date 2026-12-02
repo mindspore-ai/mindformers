@@ -13,7 +13,6 @@
 # limitations under the License.
 # ============================================================================
 """test jit."""
-import os
 import pytest
 import numpy as np
 
@@ -37,9 +36,10 @@ class TestJit:
     @pytest.mark.level1
     @pytest.mark.platform_arm_ascend910b_training
     @pytest.mark.env_onecard
-    def test_jit_graph_mode(self):
-        """test jit for graph mode."""
-        os.environ["RUN_MODE"] = "predict"
+    def test_jit_compiled_predict(self, monkeypatch):
+        """Exercise the compiled prediction branch in PyNative mode."""
+        monkeypatch.delenv("ENFORCE_EAGER", raising=False)
+        monkeypatch.setenv("RUN_MODE", "predict")
         cell = JitCell()
         x = np.random.rand(10, 10).astype(np.float32)
         y = np.random.rand(10, 10).astype(np.float32)
@@ -49,10 +49,10 @@ class TestJit:
     @pytest.mark.level0
     @pytest.mark.platform_arm_ascend910b_training
     @pytest.mark.env_onecard
-    def test_jit_pynative_mode(self):
+    def test_jit_pynative_mode(self, monkeypatch):
         """test jit for pynative mode."""
-        os.environ["RUN_MODE"] = "predict"
-        os.environ['ENFORCE_EAGER'] = "True"
+        monkeypatch.setenv("RUN_MODE", "predict")
+        monkeypatch.setenv("ENFORCE_EAGER", "True")
         is_pynative_mode = is_pynative()
         assert is_pynative_mode
 

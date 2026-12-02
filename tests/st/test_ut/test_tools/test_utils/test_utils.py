@@ -32,7 +32,6 @@ from mindformers.tools.utils import (
     parse_value,
     set_safe_mode_for_file_or_dir,
     PARALLEL_MODE,
-    MODE,
     Validator,
     check_obs_url,
     get_rank_id_from_ckpt_name,
@@ -224,18 +223,6 @@ def test_parallel_mode_mapping():
     """
     assert PARALLEL_MODE["DATA_PARALLEL"] == context.ParallelMode.DATA_PARALLEL
     assert PARALLEL_MODE[0] == context.ParallelMode.DATA_PARALLEL
-
-@pytest.mark.level1
-@pytest.mark.platform_x86_cpu
-@pytest.mark.env_onecard
-def test_mode_mapping():
-    """
-    Feature: Utils functions
-    Description: Test utils functions.
-    Expectation: Run successfully.
-    """
-    assert MODE["GRAPH_MODE"] == context.GRAPH_MODE
-    assert MODE[0] == context.GRAPH_MODE
 
 @pytest.mark.level1
 @pytest.mark.platform_x86_cpu

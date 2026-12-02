@@ -17,8 +17,7 @@
 import inspect
 from enum import Enum
 
-from mindformers.tools.utils import MODE, PARALLEL_MODE
-from mindformers.version_control import check_tft_valid
+from mindformers.tools.utils import PARALLEL_MODE
 
 
 class RunMode(Enum):
@@ -39,16 +38,6 @@ def validate_mf_ctx_run_mode(config):
         )
 
 
-def validate_ms_ctx_mode(config):
-    """Validate mode in context."""
-    mode = config.get_value('context.mode', 0)
-    if mode not in MODE:
-        raise ValueError(
-            f'Invalid mode. Expected one of {MODE.keys()}, got {mode}'
-        )
-    config.set_value('context.mode', mode)
-
-
 def validate_parallel_mode(config):
     """Validate parallel mode in parallel."""
     parallel_mode = config.get_value('parallel.parallel_mode', 0)
@@ -58,14 +47,6 @@ def validate_parallel_mode(config):
             f'{PARALLEL_MODE.keys()}, got {parallel_mode}'
         )
     config.set_value('parallel.parallel_mode', PARALLEL_MODE.get(parallel_mode))
-
-
-def validate_sink_size(config):
-    """Validate sink size."""
-    if check_tft_valid():
-        sink_size = config.get_value('runner_config.sink_size')
-        if sink_size != 1:
-            raise ValueError(f'sink_size should be 1, got {sink_size}')
 
 
 def validate_precision_sync(config):

@@ -18,7 +18,7 @@ import argparse
 from pathlib import Path
 import numpy as np
 
-from data_gen_utils import get_init_params, get_cpu_output, get_static_output
+from data_gen_utils import get_init_params, get_cpu_output
 
 import mindspore as ms
 
@@ -71,10 +71,8 @@ class CrossEntropyLossRunner:
             output_pynative["denominator"] = denominator
         output_pynative["grad"] = grad
         output_pynative = {k: v.asnumpy().astype(np.float32) for k, v in output_pynative.items() if v is not None}
-        output_static = get_static_output(self.logits, self.target, self.input_mask)
         output_path = self.args.output_path
         np.savez(os.path.join(output_path, "output_pynative_loss.npz"), **output_pynative)
-        np.savez(os.path.join(output_path, "output_static_loss.npz"), **output_static)
         np.savez(os.path.join(output_path, "output_cpu_loss.npz"), **self.output_cpu)
 
 def main():

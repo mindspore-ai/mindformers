@@ -27,7 +27,6 @@ from .register import (
 )
 from .utils import (
     DEBUG_INFO_PATH,
-    MODE,
     PARALLEL_MODE,
     check_in_modelarts,
     check_shared_disk,

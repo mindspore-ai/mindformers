@@ -49,6 +49,19 @@ def isolated_context():
     MFContextOperator.reset_instance()
 
 
+@pytest.mark.level1
+@pytest.mark.platform_x86_cpu
+@pytest.mark.parametrize("options", [{}, {"mode": 1}, {"mode": 0}, {"mode": "GRAPH_MODE"}])
+def test_mode_is_not_forwarded(options):
+    """Context APIs leave execution mode to the launcher."""
+    with patch("mindformers.core.context.build_context.ms_context.get_context") as get_ms_context, \
+            patch("mindformers.core.context.build_context.ms_context.set_context") as set_ms_context:
+        build_context({"context": options, "parallel": {}})
+        set_context(**options)
+        get_ms_context.assert_not_called()
+        assert all("mode" not in call.kwargs for call in set_ms_context.call_args_list)
+
+
 def get_config_tpl():
     return {"context": {"mode": "PYNATIVE_MODE", "device_target": "CPU"}, "parallel": {}}
 

@@ -234,19 +234,13 @@ class MindFormerConfig(DictConfig):
             default or value of the key to be accessed
 
         Examples:
-        >>> config = MindFormerConfig(**{'context': {'mode': 'GRAPH_MODE'}, 'parallel': {}})
-        >>> config.get_value(['context', 'mode'])
-        >>> 'GRAPH_MODE'
-        >>> config.get_value(['context', 'mode'], 'DEFAULT_MODE')
-        >>> 'GRAPH_MODE'
-        >>> config.get_value(['context', 'fake_mode'])
-        >>> None
-        >>> config.get_value(['context', 'fake_mode'], 'DEFAULT_MODE')
-        >>> 'DEFAULT_MODE'
-        >>> config.get_value('context.mode', 'DEFAULT_MODE')
-        >>> 'GRAPH_MODE'
-        >>> config.get_value('context.fake_mode', 'DEFAULT_MODE')
-        >>> 'DEFAULT_MODE'
+        >>> config = MindFormerConfig(context={'device_id': 1})
+        >>> config.get_value(['context', 'device_id'])
+        1
+        >>> config.get_value('context.device_id')
+        1
+        >>> config.get_value('context.device_target', 'Ascend')
+        'Ascend'
         """
 
         if not levels:
@@ -272,17 +266,13 @@ class MindFormerConfig(DictConfig):
             None
 
         Examples:
-        >>> config = MindFormerConfig(**{'context': {'mode': 0}, 'parallel': {}, 'test': None})
-        >>> config.set_value('context.mode', 1)
-        >>> config = {'context': {'mode': 1}, 'parallel': {}, 'test': None})
+        >>> config = MindFormerConfig(context={})
+        >>> config.set_value('context.device_id', 1)
+        >>> config.get_value('context.device_id')
+        1
         >>> config.set_value(['context', 'device_id'], 2)
-        >>> config = {'context': {'mode': 1, device_id: 2}, 'parallel': {}, 'test': None})
-        >>> config.set_value('parallel', {'hello', 'mf'})
-        >>> config = {'context': {'mode': 1, device_id: 2}, 'parallel': {'hello', 'mf'}, 'test': None})
-        >>> config.set_value('test.model', 1)
-        >>> config = {'context': {'mode': 1, device_id: 2}, 'parallel': {'hello', 'mf'}, 'test': {'model': 1}}})
-        >>> config.set_value('test', {'data', 8)
-        >>> config = {'context': {'mode': 1, device_id: 2}, 'parallel': {'hello', 'mf'}, 'test': {'data': 8}}})
+        >>> config.get_value('context.device_id')
+        2
         """
         if levels:
             if isinstance(levels, str):

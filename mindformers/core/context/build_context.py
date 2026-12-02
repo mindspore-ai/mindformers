@@ -37,7 +37,6 @@ from mindformers.tools.logger import logger
 from mindformers.tools.register import MindFormerConfig
 from mindformers.tools import utils as tools_utils
 from mindformers.tools.utils import (
-    MODE,
     get_output_subpath,
     check_in_dynamic_cluster,
 )
@@ -49,7 +48,6 @@ from mindformers.version_control import (
 
 _MS_CONTEXT_DEFAULTS = {
     "device_id": "0",
-    "mode": "PYNATIVE_MODE",
     "max_device_memory": "1024GB",
 }
 
@@ -76,7 +74,7 @@ class _MSContextApplier:
         ("ascend", ("ascend_config",), "_apply_ascend"),
         (
             "set_context_remaining",
-            ("mode", "jit_config", "ascend_config", "dataset_broadcast_opt_level"),
+            ("jit_config", "ascend_config", "dataset_broadcast_opt_level"),
             "_apply_set_context_remaining",
         ),
     )
@@ -276,7 +274,7 @@ class _MSContextApplier:
 
     def _apply_set_context_remaining(self, params):
         """
-        Apply mode, jit_config, ascend_config via ms_context.set_context() and cache attributes.
+        Apply jit_config and ascend_config via ms_context.set_context() and cache attributes.
 
         dataset_broadcast_opt_level / parallel_speed_up:
         - If params has dataset_broadcast_opt_level: create a temp file with that value and set
@@ -313,13 +311,15 @@ class _MSContextApplier:
         else:
             ascend_config_for_ms = {}
 
-        params_for_ms = {k: params[k] for k in ("mode", "jit_config") if k in params}
+        params_for_ms = {}
+        if "jit_config" in params:
+            params_for_ms["jit_config"] = params["jit_config"]
         if ascend_config_for_ms:
             params_for_ms["ascend_config"] = ascend_config_for_ms
         if params_for_ms:
             ms_context.set_context(**params_for_ms)
 
-        for key in ("mode", "jit_config", "ascend_config"):
+        for key in ("jit_config", "ascend_config"):
             if key in params:
                 setattr(self, key, params[key])
 
@@ -355,7 +355,7 @@ class Context:
                     self.parallel_opr.init_communication()
                 )
             set_cpu_affinity(self.rank_id, self.device_num)
-            _setup_affinity(self.config.get("context", {}))
+            _setup_affinity(self.config.get("context") or {})
             self._initialized = True
 
     @classmethod
@@ -392,9 +392,8 @@ class MSContextOperator:
 
     def _handle_data(self):
         """Get the valid ms config."""
-        ctx = self.config.get('context', {})
+        ctx = self.config.get('context') or {}
         ms_ctx = {
-            'mode': MODE.get(ctx.get('mode', _MS_CONTEXT_DEFAULTS["mode"])),
             "device_id": ctx.get("device_id", int(os.getenv("DEVICE_ID", _MS_CONTEXT_DEFAULTS["device_id"]))),
             "max_device_memory": ctx.get("max_device_memory", _MS_CONTEXT_DEFAULTS["max_device_memory"]),
         }
@@ -514,10 +513,7 @@ class MSContextOperator:
             )
 
     def get_context(self, attr_key):
-        """
-        Get context attribute from applier cache.
-        Returns default for essential params (device_target, device_id, mode, max_device_memory) if not set.
-        """
+        """Read a context setting from the applier cache."""
         if attr_key == "device_target":
             return getattr(self.context_applier, attr_key, "Ascend")
         return getattr(self.context_applier, attr_key)
@@ -560,7 +556,7 @@ class MFContextOperator(MFContextConfig):
             cls._instance = None
 
     def _handle_data(self):
-        ctx_config = self.config.get('context', {})
+        ctx_config = self.config.get('context') or {}
         extra_config = self._get_first_level_config()
         return self.filter_kwargs(**{**extra_config, **ctx_config})
 
@@ -860,7 +856,7 @@ def build_context(config: Union[dict, MindFormerConfig]):
 
     Examples:
         >>> from mindformers import build_context
-        >>> config = {'context': {'mode': 'GRAPH_MODE'}, 'parallel':{}}
+        >>> config = {'context': {}, 'parallel': {}}
         >>> build_context(config=config)
     """
 
@@ -903,7 +899,7 @@ def set_context(run_mode=None, **kwargs):
 
     Examples:
         >>> from mindformers import build_context, set_context
-        >>> config = {'context': {'mode': 'GRAPH_MODE'}, 'parallel':{}}
+        >>> config = {'context': {}, 'parallel': {}}
         >>> build_context(config=config)
         >>> set_context(max_device_memory='59GB')
         >>> set_context(run_mode='predict', infer_precision_sync=True)
@@ -962,7 +958,7 @@ def get_context(attr_key):
 
     Examples:
         >>> from mindformers import build_context, get_context
-        >>> config = {'context': {'mode': 'GRAPH_MODE'}, 'parallel':{}}
+        >>> config = {'context': {}, 'parallel': {}}
         >>> build_context(config=config)
         >>> get_context('max_device_memory')
     """

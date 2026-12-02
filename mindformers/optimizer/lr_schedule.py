@@ -129,7 +129,6 @@ class ConstantWithCoolDownLR(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import ConstantWithCoolDownLR
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> warmup_steps = 10
         >>> keep_steps = 10
         >>> decay_steps = 10
@@ -262,7 +261,6 @@ class ConstantWarmUpLR(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import ConstantWarmUpLR
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> total_steps = 20
         >>> warmup_steps = 10
         >>> learning_rate = 0.005
@@ -348,7 +346,6 @@ class LinearWithWarmUpLR(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import LinearWithWarmUpLR
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> total_steps = 20
         >>> warmup_steps = 10
         >>> learning_rate = 0.005
@@ -444,7 +441,6 @@ class CosineWithWarmUpLR(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import CosineWithWarmUpLR
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> total_steps = 20
         >>> warmup_steps = 10
         >>> learning_rate = 0.005
@@ -549,7 +545,6 @@ class CosineWithRestartsAndWarmUpLR(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import CosineWithRestartsAndWarmUpLR
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> total_steps = 20
         >>> warmup_steps = 10
         >>> learning_rate = 0.005
@@ -666,7 +661,6 @@ class PolynomialWithWarmUpLR(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import PolynomialWithWarmUpLR
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> total_steps = 20
         >>> warmup_steps = 10
         >>> learning_rate = 0.005
@@ -769,7 +763,6 @@ class LearningRateWiseLayer(LearningRateSchedule):
         >>> from mindformers.optimizer.lr_schedule import LinearWithWarmUpLR
         >>> from mindformers.optimizer.lr_schedule import LearningRateWiseLayer
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> total_steps = 20
         >>> warmup_steps = 10
         >>> learning_rate = 0.005
@@ -931,7 +924,6 @@ class CosineAnnealingLR(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import CosineAnnealingLR
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> base_lr = 0.005
         >>> t_max = 10
         >>> eta_min = 0.0000001
@@ -999,7 +991,6 @@ class CosineAnnealingWarmRestarts(LearningRateSchedule):
         >>> import mindspore as ms
         >>> from mindformers.optimizer.lr_schedule import CosineAnnealingWarmRestarts
         >>>
-        >>> ms.set_context(mode=ms.GRAPH_MODE)
         >>> base_lr = 0.005
         >>> t_0 = 10
         >>> t_mult = 2

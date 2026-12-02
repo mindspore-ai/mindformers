@@ -203,8 +203,6 @@ class PreTrainedModel(nn.Cell, ModelMixin, GenerationMixin, PushToHubMixin):
 
     Examples:
         >>> from mindformers import AutoModel
-        >>> import mindspore as ms
-        >>> ms.set_context(mode=0)
         >>> network = AutoModel.from_pretrained('glm4_9b')
         >>> type(network)
         <class 'mindformers.models.glm2.glm2.ChatGLM2ForConditionalGeneration'>
@@ -350,8 +348,6 @@ class PreTrainedModel(nn.Cell, ModelMixin, GenerationMixin, PushToHubMixin):
         Examples:
             >>> import os
             >>> from mindformers import AutoModel
-            >>> import mindspore as ms
-            >>> ms.set_context(mode=0)
             >>> net = AutoModel.from_pretrained('glm4_9b')
             >>> net.save_pretrained('./checkpoint_save')
         """
