@@ -23,8 +23,8 @@ from mindspore import Parameter, Tensor, nn
 
 from mindformers.checkpoint import checkpoint as checkpoint_module
 from mindformers.checkpoint.checkpoint import load_parameters
-from mindformers.pynative.optimizer.adamw import AdamW
-from mindformers.pynative.optimizer.muon import Muon
+from mindformers.optimizer.adamw import AdamW
+from mindformers.optimizer.muon import Muon
 
 
 class ResumeNet(nn.Cell):

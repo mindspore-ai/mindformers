@@ -16,7 +16,7 @@
 
 import pytest
 
-from mindformers.pynative.base_models.gpt.parallelize import (
+from mindformers.base_models.gpt.parallelize import (
     _build_expert_fsdp_policy,
     _build_fsdp_policy,
     _build_hc_head_fsdp_policy,

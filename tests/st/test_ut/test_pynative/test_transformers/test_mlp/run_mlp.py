@@ -21,8 +21,8 @@ from data_gen_utils import get_init_params, get_golden_datas, get_gpu_datas, get
 from tests.utils.double_benchmark import DoubleBenchmarkComparator, DoubleBenchmarkStandard
 from tests.utils.tensor_utils import to_numpy_list
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-from mindformers.pynative.layers.linear import Linear
+from mindformers.transformers.mlp import MLP, MLPSubmodules
+from mindformers.layers.linear import Linear
 from mindformers.models.utils import convert_mstype
 
 

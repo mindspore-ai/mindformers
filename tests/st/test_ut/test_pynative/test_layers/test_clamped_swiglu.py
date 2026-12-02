@@ -77,7 +77,7 @@ class TestClampedSwiGlu:
         Description: Fixed fp32 input, compare against numpy clamped_swiglu reference.
         Exception: AssertionError
         """
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         rng = np.random.default_rng(1234)
         clamp_value = 0.5
@@ -101,7 +101,7 @@ class TestClampedSwiGlu:
         """
         from mindspore import nn
         from mindformers.parallel_core.utils.model_mixin import TrainModelMixin
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         class DelayInitModel(TrainModelMixin, nn.Cell):
             """Minimal model following Trainer's delayed-initialization workflow."""
@@ -151,7 +151,7 @@ class TestClampedSwiGlu:
                      by checking the bound is actually exercised.
         Exception: AssertionError
         """
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         clamp_value = 1.0
         half = 8
@@ -184,7 +184,7 @@ class TestClampedSwiGlu:
         Description: bf16 input -> bf16 output (clamp computed in fp32 internally).
         Exception: AssertionError
         """
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         rng = np.random.default_rng(7)
         x_np = rng.standard_normal((2, 10)).astype(np.float32)
@@ -201,7 +201,7 @@ class TestClampedSwiGlu:
         Description: Output last dim is half the input last dim; non-default split dim works.
         Exception: AssertionError
         """
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         act = ClampedSwiGlu(0.5)
         x = Tensor(np.random.randn(3, 5, 12).astype(np.float32), dtype=ms.float32)
@@ -223,7 +223,7 @@ class TestClampedSwiGlu:
                      propagation at exactly +/-clamp_value.
         Exception: AssertionError
         """
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         clamp_value = 1.0
         gate = np.array([[-2.0, -1.0, 0.5, 1.0, 2.0]], dtype=np.float32)
@@ -250,7 +250,7 @@ class TestClampedSwiGlu:
         Description: BF16 input gradients are returned in BF16.
         Exception: AssertionError
         """
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         x = Tensor(np.random.randn(2, 10).astype(np.float32), dtype=ms.bfloat16)
         act = ClampedSwiGlu(0.8)
@@ -269,7 +269,7 @@ class TestClampedSwiGlu:
         Exception: AssertionError
         """
         from mindspore import mint
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         clamp_value = 1.0
         x = Tensor(np.random.randn(8, 4).astype(np.float32), dtype=ms.float32)
@@ -296,7 +296,7 @@ class TestClampedSwiGlu:
         Exception: AssertionError
         """
         from mindformers.pynative.distributed.activation_checkpoint import recompute_context_fn
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.layers.activation import ClampedSwiGlu
 
         x_np = np.array(
             [[-2.0, -1.0, 0.5, 1.0, 2.0, -2.0, -1.0, 0.5, 1.0, 2.0]],
@@ -413,9 +413,9 @@ class TestMLPClampedSwiGluSelection:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-        from mindformers.pynative.layers.linear import Linear
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.transformers.mlp import MLP, MLPSubmodules
+        from mindformers.layers.linear import Linear
+        from mindformers.layers.activation import ClampedSwiGlu
 
         clamp_value = 0.5
         config = TransformerConfig(
@@ -438,9 +438,9 @@ class TestMLPClampedSwiGluSelection:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-        from mindformers.pynative.layers.linear import Linear
-        from mindformers.pynative.layers.activation import ClampedSwiGlu, FusedSwiGlu
+        from mindformers.transformers.mlp import MLP, MLPSubmodules
+        from mindformers.layers.linear import Linear
+        from mindformers.layers.activation import ClampedSwiGlu, FusedSwiGlu
 
         config = TransformerConfig(**_mlp_clamp_kwargs())
         assert config.activation_func_clamp_value is None
@@ -464,8 +464,8 @@ class TestMLPClampedSwiGluNumeric:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-        from mindformers.pynative.layers.linear import Linear
+        from mindformers.transformers.mlp import MLP, MLPSubmodules
+        from mindformers.layers.linear import Linear
 
         clamp_value = 0.5
         config = TransformerConfig(
@@ -489,8 +489,8 @@ class TestMLPClampedSwiGluNumeric:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-        from mindformers.pynative.layers.linear import Linear
+        from mindformers.transformers.mlp import MLP, MLPSubmodules
+        from mindformers.layers.linear import Linear
 
         clamp_value = 0.5
         hidden_size = 8
@@ -604,8 +604,8 @@ class TestGroupedMLPClampedSwiGluSelection:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.moe.experts import GroupedMLP
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.transformers.moe.experts import GroupedMLP
+        from mindformers.layers.activation import ClampedSwiGlu
 
         clamp_value = 0.5
         config = TransformerConfig(
@@ -627,8 +627,8 @@ class TestGroupedMLPClampedSwiGluSelection:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.moe.experts import GroupedMLP
-        from mindformers.pynative.layers.activation import ClampedSwiGlu, FusedSwiGlu
+        from mindformers.transformers.moe.experts import GroupedMLP
+        from mindformers.layers.activation import ClampedSwiGlu, FusedSwiGlu
 
         config = TransformerConfig(**_grouped_mlp_kwargs())
         assert config.activation_func_clamp_value is None
@@ -655,8 +655,8 @@ class TestGroupedMLPExpertsForwardClampedSwiGlu:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.moe.experts import GroupedMLP
-        from mindformers.pynative.layers.activation import ClampedSwiGlu
+        from mindformers.transformers.moe.experts import GroupedMLP
+        from mindformers.layers.activation import ClampedSwiGlu
 
         hidden_size = 8
         ffn_hidden_size = 16
@@ -710,7 +710,7 @@ class TestGroupedMLPExpertsForwardClampedSwiGlu:
         Exception: AssertionError
         """
         from mindformers.parallel_core.transformer_config import TransformerConfig
-        from mindformers.pynative.transformers.moe.experts import GroupedMLP
+        from mindformers.transformers.moe.experts import GroupedMLP
 
         hidden_size = 16
         ffn_hidden_size = 32

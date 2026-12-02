@@ -26,15 +26,15 @@ from data_gen_utils import get_init_params, get_fixed_weights, DEFAULT_SEQ_LENGT
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.parallel_core.utils.spec_utils import ModuleSpec
-from mindformers.pynative.layers.identity_op import IdentityOp
-from mindformers.pynative.layers.layer_norm import FusedLayerNorm
-from mindformers.pynative.layers.flash_attention import FlashAttention
-from mindformers.pynative.transformers.transformer_layer import TransformerLayer, \
+from mindformers.layers.identity_op import IdentityOp
+from mindformers.layers.layer_norm import FusedLayerNorm
+from mindformers.layers.flash_attention import FlashAttention
+from mindformers.transformers.transformer_layer import TransformerLayer, \
     TransformerLayerSubmodules
-from mindformers.pynative.transformers.attention import SelfAttention, \
+from mindformers.transformers.attention import SelfAttention, \
     SelfAttentionSubmodules
-from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
-from mindformers.pynative.layers.linear import Linear
+from mindformers.transformers.mlp import MLP, MLPSubmodules
+from mindformers.layers.linear import Linear
 
 SCRIPT_DIR = Path(__file__).parent.resolve()
 

@@ -42,8 +42,8 @@ from mindformers.dataset.dataloader.blended_megatron_dataloader import (
 from mindformers.dataset.dataloader.hf_dataloader import HFDataLoader
 from mindformers.dataset.dataloader.ordered_index_dataloader import OrderedIndexDataLoader
 from mindformers.dataset.dataloader.utils import _get_mindrecord_files
-from mindformers.pynative.optimizer.adamw import AdamW
-from mindformers.pynative.optimizer import Muon
+from mindformers.optimizer.adamw import AdamW
+from mindformers.optimizer import Muon
 from mindformers.pynative.distributed.context_parallel import attach_context_parallel_runtime_hints
 from mindformers.pynative.pet.lora_adapter import build_lora_model
 from mindformers.pynative.distributed.utils import get_loss_sense
@@ -82,11 +82,11 @@ def set_auxiliary_loss_backward_scale(
     Returns:
         The float32 single-element loss-sense tensor that was applied.
     """
-    from mindformers.pynative.transformers.experimental_attention_variant.indexer import (
+    from mindformers.transformers.experimental_attention_variant.indexer import (
         _IndexerLossAutoScaler,
     )
-    from mindformers.pynative.transformers.moe.moe_utils import _MoEAuxLossAutoScaler
-    from mindformers.pynative.transformers.multi_token_prediction import _MTPLossAutoScaler
+    from mindformers.transformers.moe.moe_utils import _MoEAuxLossAutoScaler
+    from mindformers.transformers.multi_token_prediction import _MTPLossAutoScaler
     if indexer_loss_tp_replica_size < 1:
         raise ValueError(
             "indexer_loss_tp_replica_size must be at least 1, but got "

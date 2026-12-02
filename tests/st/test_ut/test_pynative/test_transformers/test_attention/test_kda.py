@@ -22,7 +22,7 @@ if os.getenv("RUN_KDA_TESTS") != "1":
 # pylint: disable=wrong-import-position
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers import kda
+from mindformers.transformers import kda
 
 
 def make_config(**overrides):
@@ -109,12 +109,12 @@ def test_beta_sigmoid_is_computed_in_fp32(monkeypatch):
 
 def test_gpt_layer_spec_uses_kda_module():
     """The GPT entry point resolves KDA from its dedicated module."""
-    from mindformers.pynative.base_models.gpt.gpt_layer_specs import get_gpt_layer_local_spec
+    from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_layer_local_spec
 
     spec = get_gpt_layer_local_spec(attention_variant="kda")
     assert spec.submodules.self_attention.module is kda.KimiDeltaAttention
     assert spec.submodules.self_attention.submodules.in_proj is not None
-    from mindformers.pynative.base_models.gpt.experimental_attention_variant_module_specs import (
+    from mindformers.base_models.gpt.experimental_attention_variant_module_specs import (
         get_attention_variant_module_spec,
     )
     with pytest.raises(NotImplementedError, match="qk_layernorm"):
@@ -124,7 +124,7 @@ def test_gpt_layer_spec_uses_kda_module():
 def test_kda_default_pattern_matches_model_and_flops():
     """Default KDA builds/counts every layer as linear; GDN still requires a pattern."""
     from mindformers.models.utils import convert_transformer_config_to_args_for_tflops, num_floating_point_operations
-    from mindformers.pynative.base_models.gpt.gpt_layer_specs import get_gpt_decoder_block_spec
+    from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_decoder_block_spec
     config = make_config(num_layers=2, vocab_size=32)
     assert config.linear_attention_freq == [1, 1]
     spec = get_gpt_decoder_block_spec(config)

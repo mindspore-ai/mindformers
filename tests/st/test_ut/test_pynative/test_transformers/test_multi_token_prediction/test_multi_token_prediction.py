@@ -23,7 +23,7 @@ import mindspore as ms
 from mindspore import Tensor
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.multi_token_prediction import (
+from mindformers.transformers.multi_token_prediction import (
     MultiTokenPredictionBlock,
     MultiTokenPredictionLayer,
     roll_tensor as ms_roll_tensor,
@@ -31,7 +31,7 @@ from mindformers.pynative.transformers.multi_token_prediction import (
     get_mtp_layer_wise_logging_tracker,
     track_mtp_metrics,
 )
-from mindformers.pynative.base_models.gpt.gpt_layer_specs import (
+from mindformers.base_models.gpt.gpt_layer_specs import (
     get_gpt_layer_local_spec,
     get_gpt_mtp_block_spec,
 )

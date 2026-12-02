@@ -19,21 +19,21 @@ from types import SimpleNamespace
 import pytest
 
 from mindformers.parallel_core.transformer_config import MLATransformerConfig
-from mindformers.pynative.base_models.gpt.gpt_layer_specs import (
+from mindformers.base_models.gpt.gpt_layer_specs import (
     get_gpt_decoder_block_spec,
     get_gpt_mtp_block_spec,
 )
-from mindformers.pynative.layers.flash_attention import FlashAttention
-from mindformers.pynative.transformers.multi_latent_attention import MLASelfAttention
-from mindformers.pynative.transformers.transformer_layer import (
+from mindformers.layers.flash_attention import FlashAttention
+from mindformers.transformers.multi_latent_attention import MLASelfAttention
+from mindformers.transformers.transformer_layer import (
     HyperConnectionTransformerLayer,
     TransformerLayer,
 )
-from mindformers.pynative.transformers.experimental_attention_variant.dsa import DSAttention
-from mindformers.pynative.transformers.experimental_attention_variant.dsa_attention import (
+from mindformers.transformers.experimental_attention_variant.dsa import DSAttention
+from mindformers.transformers.experimental_attention_variant.dsa_attention import (
     DSASelfAttention,
 )
-from mindformers.pynative.transformers.experimental_attention_variant.dsa_transformer_layer import (
+from mindformers.transformers.experimental_attention_variant.dsa_transformer_layer import (
     DSAHyperConnectionTransformerLayer,
     DSATransformerLayer,
 )
@@ -147,7 +147,7 @@ class TestCombinedWithHyperConnections:
 ])
 def test_mtp_early_backward_respects_stage_and_dsa_switch(sparse, uses_dsa, training, expected):
     """The merged two-stage entry stays inactive for plain MTP and evaluation."""
-    from mindformers.pynative.transformers.multi_token_prediction import MultiTokenPredictionLayer
+    from mindformers.transformers.multi_token_prediction import MultiTokenPredictionLayer
 
     layer = SimpleNamespace(training=training, uses_dsa=uses_dsa,
                             config=_config(dsa_indexer_layerwise_backward=True,

@@ -14,10 +14,11 @@
 # ============================================================================
 """Test module for testing activation used for mindformers."""
 import pytest
-from tests.utils.double_benchmark import DoubleBenchmarkComparator
 import mindspore as ms
 from mindspore import context
-from mindformers.pynative.layers.activation import GELU, SiLU, FusedSwiGlu
+
+from mindformers.layers.activation import GELU, SiLU, FusedSwiGlu
+from tests.utils.double_benchmark import DoubleBenchmarkComparator
 from .data_gen_utils import get_input, get_output
 
 ms.set_context(mode=context.PYNATIVE_MODE)

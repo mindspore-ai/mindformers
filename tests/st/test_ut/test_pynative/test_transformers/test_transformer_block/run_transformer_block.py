@@ -24,18 +24,18 @@ from mindspore import context
 from data_gen_utils import get_init_params, get_fixed_weights, DEFAULT_SEQ_LENGTH, DEFAULT_BATCH_SIZE, DEFAULT_HIDDEN_SIZE, \
     DEFAULT_FFN_HIDDEN_SIZE, DEFAULT_NUM_HEADS, DEFAULT_POST_LAYER_NORM
 
-from mindformers.pynative.layers.identity_op import IdentityOp
+from mindformers.layers.identity_op import IdentityOp
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.transformer_layer import TransformerLayerSubmodules, \
+from mindformers.transformers.transformer_layer import TransformerLayerSubmodules, \
     TransformerLayer
-from mindformers.pynative.transformers.transformer_block import TransformerBlock
-from mindformers.pynative.layers.layer_norm import FusedLayerNorm
-from mindformers.pynative.transformers.attention import SelfAttention, \
+from mindformers.transformers.transformer_block import TransformerBlock
+from mindformers.layers.layer_norm import FusedLayerNorm
+from mindformers.transformers.attention import SelfAttention, \
     SelfAttentionSubmodules
-from mindformers.pynative.transformers.mlp import MLP, MLPSubmodules
+from mindformers.transformers.mlp import MLP, MLPSubmodules
 from mindformers.parallel_core.utils.spec_utils import ModuleSpec
-from mindformers.pynative.layers.linear import Linear
-from mindformers.pynative.layers.flash_attention import FlashAttention
+from mindformers.layers.linear import Linear
+from mindformers.layers.flash_attention import FlashAttention
 from mindformers.core.context.build_context import build_context
 
 SCRIPT_DIR = Path(__file__).parent.resolve()

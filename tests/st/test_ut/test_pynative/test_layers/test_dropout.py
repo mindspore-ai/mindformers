@@ -18,10 +18,10 @@ import importlib
 import pytest
 import mindspore as ms
 from mindspore import context
-from mindformers.pynative.layers.dropout import Dropout
+from mindformers.layers.dropout import Dropout
 
 
-dropout_module = importlib.import_module("mindformers.pynative.layers.dropout")
+dropout_module = importlib.import_module("mindformers.layers.dropout")
 
 
 # pylint: disable=attribute-defined-outside-init

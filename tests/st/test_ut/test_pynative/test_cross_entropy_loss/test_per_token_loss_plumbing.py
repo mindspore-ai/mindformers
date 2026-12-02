@@ -25,7 +25,7 @@ from mindformers.parallel_core.transformer_config import MLATransformerConfig
 from mindformers.pynative.distributed.utils import get_loss_sense
 from mindformers.pynative.trainer import trainer as trainer_module
 from mindformers.pynative.trainer.trainer import Trainer
-from mindformers.pynative.loss.loss import ChunkCrossEntropyLoss, CrossEntropyLoss
+from mindformers.loss.loss import ChunkCrossEntropyLoss, CrossEntropyLoss
 
 TOTAL_VOCAB_SIZE = 32
 BATCH_TOKENS = 16

@@ -21,7 +21,7 @@ import mindspore as ms
 from mindspore import context
 from mindspore.communication import init
 from data_gen_utils import get_init_params
-from mindformers.pynative.layers.linear import Linear
+from mindformers.layers.linear import Linear
 from mindformers.parallel_core.utils.init_method import init_method_normal
 SCRIPT_DIR = Path(__file__).parent.resolve()
 

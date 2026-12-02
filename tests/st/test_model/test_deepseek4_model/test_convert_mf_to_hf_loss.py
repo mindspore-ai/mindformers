@@ -67,6 +67,7 @@ import mindspore as ms
 
 from mindformers.checkpoint.checkpoint import CommonInfo, save_checkpoint, load_hf_checkpoint
 from mindformers.models.deepseek4.configuration_deepseek_v4 import DeepseekV4Config
+from mindformers.models.deepseek4.modeling_deepseek_v4 import DeepseekV4ForCausalLM
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), *[os.pardir] * 4))
 CONVERTER = os.path.join(REPO_ROOT, "toolkit", "weight_convert", "convert_mf_to_hf.py")
@@ -120,12 +121,26 @@ MODEL_KWARGS = {
 
 def _build_network():
     """Build the DeepSeek-V4 training network, as run_mindformer would."""
-    # pylint: disable=import-outside-toplevel
-    from mindformers.models.deepseek4.modeling_deepseek_v4 import PyNativeDeepseekV4ForCausalLM
+    return DeepseekV4ForCausalLM(DeepseekV4Config(**MODEL_KWARGS))
 
-    assert PyNativeDeepseekV4ForCausalLM is not None, (
-        "PyNativeDeepseekV4ForCausalLM is unavailable; check the hyper_parallel install")
-    return PyNativeDeepseekV4ForCausalLM(DeepseekV4Config(**MODEL_KWARGS))
+
+@pytest.mark.level0
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+@pytest.mark.parametrize("include_up_projection", [False, True])
+def test_weight_map_handles_missing_up_projection(include_up_projection):
+    """Map gate weights even when an up-projection is absent from the index."""
+    prefix = "adapter_gating.layers.0.ffn.shared_experts"
+    gate_shard = "gate.safetensors"
+    weights = {f"{prefix}.w1.weight": gate_shard}
+    if include_up_projection:
+        weights[f"{prefix}.w3.weight"] = "up.safetensors"
+
+    with ms.DeviceCtx("meta"):
+        network = _build_network()
+    assert network.convert_map_dict(weights) == {
+        "adapter_gating.decoder.layers.0.mlp.shared_experts.linear_fc1.weight": gate_shard
+    }
 
 
 def _seed_weights(network, seed):

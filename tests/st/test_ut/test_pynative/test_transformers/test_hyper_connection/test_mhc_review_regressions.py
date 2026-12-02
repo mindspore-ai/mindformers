@@ -16,7 +16,7 @@
 import pytest
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers import hyper_connection as hc
+from mindformers.transformers import hyper_connection as hc
 
 
 @pytest.mark.parametrize("clamp", [float("nan"), float("inf"), -float("inf"),

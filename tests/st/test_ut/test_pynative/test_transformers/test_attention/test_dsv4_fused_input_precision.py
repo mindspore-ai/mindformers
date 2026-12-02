@@ -32,7 +32,7 @@ ms.set_context(mode=context.PYNATIVE_MODE)
 @pytest.mark.env_onecard
 def test_hadamard_scales_after_bf16_linear():
     """Lock MindSpeed's unscaled-matrix GEMM followed by output scaling order."""
-    from mindformers.pynative.transformers.experimental_attention_variant.utils import Hadamard
+    from mindformers.transformers.experimental_attention_variant.utils import Hadamard
 
     rng = np.random.default_rng(20260713)
     input_value = Tensor(rng.standard_normal((2, 3, 128)).astype(np.float32), ms.bfloat16)
@@ -55,7 +55,7 @@ def test_hadamard_scales_after_bf16_linear():
 @pytest.mark.env_onecard
 def test_hadamard_fp32_matrix_casts_back_to_input_dtype():
     """Lock Megatron-style BF16 I/O with FP32 Hadamard arithmetic."""
-    from mindformers.pynative.transformers.experimental_attention_variant.utils import Hadamard
+    from mindformers.transformers.experimental_attention_variant.utils import Hadamard
 
     rng = np.random.default_rng(20260713)
     input_value = Tensor(rng.standard_normal((2, 3, 128)).astype(np.float32), ms.bfloat16)
@@ -78,7 +78,7 @@ def test_hadamard_fp32_matrix_casts_back_to_input_dtype():
 @pytest.mark.env_onecard
 def test_sparse_flash_preparation_rejects_nonpositive_compress_ratio():
     """A compressed-KV branch must never reach residual modulo with a zero ratio."""
-    from mindformers.pynative.transformers.experimental_attention_variant.csa import (
+    from mindformers.transformers.experimental_attention_variant.csa import (
         _prepare_sparse_flash_mla,
     )
 
@@ -93,7 +93,7 @@ def test_sparse_flash_preparation_rejects_nonpositive_compress_ratio():
 @pytest.mark.env_onecard
 def test_fused_indexer_backward_applies_loss_coefficient(monkeypatch):
     """Indexer gradients include both the main-loss scale and configured loss coefficient."""
-    from mindformers.pynative.transformers.experimental_attention_variant import csa
+    from mindformers.transformers.experimental_attention_variant import csa
 
     query = mint.zeros((1, 2, 1, 2), dtype=ms.bfloat16)
     ori_kv = mint.zeros((1, 2, 1, 2), dtype=ms.bfloat16)

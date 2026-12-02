@@ -19,14 +19,22 @@ python tests/ut/test_build.py
 """
 from dataclasses import dataclass
 from typing import Callable
+from unittest.mock import patch
+import pytest
 from mindspore.train.callback import LossMonitor, TimeMonitor
-from mindspore import Parameter, Tensor
+from mindspore import DeviceCtx, Parameter, Tensor
 
 from mindformers.tools.logger import logger
 from mindformers.tools import MindFormerRegister, MindFormerModuleType
 from mindformers.models import build_model, build_processor
 from mindformers.models import PretrainedConfig, PreTrainedModel
+from mindformers.models import (
+    DeepseekV3Config, DeepseekV3ForCausalLM, DeepseekV4Config, DeepseekV4ForCausalLM,
+    Qwen3Config, Qwen3ForCausalLM,
+)
+from mindformers.models.auto.modeling_auto import MODEL_FOR_CAUSAL_LM_MAPPING, MODEL_MAPPING
 from mindformers.dataset import build_dataset
+from mindformers.parallel_core.utils.model_mixin import TrainModelMixin
 
 
 @MindFormerRegister.register(MindFormerModuleType.DATASET_LOADER)
@@ -152,3 +160,51 @@ def test_build_from_class_name():
     # build processor
     build_processor(class_name='TestProcessor')
     logger.info("Test Build Processor Success")
+
+
+@pytest.mark.level0
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+@pytest.mark.parametrize(("config_class", "model_class"), [
+    (DeepseekV3Config, DeepseekV3ForCausalLM),
+    (DeepseekV4Config, DeepseekV4ForCausalLM),
+    (Qwen3Config, Qwen3ForCausalLM),
+])
+def test_model_builders_share_the_public_model_class(config_class, model_class):
+    """AutoModel mappings and the registry resolve to the exported implementation."""
+    assert MODEL_MAPPING[config_class] is model_class
+    assert MODEL_FOR_CAUSAL_LM_MAPPING[config_class] is model_class
+    assert MindFormerRegister.get_cls(MindFormerModuleType.MODELS, config_class.model_type) is model_class
+    assert MindFormerRegister.get_cls(MindFormerModuleType.MODELS, model_class.__name__) is model_class
+
+
+@pytest.mark.level0
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+@pytest.mark.parametrize("stage_idx", [0, 1])
+def test_qwen3_builds_and_forwards_the_assigned_pipeline_stage(stage_idx):
+    """Build a stage and pass the scheduler's inputs through to GPTModel."""
+    config = Qwen3Config(vocab_size=64, seq_length=8, max_position_embeddings=16,
+                         hidden_size=64, intermediate_size=128, num_hidden_layers=2,
+                         num_attention_heads=4, num_key_value_heads=4, head_dim=16)
+    with DeviceCtx("meta"):
+        model = Qwen3ForCausalLM(config, layer_start=stage_idx, layer_end=stage_idx,
+                                 stage_idx=stage_idx, vp_size=2,
+                                 pre_process=stage_idx == 0, post_process=stage_idx == 1)
+
+    gpt = model.model
+    assert (gpt.layer_start, gpt.layer_end, gpt.stage_idx, gpt.vp_size) == (stage_idx, stage_idx, stage_idx, 2)
+    assert len(gpt.decoder.layers) == 1
+    assert gpt.pre_process == (stage_idx == 0)
+    assert gpt.post_process == (stage_idx == 1)
+    assert Qwen3ForCausalLM.prepare_inputs_for_predict_layout is TrainModelMixin.prepare_inputs_for_predict_layout
+
+    tokens = Tensor([[2, 3]])
+    activation = Tensor([0.0]) if stage_idx else None
+    with patch.object(gpt, "construct", return_value=tokens) as forward:
+        if stage_idx == 0:
+            model.construct(tokens)
+        else:
+            model.construct(activation, input_ids=tokens)
+    assert forward.call_args.kwargs["input_ids"] is tokens
+    assert forward.call_args.kwargs["decoder_input"] is activation

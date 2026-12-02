@@ -21,7 +21,7 @@ import mindspore as ms
 from mindspore import Tensor
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.hyper_connection import (
+from mindformers.transformers.hyper_connection import (
     HyperConnectionHead,
     HyperConnectionModule,
     HyperConnectionOutputCell,

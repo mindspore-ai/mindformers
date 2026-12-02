@@ -18,7 +18,7 @@ import pytest
 from mindspore import Tensor, context, nn
 from mindspore import dtype as mstype
 
-from mindformers.pynative.layers.max_logit_tracker import MaxAttentionLogitTracker
+from mindformers.layers.max_logit_tracker import MaxAttentionLogitTracker
 
 
 class _TrackerCell(MaxAttentionLogitTracker, nn.Cell):
@@ -160,7 +160,7 @@ def test_dsa_construct_tracks_kernel_statistics(sparse, tnd, shape, axis):
     """Exercise DSAttention.construct so a missing hook or a wrong head axis fails."""
     from types import SimpleNamespace
     from mindformers.parallel_core.transformer_config import MLATransformerConfig
-    from mindformers.pynative.transformers.experimental_attention_variant.dsa import DSAttention, DSAttentionSubmodules
+    from mindformers.transformers.experimental_attention_variant.dsa import DSAttention, DSAttentionSubmodules
 
     stats, expected = _stats_with_distinct_head_maxima(shape, axis)
 

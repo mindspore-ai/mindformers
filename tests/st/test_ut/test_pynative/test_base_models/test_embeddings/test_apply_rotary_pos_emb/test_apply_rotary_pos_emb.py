@@ -22,7 +22,7 @@ from mindspore import context
 from tests.utils.double_benchmark import DoubleBenchmarkStandard, DoubleBenchmarkComparator
 from mindformers.tools.logger import logger
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.base_models.common.embeddings.rope_utils import (
+from mindformers.base_models.common.embeddings.rope_utils import (
     ApplyRotaryPosEmb,
     compute_rotary_cos_sin,
 )

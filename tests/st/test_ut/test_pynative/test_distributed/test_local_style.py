@@ -39,7 +39,7 @@ from mindformers.pynative.distributed.style import (
     build_hp_async_cp_style,
     build_hp_cp_style,
 )
-from mindformers.pynative.layers.linear import Linear
+from mindformers.layers.linear import Linear
 from mindformers.pynative.pet.lora_layer import LinearWithLoRA
 
 
@@ -111,7 +111,7 @@ def test_pipeline_cp_preserves_received_activation(monkeypatch, cp_rank):
 ])
 def test_kda_grouped_peft_rejects_unsupported_tp(world, projection_name):
     """Reject PEFT before sharding fused sections or mutating KDA head metadata."""
-    from mindformers.pynative.base_models.gpt.parallelize import _kda_attention_layer_plan
+    from mindformers.base_models.gpt.parallelize import _kda_attention_layer_plan
     attention = nn.Cell()
     with ms.DeviceCtx("meta"):
         attention.in_proj = Linear(4, 12, "float32", output_groups=3)
@@ -150,8 +150,8 @@ def test_pipeline_cp_requires_explicit_stage_metadata(monkeypatch):
 
 def test_pipeline_cp_uses_unwrapped_stage_metadata(monkeypatch):
     """The caller resolves the real GPT stage beneath multiple wrappers."""
-    from mindformers.pynative.base_models.gpt.parallelize import _unwrap_gptmodel
-    from mindformers.pynative.base_models.gpt.gpt_model import GPTModel
+    from mindformers.base_models.gpt.parallelize import _unwrap_gptmodel
+    from mindformers.base_models.gpt.gpt_model import GPTModel
     from mindformers.pynative.distributed import context_parallel as cp_module
     # Only the Cell shell and GPT type are needed to exercise wrapper traversal.
     stage = nn.Cell.__new__(GPTModel)

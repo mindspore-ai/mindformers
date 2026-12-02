@@ -41,7 +41,7 @@ from mindspore.ops import communication as comm
 from hyper_parallel import DeviceMesh
 from hyper_parallel.core.dtensor.dtensor import DTensor
 from mindformers.pynative.distributed.style import ParallelStyle
-from mindformers.pynative.transformers.experimental_attention_variant.csa import (
+from mindformers.transformers.experimental_attention_variant.csa import (
     FusedSparseFlashMla,
     FusedSparseFlashMlaWithIndexerLoss,
     npu_sparse_flash_mla,
@@ -49,8 +49,8 @@ from mindformers.pynative.transformers.experimental_attention_variant.csa import
     npu_sparse_lightning_indexer_kl_loss_grad,
     unfused_compressed_sparse_attn,
 )
-from mindformers.pynative.transformers.experimental_attention_variant.indexer import npu_lightning_indexer
-from mindformers.pynative.transformers.experimental_attention_variant.utils import (
+from mindformers.transformers.experimental_attention_variant.indexer import npu_lightning_indexer
+from mindformers.transformers.experimental_attention_variant.utils import (
     save_to_indexer_losses_tracker,
 )
 

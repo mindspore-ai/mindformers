@@ -20,8 +20,8 @@ from mindspore import nn
 from data_gen_utils import get_init_params, get_golden_datas, get_gpu_datas
 from tests.utils.double_benchmark import DoubleBenchmarkComparator, DoubleBenchmarkStandard
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.transformers.moe.shared_experts import SharedExpertMLP, MLPSubmodules
-from mindformers.pynative.layers.linear import Linear
+from mindformers.transformers.moe.shared_experts import SharedExpertMLP, MLPSubmodules
+from mindformers.layers.linear import Linear
 
 
 class SharedExpertMLPRunner:

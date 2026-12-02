@@ -15,7 +15,7 @@
 """expected output of activation"""
 import numpy as np
 import mindspore as ms
-from mindformers.pynative.layers.activation import GELU, SiLU, FusedSwiGlu
+from mindformers.layers.activation import GELU, SiLU, FusedSwiGlu
 
 
 def get_input(seq_length=8, batch_size=1, hidden_size=16):

@@ -15,7 +15,7 @@
 """LoRA injection and freezing for PyNative mode.
 
 ``build_lora_model`` walks the (meta-device) base model and replaces every
-:class:`mindformers.pynative.layers.linear.Linear` and routed-expert ``GroupedMLP``
+:class:`mindformers.layers.linear.Linear` and routed-expert ``GroupedMLP``
 whose dotted path matches ``target_modules`` with the appropriate LoRA layer,
 reusing the original base parameters. ``exclude_layers`` excludes either kind.
 
@@ -29,11 +29,11 @@ __all__ = ["build_lora_model", "freeze_base_params", "is_lora_param_name"]
 import re
 
 from mindformers.tools.logger import logger
-from mindformers.pynative.layers.linear import Linear
+from mindformers.layers.linear import Linear
 from mindformers.pynative.pet.lora_layer import LinearWithLoRA
 from mindformers.pynative.pet.moe_lora_layer import GroupedMLPWithLoRA
 from mindformers.pynative.pet.utils import is_lora_param_name
-from mindformers.pynative.transformers.moe.experts import GroupedMLP
+from mindformers.transformers.moe.experts import GroupedMLP
 
 
 def _cfg_get(cfg, key, default):

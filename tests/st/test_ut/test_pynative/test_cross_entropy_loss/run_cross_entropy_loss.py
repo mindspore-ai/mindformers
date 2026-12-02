@@ -22,7 +22,7 @@ from data_gen_utils import get_init_params, get_cpu_output, get_static_output
 
 import mindspore as ms
 
-from mindformers.pynative.loss import CrossEntropyLoss
+from mindformers.loss import CrossEntropyLoss
 
 
 SCRIPT_DIR = Path(__file__).parent.resolve()

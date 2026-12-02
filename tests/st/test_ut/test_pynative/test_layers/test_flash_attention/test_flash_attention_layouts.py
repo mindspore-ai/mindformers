@@ -19,7 +19,7 @@ import pytest
 import mindspore as ms
 from mindspore import Tensor
 
-from mindformers.pynative.layers.flash_attention import FlashAttention
+from mindformers.layers.flash_attention import FlashAttention
 from mindformers.parallel_core.transformer_config import TransformerConfig
 
 

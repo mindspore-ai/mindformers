@@ -18,7 +18,7 @@ import mindspore as ms
 from mindspore import context
 import numpy as np
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.layers.layer_norm import get_norm_cls as get_pynative_norm_cls
+from mindformers.layers.layer_norm import get_norm_cls as get_pynative_norm_cls
 from .data_gen_utils import get_init_params
 
 

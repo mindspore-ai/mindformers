@@ -21,10 +21,10 @@ import pytest
 import mindspore as ms
 
 from mindformers.parallel_core.transformer_config import TransformerConfig
-from mindformers.pynative.layers.linear import Linear
-from mindformers.pynative.transformers.mlp import MLPSubmodules
-import mindformers.pynative.transformers.moe.shared_experts as shared_experts_mod
-from mindformers.pynative.transformers.moe.shared_experts import SharedExpertMLP
+from mindformers.layers.linear import Linear
+from mindformers.transformers.mlp import MLPSubmodules
+import mindformers.transformers.moe.shared_experts as shared_experts_mod
+from mindformers.transformers.moe.shared_experts import SharedExpertMLP
 
 
 def _shared_expert_config(**overrides):

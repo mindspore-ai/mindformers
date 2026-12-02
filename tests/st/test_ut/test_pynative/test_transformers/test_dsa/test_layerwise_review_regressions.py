@@ -25,8 +25,8 @@ from hyper_parallel.platform.mindspore.activation_checkpoint.checkpoint_exclude_
 
 from mindformers.pynative.config.config import RecomputeConfig, RecomputeCommConfig
 from mindformers.pynative.distributed import activation_checkpoint as ac
-from mindformers.pynative.transformers.experimental_attention_variant import indexer
-from mindformers.pynative.transformers.multi_token_prediction import MultiTokenPredictionLayer
+from mindformers.transformers.experimental_attention_variant import indexer
+from mindformers.transformers.multi_token_prediction import MultiTokenPredictionLayer
 
 
 @pytest.mark.parametrize("sparse", [False, True])

@@ -17,7 +17,7 @@ import pytest
 import mindspore as ms
 import numpy as np
 from tests.utils.double_benchmark import DoubleBenchmarkComparator, DoubleBenchmarkStandard
-from mindformers.pynative.base_models.common.embeddings.rope_utils import ApplyRotaryPosEmb
+from mindformers.base_models.common.embeddings.rope_utils import ApplyRotaryPosEmb
 from mindformers.parallel_core.transformer_config import TransformerConfig
 
 from .data_gen_utils import get_init_params

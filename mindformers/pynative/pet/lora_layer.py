@@ -14,7 +14,7 @@
 # ============================================================================
 """LoRA-wrapped Linear layer for PyNative mode.
 
-``LinearWithLoRA`` subclasses :class:`mindformers.pynative.layers.linear.Linear`
+``LinearWithLoRA`` subclasses :class:`mindformers.layers.linear.Linear`
 so that ``isinstance(module, Linear)`` stays True (required by the PyNative tensor-
 parallel sharding plan, which only recognises ``Linear``/``VocabEmbedding`` and
 addresses the weight by the direct attribute name ``"weight"``).
@@ -47,9 +47,9 @@ import mindspore as ms
 from mindspore import mint
 from mindspore.common.parameter import Parameter
 
-from mindformers.pynative.layers.linear import Linear
-from mindformers.pynative.layers.dropout import Dropout
-from mindformers.pynative.layers.identity_op import IdentityOp
+from mindformers.layers.linear import Linear
+from mindformers.layers.dropout import Dropout
+from mindformers.layers.identity_op import IdentityOp
 from mindformers.pynative.dtensor_compat import to_local
 from mindformers.pynative.pet.utils import init_lora_parameters
 

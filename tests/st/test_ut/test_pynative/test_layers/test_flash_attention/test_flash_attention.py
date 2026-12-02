@@ -17,7 +17,7 @@ import pytest
 from mindspore import context
 
 from tests.utils.double_benchmark import DoubleBenchmarkComparator
-from mindformers.pynative.layers.flash_attention import FlashAttention
+from mindformers.layers.flash_attention import FlashAttention
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from .data_gen_utils import get_init_params, GOLDEN_DATA, GPU_DATA
 
