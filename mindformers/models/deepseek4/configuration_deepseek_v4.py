@@ -280,10 +280,18 @@ class DeepseekV4Config(PretrainedConfig):
 
     def convert_to_transformer_config(self, is_mla_model: bool = True):
         """
-        Convert DeepseekV4Config to TransformerConfig.
+        Convert the DeepSeek-V4 model configuration to a transformer configuration.
+
+        For the default hybrid attention, set ``v_head_dim`` to match ``head_dim`` when creating the model
+        configuration, as in ``DeepseekV4Config(v_head_dim=512)``.
+
         Args:
-            is_mla_model (bool, optional): V4 uses MLATransformerConfig.
+            is_mla_model (bool, optional): Whether to use an MLA transformer configuration. Keep the default
+                ``True`` for DeepSeek-V4 because its attention parameters require this configuration type.
+
         Returns:
-            TransformerConfig: The converted transformer configuration.
+            The converted transformer configuration.
+
+        :rtype: MLATransformerConfig
         """
         return DeepseekV4ConfigConverter.convert(self.to_dict(), is_mla_model=is_mla_model)

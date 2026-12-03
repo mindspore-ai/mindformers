@@ -34,14 +34,17 @@ __all__ = ['Qwen3ForCausalLM']
 @register_parallelize(parallelize_gptmodel)
 class Qwen3ForCausalLM(TrainModelMixin, Qwen3PreTrainedModel):
     """
-    Provide qwen3 model train through network.
+    Qwen3 causal language model for training.
 
     Args:
-        config (Qwen3Config): The config of qwen3 model.
+        config (Qwen3Config): Configuration for the Qwen3 model.
+        **kwargs (Any): Optional pipeline stage settings. Supported keys are ``pre_process``, ``post_process``,
+            ``layer_start``, ``layer_end``, ``stage_idx`` and ``vp_size``.
 
     Returns:
-        output: Tensor, the output of qwen3 decoderlayer
+        A Qwen3 model instance.
 
+    :rtype: Qwen3ForCausalLM
     """
 
     def __init__(self, config: Qwen3Config, **kwargs):
