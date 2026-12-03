@@ -81,25 +81,18 @@ class DeepseekV3Config(PretrainedConfig):
             Number of selected experts, None means dense model.
         moe_layer_freq (`int`, *optional*, defaults to 1):
             The frequency of the MoE layer: one expert layer for every `moe_layer_freq - 1` dense layers.
-        first_k_dense_replace (`int`, *optional*, defaults to 0):
-            Number of dense layers in shallow layers(embed->dense->dense->...->dense->moe->moe...->lm_head).
-                                                            \--k dense layers--/
+        first_k_dense_replace (`int`, *optional*, defaults to 3):
+            Number of initial dense layers before the MoE layers.
         norm_topk_prob (`bool`, *optional*, defaults to False):
             Whether to normalize the weights of the routed experts.
         scoring_func (`str`, *optional*, defaults to 'softmax'):
             Method of computing expert weights.
-        aux_loss_alpha (`float`, *optional*, defaults to 0.001):
-            Auxiliary loss weight coefficient.
-        seq_aux = (`bool`, *optional*, defaults to True):
-            Whether to compute the auxiliary loss for each individual sample.
-        num_key_value_heads (`int`, *optional*):
-            This is the number of key_value heads that should be used to implement Grouped Query Attention. If
-            `num_key_value_heads=num_attention_heads`, the model will use Multi Head Attention (MHA), if
-            `num_key_value_heads=1 the model will use Multi Query Attention (MQA) otherwise GQA is used. When
-            converting a multi-head checkpoint to a GQA checkpoint, each group key and value head should be constructed
-            by mean-pooling all the original heads within that group. For more details checkout [this
-            paper](https://arxiv.org/pdf/2305.13245.pdf). If it is not specified, will default to
-            `num_attention_heads`.
+        num_key_value_heads (int, optional):
+            Number of key-value heads. Setting ``num_key_value_heads`` to ``num_attention_heads`` selects
+            multi-head attention (MHA). A value of ``1`` selects multi-query attention (MQA). Other valid
+            values select grouped-query attention (GQA). To convert an MHA checkpoint to GQA, mean-pool the
+            original key and value heads within each group. See the `GQA paper <https://arxiv.org/pdf/2305.13245.pdf>`_
+            for details. Default: ``128``. If set to ``None``, it uses ``num_attention_heads``.
         hidden_act (`str` or `function`, *optional*, defaults to `"silu"`):
             The non-linear activation function (function or string) in the decoder.
         max_position_embeddings (`int`, *optional*, defaults to 2048):
@@ -130,6 +123,10 @@ class DeepseekV3Config(PretrainedConfig):
             Whether to use a bias in the query, key, value and output projection layers during self-attention.
         attention_dropout (`float`, *optional*, defaults to 0.0):
             The dropout ratio for the attention probabilities.
+
+    Note:
+        To compute the MoE auxiliary loss per sequence, set ``moe_router_load_balancing_type`` to
+        ``"seq_aux_loss"`` in the model configuration. Set the loss weight with ``moe_aux_loss_coeff``.
     """
 
     model_type = "deepseek_v3"
@@ -248,10 +245,15 @@ class DeepseekV3Config(PretrainedConfig):
 
     def convert_to_transformer_config(self, is_mla_model: bool = True):
         """
-        Convert DeepseekV3Config to TransformerConfig.
+        Convert the DeepSeek-V3 model configuration to a transformer configuration.
+
         Args:
-            is_mla_model (bool, optional): Whether converting to MLATransformerConfig. Defaults to True.
+            is_mla_model (bool, optional): Whether to use an MLA transformer configuration. Keep the default
+                ``True`` for DeepSeek-V3 because its attention parameters require this configuration type.
+
         Returns:
-            TransformerConfig: The converted transformer configuration.
+            The converted transformer configuration.
+
+        :rtype: MLATransformerConfig
         """
         return DeepseekV3ConfigConverter.convert(self.to_dict(), is_mla_model=is_mla_model)
