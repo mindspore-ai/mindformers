@@ -21,9 +21,9 @@ from copy import deepcopy
 from mindspore.nn.learning_rate_schedule import LearningRateSchedule
 from mindspore.mint.distributed import get_world_size
 
-from mindformers.pynative.callback.callback import TrainerCallback
+from mindformers.callback.callback import TrainerCallback
 from mindformers.tools.logger import logger
-from mindformers.pynative.tools.monitor_utils import save_monitor_data
+from mindformers.tools.monitor_utils import save_monitor_data
 from mindformers.models.utils import (
     convert_transformer_config_to_args_for_tflops,
     num_floating_point_operations,

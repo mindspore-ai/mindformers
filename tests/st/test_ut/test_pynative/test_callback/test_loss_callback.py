@@ -19,8 +19,8 @@ import time
 import pytest
 
 from mindspore.nn.learning_rate_schedule import LearningRateSchedule
-from mindformers.pynative.callback.loss_callback import LossCallback
-from mindformers.pynative.tools.monitor_utils import (
+from mindformers.callback.loss_callback import LossCallback
+from mindformers.tools.monitor_utils import (
     get_monitor_data_tracker,
     reset_monitor_data_tracker,
 )
@@ -105,11 +105,11 @@ class TestLossCallback:
         """Test on_epoch_end"""
         self.callback.on_epoch_end(self.args, self.state)
 
-    @patch("mindformers.pynative.callback.loss_callback.logger")
-    @patch("mindformers.pynative.callback.loss_callback.get_world_size")
-    @patch("mindformers.pynative.callback.loss_callback.num_floating_point_operations")
+    @patch("mindformers.callback.loss_callback.logger")
+    @patch("mindformers.callback.loss_callback.get_world_size")
+    @patch("mindformers.callback.loss_callback.num_floating_point_operations")
     @patch(
-        "mindformers.pynative.callback.loss_callback.convert_transformer_config_to_args_for_tflops"
+        "mindformers.callback.loss_callback.convert_transformer_config_to_args_for_tflops"
     )
     def test_on_step_end(
         self, mock_convert, mock_flops, mock_get_world_size, mock_logger
@@ -164,11 +164,11 @@ class TestLossCallback:
         assert get_monitor_data_tracker().data["loss-scale"] == 1024.0
         assert get_monitor_data_tracker().data["skipped-steps"] == 7
 
-    @patch("mindformers.pynative.callback.loss_callback.logger")
-    @patch("mindformers.pynative.callback.loss_callback.get_world_size")
-    @patch("mindformers.pynative.callback.loss_callback.num_floating_point_operations")
+    @patch("mindformers.callback.loss_callback.logger")
+    @patch("mindformers.callback.loss_callback.get_world_size")
+    @patch("mindformers.callback.loss_callback.num_floating_point_operations")
     @patch(
-        "mindformers.pynative.callback.loss_callback.convert_transformer_config_to_args_for_tflops"
+        "mindformers.callback.loss_callback.convert_transformer_config_to_args_for_tflops"
     )
     def test_on_step_end_edge_cases(
         self, mock_convert, mock_flops, mock_get_world_size, mock_logger

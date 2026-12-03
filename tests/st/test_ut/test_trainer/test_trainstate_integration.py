@@ -21,8 +21,8 @@ import traceback
 from unittest.mock import Mock
 
 # Now import callbacks
-from mindformers.pynative.callback import CheckpointCallback
-from mindformers.pynative.callback import LossCallback
+from mindformers.callback import CheckpointCallback
+from mindformers.callback import LossCallback
 
 
 # Add project root to path

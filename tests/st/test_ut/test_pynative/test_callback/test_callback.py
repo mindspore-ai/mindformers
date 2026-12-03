@@ -17,7 +17,7 @@
 from unittest.mock import MagicMock, patch
 import pytest
 
-from mindformers.pynative.callback.callback import TrainerCallback, CallbackHandler
+from mindformers.callback.callback import TrainerCallback, CallbackHandler
 
 
 @pytest.mark.level0
@@ -73,7 +73,7 @@ class TestCallbackHandler:
         assert any(isinstance(c, MyCallback) for c in self.handler.callbacks)
 
         # Test adding duplicate warning
-        with patch("mindformers.pynative.callback.callback.logger") as mock_logger:
+        with patch("mindformers.callback.callback.logger") as mock_logger:
             self.handler.add_callback(MyCallback)  # Add again
             mock_logger.warning.assert_called()
 

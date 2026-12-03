@@ -24,8 +24,8 @@ import mindspore as ms
 from mindspore import Tensor, nn, ops
 from hyper_parallel.core.dtensor.placement_types import Replicate
 
-from mindformers.pynative.tools import monitor as monitor_module
-from mindformers.pynative.tools.monitor import MonitorGroup, TrainStateMonitor
+from mindformers.tools import monitor as monitor_module
+from mindformers.tools.monitor import MonitorGroup, TrainStateMonitor
 from mindformers.pynative.trainer.trainer import Trainer
 
 

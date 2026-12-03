@@ -26,14 +26,14 @@ from mindformers.config.config import (
     MonitorConfig,
     MoeMonitorConfig,
 )
-from mindformers.pynative.tools.monitor import (
+from mindformers.tools.monitor import (
     Monitor,
     TrainStateMonitor,
     MoeMonitor,
     TensorboardMonitor,
     MonitorGroup,
 )
-from mindformers.pynative.tools.monitor_utils import (
+from mindformers.tools.monitor_utils import (
     MonitorDataTracker,
     clear_monitor_data_tracker,
     get_monitor_data_tracker,
@@ -144,8 +144,8 @@ class TestTensorboardMonitor:
         """Verify tracked scalars are written against steps and samples."""
         writer = MagicMock()
         monkeypatch.setattr(tensorboardX, "SummaryWriter", lambda **_: writer)
-        monkeypatch.setattr("mindformers.pynative.tools.monitor.get_rank", lambda: 0)
-        monkeypatch.setattr("mindformers.pynative.tools.monitor.get_world_size", lambda: 1)
+        monkeypatch.setattr("mindformers.tools.monitor.get_rank", lambda: 0)
+        monkeypatch.setattr("mindformers.tools.monitor.get_world_size", lambda: 1)
 
         config = _make_config(tensorboard_output_dir=str(tmp_path))
         monitor = TensorboardMonitor(config)
@@ -337,7 +337,7 @@ class TestMonitorRecordEffect:
         monitor.record("device_norm")
 
         logs = []
-        monkeypatch.setattr("mindformers.pynative.tools.monitor.logger.info", logs.append)
+        monkeypatch.setattr("mindformers.tools.monitor.logger.info", logs.append)
         monitor.flush(step=1)
 
         local_norm_index = next(index for index, log in enumerate(logs) if '"local_norm"' in log)
@@ -417,7 +417,7 @@ class TestMonitorGroup:
         healthy_monitor = MagicMock()
         group._monitors = {"failed": failed_monitor, "healthy": healthy_monitor}
         log_error = MagicMock()
-        monkeypatch.setattr("mindformers.pynative.tools.monitor.logger.error", log_error)
+        monkeypatch.setattr("mindformers.tools.monitor.logger.error", log_error)
         save_monitor_data("loss", 1.0, step=1)
 
         group.flush(step=1)
@@ -439,7 +439,7 @@ class TestMonitorGroup:
         healthy_monitor = MagicMock()
         group._monitors = {"failed": failed_monitor, "healthy": healthy_monitor}
         log_error = MagicMock()
-        monkeypatch.setattr("mindformers.pynative.tools.monitor.logger.error", log_error)
+        monkeypatch.setattr("mindformers.tools.monitor.logger.error", log_error)
         get_monitor_data_tracker().set_config({"model": "qwen"})
 
         group.close()

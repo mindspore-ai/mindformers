@@ -19,7 +19,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from mindformers.pynative.callback.max_logits_monitor import (
+from mindformers.callback.max_logits_monitor import (
     MaxLogitsMonitor,
     MaxLogitsReset,
     configure_max_logits_tracking,

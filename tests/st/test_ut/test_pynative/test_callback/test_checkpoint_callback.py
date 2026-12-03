@@ -21,8 +21,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from mindformers.pynative.callback.checkpoint_callback import CheckpointCallback
-from mindformers.pynative.callback import checkpoint_callback as callback_module
+from mindformers.callback.checkpoint_callback import CheckpointCallback
+from mindformers.callback import checkpoint_callback as callback_module
 
 
 def _collect_saved_steps(tmp_path, start_step, interval, num_steps):

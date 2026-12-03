@@ -29,7 +29,7 @@ from mindformers.pynative.trainer import trainer as trainer_module
 from mindformers.pynative.trainer import utils as trainer_utils
 from mindformers.pynative.trainer.trainer import Trainer
 from mindformers.pynative.trainer.train_state import TrainerState
-from mindformers.pynative.callback.checkpoint_callback import CheckpointCallback
+from mindformers.callback.checkpoint_callback import CheckpointCallback
 
 
 def _build_trainer(use_skip_step_on_nan=True, max_consecutive_skipped_steps=0):
