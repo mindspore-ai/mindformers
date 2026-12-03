@@ -45,7 +45,7 @@ def test_yaml():
     Expectation: TypeError
     """
     yaml_path = os.path.join(
-        MindFormerBook.get_project_path(), 'configs', 'glm4', 'predict_glm4_9b_chat.yaml')
+        MindFormerBook.get_project_path(), 'configs', 'deepseek3', 'pretrain_deepseek3_1b_8p_pynative.yaml')
     yaml_content = MindFormerConfig(yaml_path)
 
     logger.info(yaml_content)
