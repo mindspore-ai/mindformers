@@ -15,15 +15,6 @@ Auto Classes
     mindformers.AutoProcessor
     mindformers.AutoTokenizer
 
-Trainer High-level Interface
-------------------------------
-
-.. autosummary::
-    :toctree: mindformers
-    :nosignatures:
-    :template: classtemplate.rst
-
-
 Run Check
 -----------
 

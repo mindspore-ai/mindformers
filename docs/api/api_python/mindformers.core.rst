@@ -1,8 +1,6 @@
 mindformers.core
 ==================
 
-运行时上下文与回调函数。
-
 运行时上下文
 ------------
 
@@ -14,10 +12,3 @@ mindformers.core
     mindformers.core.get_context
     mindformers.core.init_context
     mindformers.core.set_context
-
-回调函数
---------
-
-.. mscnautosummary::
-    :toctree: core
-    :nosignatures:
