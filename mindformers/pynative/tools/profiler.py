@@ -26,7 +26,7 @@ from mindspore.profiler.common.constant import ProfilerLevel
 
 from mindformers.tools.logger import logger
 from mindformers.tools.utils import get_real_rank
-from mindformers.pynative.config.config import ProfilerConfig
+from mindformers.config.config import ProfilerConfig
 
 
 class _DummyProfiler:

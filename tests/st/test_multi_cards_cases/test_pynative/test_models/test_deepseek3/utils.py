@@ -28,7 +28,7 @@ import mindspore as ms
 from mindspore.graph.api import _no_grad
 
 from mindformers.checkpoint.checkpoint import save_checkpoint, CommonInfo
-from mindformers.pynative.config import TrainConfig
+from mindformers.config import TrainConfig
 from mindformers.pynative.trainer.utils import _build_model
 
 from tests.utils.generate_dataset import generate_mindrecord_file

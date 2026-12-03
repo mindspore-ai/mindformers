@@ -33,7 +33,7 @@ from hyper_parallel.core.activation_checkpoint import(
     SwapManager,
 )
 
-from mindformers.pynative.config.config import (
+from mindformers.config.config import (
     RecomputeConfig,
     RecomputeCommConfig,
     SwapConfig,

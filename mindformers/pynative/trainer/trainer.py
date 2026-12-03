@@ -42,7 +42,7 @@ from hyper_parallel.core.fully_shard.api import HSDPModule
 from hyper_parallel.platform.mindspore.autograd_compat import enable_mindspore_backward_compat
 
 from mindformers.tools.logger import logger
-from mindformers.pynative.config import TrainConfig
+from mindformers.config import TrainConfig
 from mindformers.pynative.trainer.dynamic_batch import build_dynamic_scheduler
 from mindformers.models import PreTrainedModel
 from mindformers.checkpoint.checkpoint import load_checkpoint, load_hf_checkpoint

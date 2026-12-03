@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Union, Any, Dict
 import pytest
 
-from mindformers.pynative.config.config import (
+from mindformers.config.config import (
     BaseConfig,
     TrainConfig,
     CheckpointConfig,
@@ -28,7 +28,7 @@ from mindformers.pynative.config.config import (
     CallbackConfig,
     LoraConfig,
 )
-from mindformers.pynative.config.utils import check_type
+from mindformers.config.utils import check_type
 
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))

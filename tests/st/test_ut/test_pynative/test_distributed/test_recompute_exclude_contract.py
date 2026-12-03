@@ -26,7 +26,7 @@ from hyper_parallel.platform.mindspore.activation_checkpoint import (
 )
 
 import mindformers.pynative.distributed.activation_checkpoint as ac_mod
-from mindformers.pynative.config.config import RecomputeCommConfig, RecomputeConfig
+from mindformers.config.config import RecomputeCommConfig, RecomputeConfig
 from mindformers.pynative.distributed.activation_checkpoint import apply_recompute
 from mindformers.pynative.distributed.style import _call_comm_op
 
