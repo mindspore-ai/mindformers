@@ -14,11 +14,10 @@
 # ============================================================================
 """Test delay initialization feature in TrainModelMixin"""
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock
 import pytest
 import numpy as np
 
-import mindspore as ms
 from mindspore import nn, Tensor, Parameter
 from mindspore.common.api import _no_grad
 
@@ -64,8 +63,8 @@ class MockModel(nn.Cell):
         return x
 
 
-class TestInitStatesModeHandling:
-    """Test init_states behavior in different modes"""
+class TestInitStatesWithoutModel:
+    """Test delay initialization without a constructed model."""
 
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
@@ -77,9 +76,8 @@ class TestInitStatesModeHandling:
         Expectation: Logs warning and returns without error.
         """
         mixin = TrainModelMixin()
-        with patch('mindspore.get_context', return_value=ms.PYNATIVE_MODE):
-            # Should not raise exception
-            mixin.init_states()
+        # Should not raise exception
+        mixin.init_states()
 
 
 class TestInitStatesParameterReset:
@@ -100,11 +98,10 @@ class TestInitStatesParameterReset:
                 self.model = MockModel()
 
         mixin = TestModel()
-        with patch('mindspore.get_context', return_value=ms.PYNATIVE_MODE):
-            mixin.init_states()
-            # layer1 and layer2 have reset_parameter, layer3 does not
-            assert mixin.model.layer1.reset_called
-            assert mixin.model.layer2.reset_called
+        mixin.init_states()
+        # layer1 and layer2 have reset_parameter, layer3 does not
+        assert mixin.model.layer1.reset_called
+        assert mixin.model.layer2.reset_called
 
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
@@ -130,9 +127,8 @@ class TestInitStatesParameterReset:
                 self.model.failing_layer = MockCellWithFailingReset()
 
         mixin = TestModelWithFailingLayer()
-        with patch('mindspore.get_context', return_value=ms.PYNATIVE_MODE):
-            with pytest.raises(RuntimeError, match="reset_parameter failed"):
-                mixin.init_states()
+        with pytest.raises(RuntimeError, match="reset_parameter failed"):
+            mixin.init_states()
 
 
 class TestInitStatesReturnValues:
@@ -153,13 +149,12 @@ class TestInitStatesReturnValues:
                 self.model = MockModel()
 
         mixin = TestModel()
-        with patch('mindspore.get_context', return_value=ms.PYNATIVE_MODE):
-            reset_count, skip_count, error_count = mixin._reset_all_parameters(mixin.model)
-            # cells_and_names() traverses: MockModel(root), layer1, layer2, layer3
-            # layer1 and layer2 have reset_parameter, MockModel and layer3 do not
-            assert reset_count == 2
-            assert skip_count == 2  # MockModel itself + layer3
-            assert error_count == 0
+        reset_count, skip_count, error_count = mixin._reset_all_parameters(mixin.model)
+        # cells_and_names() traverses: MockModel(root), layer1, layer2, layer3
+        # layer1 and layer2 have reset_parameter, MockModel and layer3 do not
+        assert reset_count == 2
+        assert skip_count == 2  # MockModel itself + layer3
+        assert error_count == 0
 
 
 class TestIntegration:
@@ -180,14 +175,13 @@ class TestIntegration:
                 self.model = MockModel()
 
         mixin = TestModel()
-        with patch('mindspore.get_context', return_value=ms.PYNATIVE_MODE):
-            # Simulate Trainer calling to_empty first (already done by Trainer)
-            # Then call init_states to reset parameters
-            mixin.init_states()
+        # Simulate Trainer calling to_empty first (already done by Trainer)
+        # Then call init_states to reset parameters
+        mixin.init_states()
 
-            # Verify all layers with reset_parameter were called
-            assert mixin.model.layer1.reset_called
-            assert mixin.model.layer2.reset_called
+        # Verify all layers with reset_parameter were called
+        assert mixin.model.layer1.reset_called
+        assert mixin.model.layer2.reset_called
 
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
@@ -204,21 +198,20 @@ class TestIntegration:
                 self.model = MockModel()
 
         mixin = TestModel()
-        with patch('mindspore.get_context', return_value=ms.PYNATIVE_MODE):
-            # First call
-            mixin.init_states()
-            first_reset = mixin.model.layer1.reset_called
+        # First call
+        mixin.init_states()
+        first_reset = mixin.model.layer1.reset_called
             
-            # Reset the flag for second call test
-            mixin.model.layer1.reset_called = False
+        # Reset the flag for second call test
+        mixin.model.layer1.reset_called = False
             
-            # Second call
-            mixin.init_states()
-            second_reset = mixin.model.layer1.reset_called
+        # Second call
+        mixin.init_states()
+        second_reset = mixin.model.layer1.reset_called
             
-            # Both calls should execute reset_parameter
-            assert first_reset is True
-            assert second_reset is True
+        # Both calls should execute reset_parameter
+        assert first_reset is True
+        assert second_reset is True
 
 
 if __name__ == '__main__':

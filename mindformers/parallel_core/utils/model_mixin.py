@@ -15,7 +15,6 @@
 """ModelMixin for train models"""
 
 from mindspore import Tensor
-import mindspore as ms
 import mindspore.common.dtype as mstype
 import numpy as np
 
@@ -153,9 +152,6 @@ class TrainModelMixin:
     2. **Materialize**: ``to_empty()`` allocates real memory (handled by Trainer)
     3. **Initialize**: ``init_states()`` recursively resets parameters and buffers
 
-    In Graph mode, ``init_states`` is a no-op since parameters are initialized
-    directly during model construction.
-
     Subclasses that need custom initialization ordering (e.g., weight tying before
     parameter reset) should override ``_pre_init_states``.
     """
@@ -164,20 +160,13 @@ class TrainModelMixin:
 
     def init_states(self):
         """
-        Reset parameters and initialize buffers for all sub-cells (PyNative only).
+        Reset parameters and initialize buffers for all sub-cells.
         
         This method is called by Trainer after ``to_empty()`` has materialized the
         model. It traverses all cells in the model tree and calls ``reset_parameter``
         on leaf parameter layers, then initializes device-aware buffers (RoPE cache,
         MoE counters, etc.).
-
-        In Graph mode: No-op (parameters already initialized during construction)
         """
-
-        if ms.get_context("mode") != ms.PYNATIVE_MODE:
-            logger.warning("[DelayInit] Graph mode: init_states is no-op.")
-            return
-
         model = getattr(self, 'model', None)
         if model is None:
             logger.warning("[DelayInit] No model found, skipping initialization.")
