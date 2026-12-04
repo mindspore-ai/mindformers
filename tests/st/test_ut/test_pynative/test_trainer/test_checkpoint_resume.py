@@ -20,8 +20,8 @@ from unittest.mock import Mock, call
 
 import pytest
 
-from mindformers.pynative.trainer import trainer as trainer_module
-from mindformers.pynative.trainer.trainer import Trainer
+from mindformers.trainer import trainer as trainer_module
+from mindformers.trainer.trainer import Trainer
 
 
 def _build_trainer(global_batch_size=8):

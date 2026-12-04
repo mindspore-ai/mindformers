@@ -21,7 +21,7 @@ import pytest
 
 from hyper_parallel.core.fully_shard.api import HSDPModule
 
-from mindformers.pynative.trainer.trainer import Trainer
+from mindformers.trainer.trainer import Trainer
 
 
 class _RecordingHSDPModel(HSDPModule):
@@ -75,7 +75,7 @@ def test_training_step_enables_all_reduce_only_on_last_micro_step():
 @pytest.mark.parametrize("frozen_trunk", [False, True])
 def test_per_token_backward_respects_early_warmup_backward(monkeypatch, frozen_trunk):
     """Frozen warm-up already consumed the indexer graph during compute_loss."""
-    from mindformers.pynative.trainer import trainer as trainer_module
+    from mindformers.trainer import trainer as trainer_module
 
     backward_calls = []
 

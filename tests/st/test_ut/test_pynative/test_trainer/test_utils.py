@@ -21,8 +21,8 @@ import mindspore as ms
 from mindspore import Tensor, Parameter, nn
 
 from mindformers.config.config import OptimizerConfig
-from mindformers.pynative.trainer import utils as trainer_utils
-from mindformers.pynative.trainer.utils import get_param_groups
+from mindformers.trainer import utils as trainer_utils
+from mindformers.trainer.utils import get_param_groups
 
 
 class ParamGroupNet(nn.Cell):

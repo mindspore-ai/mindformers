@@ -24,7 +24,7 @@ FlashAttentionScore rejects the resulting all-zero cu_seqlens.
 import numpy as np
 from mindspore import Tensor
 
-from mindformers.pynative.trainer.trainer import Trainer, _keep_actual_seq_len_on_host
+from mindformers.trainer.trainer import Trainer, _keep_actual_seq_len_on_host
 
 
 def _cu_seqlens(batch_index, pad_length=4, seq_length=16):

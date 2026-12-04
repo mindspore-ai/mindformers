@@ -43,7 +43,6 @@ from hyper_parallel.platform.mindspore.autograd_compat import enable_mindspore_b
 
 from mindformers.tools.logger import logger
 from mindformers.config import TrainConfig
-from mindformers.pynative.trainer.dynamic_batch import build_dynamic_scheduler
 from mindformers.models import PreTrainedModel
 from mindformers.checkpoint.checkpoint import load_checkpoint, load_hf_checkpoint
 from mindformers.checkpoint.utils import (
@@ -77,6 +76,7 @@ from mindformers.transformers.experimental_attention_variant.indexer import (
 from mindformers.checkpoint.checkpoint import CommonInfo, get_checkpoint_path
 from mindformers.version_control import skip_barrier_controller
 
+from .dynamic_batch import build_dynamic_scheduler
 from .train_state import TrainerState
 from .utils import (
     _build_model,

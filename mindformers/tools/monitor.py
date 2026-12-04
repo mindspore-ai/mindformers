@@ -428,7 +428,7 @@ class TrainStateMonitor(Monitor):
 
     def _record_local_norm(self, value, context):  # pylint: disable=W0613
         """Record local gradient norms for parameters matching the config filter."""
-        from mindformers.pynative.trainer.utils import get_grad
+        from mindformers.trainer.utils import get_grad
         if not self._cached_trainable_params:
             return
         micro_step = context.get("micro_step", 0)
@@ -527,7 +527,7 @@ class TrainStateMonitor(Monitor):
     @staticmethod
     def _compute_grad_norm(grad):
         """Compute the local norm of a gradient tensor."""
-        from mindformers.pynative.trainer.utils import _get_grad_factor
+        from mindformers.trainer.utils import _get_grad_factor
         local_grad = grad.to_local() if hasattr(grad, "to_local") else grad
         return float(mint.norm(local_grad).asnumpy()) / _get_grad_factor(grad)
 

@@ -61,7 +61,7 @@ sys.modules['mindformers.checkpoint.checkpoint'] = Mock(
 )
 
 # Direct import to avoid __init__.py issues
-train_state_path = os.path.join(project_root, 'mindformers', 'trainer_pynative', 'train_state.py')
+train_state_path = os.path.join(project_root, 'mindformers', 'trainer', 'train_state.py')
 spec = importlib.util.spec_from_file_location("train_state", train_state_path)
 train_state_module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(train_state_module)

@@ -26,7 +26,7 @@ from hyper_parallel.core.dtensor.placement_types import Replicate
 
 from mindformers.tools import monitor as monitor_module
 from mindformers.tools.monitor import MonitorGroup, TrainStateMonitor
-from mindformers.pynative.trainer.trainer import Trainer
+from mindformers.trainer.trainer import Trainer
 
 
 def _config(enabled=True, local_norm=False):
