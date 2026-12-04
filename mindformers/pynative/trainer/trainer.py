@@ -54,7 +54,7 @@ from mindformers.checkpoint.utils import (
     is_hf_checkpoint,
     restore_checkpoint_rng_state,
 )
-from mindformers.pynative.callback import (
+from mindformers.callback import (
     CallbackHandler,
     TrainerCallback,
     LossCallback,
@@ -63,7 +63,8 @@ from mindformers.pynative.callback import (
     configure_max_logits_tracking,
     ensure_max_logits_reset_callback,
 )
-from mindformers.pynative.tools.profiler import Profiler
+from mindformers.tools.profiler import Profiler
+from mindformers.tools.monitor import MonitorGroup
 from mindformers.pynative.distributed.parallel_dims import ParallelDims
 from mindformers.pynative.distributed.parallelize import parallelize_model
 from mindformers.pynative.distributed.utils import get_loss_sense
@@ -77,7 +78,6 @@ from mindformers.checkpoint.checkpoint import CommonInfo, get_checkpoint_path
 from mindformers.version_control import skip_barrier_controller
 
 from .train_state import TrainerState
-from ..tools.monitor import MonitorGroup
 from .utils import (
     _build_model,
     _build_dataset,

@@ -25,7 +25,7 @@ from mindspore import mint
 from mindspore.mint.distributed import get_rank, get_world_size
 
 from mindformers.tools import logger
-from mindformers.pynative.tools.monitor_utils import (
+from mindformers.tools.monitor_utils import (
     clear_monitor_data_tracker,
     get_monitor_data_tracker,
     reset_monitor_data_tracker,

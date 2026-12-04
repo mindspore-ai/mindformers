@@ -21,7 +21,7 @@ import pytest
 from mindspore.profiler import ProfilerActivity
 from mindspore.profiler.common.constant import ProfilerLevel
 
-from mindformers.pynative.tools.profiler import Profiler, _DummyProfiler
+from mindformers.tools.profiler import Profiler, _DummyProfiler
 from mindformers.config.config import ProfilerConfig
 
 
@@ -31,7 +31,7 @@ class TestProfilerDisabled:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.profile")
+    @patch("mindformers.tools.profiler.profile")
     def test_disabled_returns_dummy_profiler(self, mock_profile):
         """enable_profiling=False should return _DummyProfiler."""
         config = ProfilerConfig(enable_profiling=False, start_step=1, end_step=5)
@@ -48,8 +48,8 @@ class TestProfilerLevelMapping:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.profile")
-    @patch("mindformers.pynative.tools.profiler._ExperimentalConfig")
+    @patch("mindformers.tools.profiler.profile")
+    @patch("mindformers.tools.profiler._ExperimentalConfig")
     def test_level_1(self, mock_exp_config, mock_profile):
         """profiler_level=1 should map to ProfilerLevel.Level1."""
         _ = mock_profile
@@ -68,8 +68,8 @@ class TestProfilerLevelMapping:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.profile")
-    @patch("mindformers.pynative.tools.profiler._ExperimentalConfig")
+    @patch("mindformers.tools.profiler.profile")
+    @patch("mindformers.tools.profiler._ExperimentalConfig")
     def test_invalid_int_maps_to_level_none(self, mock_exp_config, mock_profile):
         """profiler_level with invalid int (e.g. -1) should map to LevelNone."""
         _ = mock_profile
@@ -107,7 +107,7 @@ class TestRankFiltering:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.get_real_rank", return_value=0)
+    @patch("mindformers.tools.profiler.get_real_rank", return_value=0)
     def test_rank_in_list_enabled(self, mock_get_real_rank):
         """Current rank in profiler_rank list should enable profiling."""
         _ = mock_get_real_rank
@@ -125,7 +125,7 @@ class TestOutputPath:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.get_real_rank", return_value=0)
+    @patch("mindformers.tools.profiler.get_real_rank", return_value=0)
     def test_custom_output_path(self, mock_get_real_rank):
         """Custom output_path should be used with rank subdirectory."""
         _ = mock_get_real_rank
@@ -144,7 +144,7 @@ class TestProfileCpu:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.profile")
+    @patch("mindformers.tools.profiler.profile")
     def test_profile_cpu_true_includes_cpu_activity(self, mock_profile):
         """profile_cpu=True should include CPU and NPU activities."""
         mock_profile.return_value = MagicMock()
@@ -163,7 +163,7 @@ class TestProfileCpu:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.profile")
+    @patch("mindformers.tools.profiler.profile")
     def test_profile_cpu_false_excludes_cpu_activity(self, mock_profile):
         """profile_cpu=False should only include NPU activity."""
         mock_profile.return_value = MagicMock()
@@ -183,7 +183,7 @@ class TestProfileCpu:
     @pytest.mark.level0
     @pytest.mark.platform_x86_cpu
     @pytest.mark.env_onecard
-    @patch("mindformers.pynative.tools.profiler.profile")
+    @patch("mindformers.tools.profiler.profile")
     def test_profile_cpu_default_is_true(self, mock_profile):
         """Default profile_cpu should be True for backward compatibility."""
         mock_profile.return_value = MagicMock()

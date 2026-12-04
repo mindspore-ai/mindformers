@@ -18,7 +18,7 @@ import os
 
 from mindspore import get_rng_state
 
-from mindformers.pynative.callback.callback import TrainerCallback
+from mindformers.callback.callback import TrainerCallback
 from mindformers.tools.logger import logger
 from mindformers.tools.utils import get_real_group_size, get_real_rank
 from mindformers.checkpoint import save_checkpoint

@@ -14,7 +14,7 @@
 # ============================================================================
 """Monitor callback for collecting step metrics for the Trainer-owned flush."""
 
-from mindformers.pynative.callback.callback import TrainerCallback
+from mindformers.callback.callback import TrainerCallback
 
 
 class MonitorCallback(TrainerCallback):
