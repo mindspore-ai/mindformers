@@ -22,7 +22,7 @@ import mindspore as ms
 from mindspore import Tensor, mint
 
 from mindformers.parallel_core.transformer_config import MLATransformerConfig
-from mindformers.pynative.distributed.utils import get_loss_sense
+from mindformers.distributed.utils import get_loss_sense
 from mindformers.pynative.trainer import trainer as trainer_module
 from mindformers.pynative.trainer.trainer import Trainer
 from mindformers.loss.loss import ChunkCrossEntropyLoss, CrossEntropyLoss

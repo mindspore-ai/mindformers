@@ -21,7 +21,7 @@ from mindformers.models.xing4.utils import Xing4PreTrainedModel, Xing4WeightTemp
 from mindformers.base_models.gpt.gpt_model import GPTModel
 from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_decoder_block_spec
 from mindformers.base_models.gpt.parallelize import parallelize_gptmodel
-from mindformers.pynative.distributed.parallelize import register_parallelize
+from mindformers.distributed.parallelize import register_parallelize
 from mindformers.parallel_core.utils.model_mixin import TrainModelMixin
 
 from .configuration_xing4 import Xing4Config, Xing4V4Config, Xing4V41Config

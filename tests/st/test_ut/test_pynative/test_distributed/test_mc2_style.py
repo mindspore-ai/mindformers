@@ -16,8 +16,8 @@
 
 import pytest
 
-from mindformers.pynative.distributed.mc2_style import MC2ColwiseParallel, MC2RowwiseParallel
-from mindformers.pynative.distributed.style import ColwiseParallel, RowwiseParallel
+from mindformers.distributed.mc2_style import MC2ColwiseParallel, MC2RowwiseParallel
+from mindformers.distributed.style import ColwiseParallel, RowwiseParallel
 from mindformers.layers.linear import Linear
 from mindformers.layers.mc2 import MC2Linear
 

@@ -25,7 +25,7 @@ from mindspore.mint.distributed import get_world_size, all_reduce
 
 from hyper_parallel.core.dtensor.dtensor import DTensor
 
-from mindformers.pynative.distributed.activation_checkpoint import is_in_recompute
+from mindformers.distributed.activation_checkpoint import is_in_recompute
 
 # MOE logging
 _MOE_LAYER_WISE_LOGGING_TRACKER: dict = {}

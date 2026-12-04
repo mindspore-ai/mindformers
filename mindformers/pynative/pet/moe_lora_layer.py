@@ -22,7 +22,7 @@ from mindspore.ops.auto_generate import GroupedMatmul
 
 from mindformers.layers.dropout import Dropout
 from mindformers.layers.identity_op import IdentityOp
-from mindformers.pynative.dtensor_compat import to_local
+from mindformers.dtensor_compat import to_local
 from mindformers.pynative.pet.utils import init_lora_parameters
 from mindformers.transformers.moe.experts import GroupedMLP
 

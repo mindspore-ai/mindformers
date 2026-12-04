@@ -23,9 +23,9 @@ from hyper_parallel.platform.mindspore.activation_checkpoint import (
 )
 
 from mindformers.config.config import RecomputeCommConfig, RecomputeConfig
-from mindformers.pynative.distributed.activation_checkpoint import apply_recompute
-from mindformers.pynative.distributed.ep_overlap import OverlapExpertParallel
-from mindformers.pynative.distributed.style import (
+from mindformers.distributed.activation_checkpoint import apply_recompute
+from mindformers.distributed.ep_overlap import OverlapExpertParallel
+from mindformers.distributed.style import (
     AllGather,
     PrepareModuleInput,
     PrepareModuleOutput,

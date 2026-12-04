@@ -15,7 +15,7 @@
 """Qwen3 models' APIs."""
 from mindspore import Tensor
 
-from mindformers.pynative.distributed import register_parallelize
+from mindformers.distributed import register_parallelize
 from mindformers.base_models.gpt.parallelize import parallelize_gptmodel
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.base_models.gpt.gpt_model import GPTModel

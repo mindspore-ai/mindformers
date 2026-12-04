@@ -31,7 +31,7 @@ from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.parallel_core.utils.spec_utils import build_module
 from mindformers.base_models.gpt import parallelize
 from mindformers.base_models.gpt.kda import get_kda_module_spec
-from mindformers.pynative.distributed.context_parallel import (
+from mindformers.distributed.context_parallel import (
     ContextParallelModelIOStyle,
     apply_context_parallel_model_io,
     build_context_parallel_attention_style,

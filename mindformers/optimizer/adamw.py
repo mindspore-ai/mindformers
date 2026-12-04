@@ -22,7 +22,7 @@ from mindspore.nn.optim.optimizer import Optimizer
 
 from hyper_parallel import SkipDTensorDispatch
 from mindformers.tools.logger import logger
-from mindformers.pynative.dtensor_compat import inplace_copy
+from mindformers.dtensor_compat import inplace_copy
 from mindformers.optimizer.main_params import MainParamsMixin
 
 op_cast = P.Cast()

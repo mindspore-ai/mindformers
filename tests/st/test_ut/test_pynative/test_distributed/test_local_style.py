@@ -25,8 +25,8 @@ import mindspore as ms
 from mindspore import Tensor, nn
 
 from hyper_parallel.core.dtensor.placement_types import Replicate, Shard
-from mindformers.pynative.distributed import style as style_module
-from mindformers.pynative.distributed.style import (
+from mindformers.distributed import style as style_module
+from mindformers.distributed.style import (
     AllGather,
     ColwiseParallel,
     NoParallel,
@@ -52,8 +52,8 @@ from hyper_parallel.core import context_parallel as hp_cp
 for package in (hp, hp_cp):
     if hasattr(package, "KDAContextParallel"):
         delattr(package, "KDAContextParallel")
-assert "mindformers.pynative.distributed.context_parallel" not in sys.modules
-from mindformers.pynative.distributed import context_parallel as mf_cp
+assert "mindformers.distributed.context_parallel" not in sys.modules
+from mindformers.distributed import context_parallel as mf_cp
 assert mf_cp.build_context_parallel_attention_style("ulysses", 2) is not None
 try:
     mf_cp.build_context_parallel_attention_style("colossal", 2, attention_variant="kda")
@@ -74,7 +74,7 @@ else:
 def test_kda_cp_validates_before_optional_import(monkeypatch, extra, exception, match):
     """Invalid options remain diagnosable even when HP has no KDA CP interface."""
     from hyper_parallel.core import context_parallel as hp_cp
-    from mindformers.pynative.distributed.context_parallel import build_context_parallel_attention_style
+    from mindformers.distributed.context_parallel import build_context_parallel_attention_style
     monkeypatch.delattr(hp_cp, "KDAContextParallel", raising=False)
     kwargs = {"method": "colossal", "cp_size": 2, "attention_variant": "kda", **extra}
     with pytest.raises(exception, match=match):
@@ -84,7 +84,7 @@ def test_kda_cp_validates_before_optional_import(monkeypatch, extra, exception, 
 @pytest.mark.parametrize("cp_rank", [0, 1])
 def test_pipeline_cp_preserves_received_activation(monkeypatch, cp_rank):
     """A non-first PP stage receives an activation already sliced by the sender's CP."""
-    from mindformers.pynative.distributed import context_parallel as cp_module
+    from mindformers.distributed import context_parallel as cp_module
     model = nn.Cell()
     model.model = nn.Cell()
     model.model.pre_process = False
@@ -131,7 +131,7 @@ def test_kda_grouped_peft_rejects_unsupported_tp(world, projection_name):
 @pytest.mark.parametrize("already_sharded", [False, True])
 def test_cp_does_not_inject_absent_decoder_input(already_sharded):
     """Optional decoder_input must not become an unsolicited keyword argument."""
-    from mindformers.pynative.distributed.context_parallel import ContextParallelModelIOStyle
+    from mindformers.distributed.context_parallel import ContextParallelModelIOStyle
     mesh = SimpleNamespace(size=lambda: 2, get_local_rank=lambda: 0)
     style = ContextParallelModelIOStyle(mesh, build_attention_mask=False, require_position_ids=False,
                                         decoder_input_is_cp_sharded=already_sharded)
@@ -141,7 +141,7 @@ def test_cp_does_not_inject_absent_decoder_input(already_sharded):
 
 def test_pipeline_cp_requires_explicit_stage_metadata(monkeypatch):
     """Unknown PP wrapper metadata must not silently select the first-stage path."""
-    from mindformers.pynative.distributed import context_parallel as cp_module
+    from mindformers.distributed import context_parallel as cp_module
     monkeypatch.setattr(cp_module, "is_pure_kda", lambda _: True)
     dims = SimpleNamespace(cp_enabled=True, pp_enabled=True, get_mesh=lambda _: None)
     with pytest.raises(ValueError, match="stage_pre_process"):
@@ -152,7 +152,7 @@ def test_pipeline_cp_uses_unwrapped_stage_metadata(monkeypatch):
     """The caller resolves the real GPT stage beneath multiple wrappers."""
     from mindformers.base_models.gpt.parallelize import _unwrap_gptmodel
     from mindformers.base_models.gpt.gpt_model import GPTModel
-    from mindformers.pynative.distributed import context_parallel as cp_module
+    from mindformers.distributed import context_parallel as cp_module
     # Only the Cell shell and GPT type are needed to exercise wrapper traversal.
     stage = nn.Cell.__new__(GPTModel)
     nn.Cell.__init__(stage)

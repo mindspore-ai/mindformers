@@ -48,7 +48,7 @@ from hyper_parallel.platform import get_platform
 
 from mindformers.tools.logger import get_logger, logger
 from mindformers.optimizer.adamw import _run_adamw_opt, _run_fused_adamw_opt
-from mindformers.pynative.dtensor_compat import inplace_copy
+from mindformers.dtensor_compat import inplace_copy
 from mindformers.optimizer.main_params import MainParamsMixin
 from mindformers.optimizer.muon_utils import _is_lora_factor
 

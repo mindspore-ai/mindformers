@@ -295,7 +295,7 @@ class TestClampedSwiGlu:
         Description: Recomputed and direct execution produce identical input gradients.
         Exception: AssertionError
         """
-        from mindformers.pynative.distributed.activation_checkpoint import recompute_context_fn
+        from mindformers.distributed.activation_checkpoint import recompute_context_fn
         from mindformers.layers.activation import ClampedSwiGlu
 
         x_np = np.array(

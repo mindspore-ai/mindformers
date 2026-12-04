@@ -40,7 +40,7 @@ from mindspore.ops import communication as comm
 
 from hyper_parallel import DeviceMesh
 from hyper_parallel.core.dtensor.dtensor import DTensor
-from mindformers.pynative.distributed.style import ParallelStyle
+from mindformers.distributed.style import ParallelStyle
 from mindformers.transformers.experimental_attention_variant.csa import (
     FusedSparseFlashMla,
     FusedSparseFlashMlaWithIndexerLoss,

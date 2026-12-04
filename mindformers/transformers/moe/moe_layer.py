@@ -20,7 +20,7 @@ from mindspore.common.parameter import Parameter
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.layers.linear import Linear
 from mindformers.transformers.mlp import MLPSubmodules
-from mindformers.pynative.distributed.activation_checkpoint import is_in_recompute
+from mindformers.distributed.activation_checkpoint import is_in_recompute
 from .router import TopKRouter
 from .experts import GroupedMLP
 from .shared_experts import SharedExpertMLP

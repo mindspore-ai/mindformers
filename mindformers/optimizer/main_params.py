@@ -21,7 +21,7 @@ from mindspore.ops import operations as P
 
 from hyper_parallel import SkipDTensorDispatch
 
-from mindformers.pynative.dtensor_compat import inplace_copy
+from mindformers.dtensor_compat import inplace_copy
 
 op_cast = P.Cast()
 

@@ -22,7 +22,7 @@ import mindspore as ms
 from hyper_parallel.core.dtensor.dtensor import DTensor
 from hyper_parallel.core.dtensor.layout import _infer_slice_area_by_rank
 
-from mindformers.pynative.dtensor_compat import inplace_copy
+from mindformers.dtensor_compat import inplace_copy
 from mindformers.tools.logger import logger
 
 

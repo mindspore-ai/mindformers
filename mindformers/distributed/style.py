@@ -43,7 +43,7 @@ from hyper_parallel.core.dtensor.placement_types import Shard, Replicate
 
 from mindformers.layers.linear import Linear
 from mindformers.base_models.common.embeddings.vocab_embedding import VocabEmbedding
-from mindformers.pynative.distributed.utils import distribute_module
+from mindformers.distributed.utils import distribute_module
 
 __all__ = [
     "ParallelStyle",

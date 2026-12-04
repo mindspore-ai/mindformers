@@ -49,7 +49,7 @@ from mindformers.transformers.experimental_attention_variant.indexer import (
 from mindformers.parallel_core.utils.spec_utils import ModuleSpec, build_module
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.layers.linear import Linear
-from mindformers.pynative.distributed.activation_checkpoint import is_in_recompute
+from mindformers.distributed.activation_checkpoint import is_in_recompute
 
 # MTP logging
 _MTP_LAYER_WISE_LOGGING_TRACKER: dict = {}

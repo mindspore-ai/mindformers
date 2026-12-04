@@ -20,7 +20,7 @@ from mindspore.common._grad_function import _Function
 from mindspore.mint import distributed as dist
 from mindspore import log as logger
 
-from mindformers.pynative.dtensor_compat import inplace_copy
+from mindformers.dtensor_compat import inplace_copy
 from mindformers.tools.logger import _LogActionOnce
 
 

@@ -25,7 +25,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from mindformers.pynative.distributed.parallel_dims import ParallelDims
+from mindformers.distributed.parallel_dims import ParallelDims
 
 
 def tensor_to_numpy(data):
