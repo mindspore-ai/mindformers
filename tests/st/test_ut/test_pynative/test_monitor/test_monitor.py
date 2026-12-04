@@ -19,7 +19,7 @@ from unittest.mock import MagicMock
 import pytest
 import tensorboardX
 
-from mindformers.pynative.config.config import (
+from mindformers.config.config import (
     TrainConfig,
     TrainStateConfig,
     TensorboardConfig,

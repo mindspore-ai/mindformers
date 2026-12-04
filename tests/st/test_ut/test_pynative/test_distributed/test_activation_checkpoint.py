@@ -23,7 +23,7 @@ from hyper_parallel.platform.mindspore.activation_checkpoint import (
 )
 from hyper_parallel.core.activation_checkpoint import CheckpointPolicy
 
-from mindformers.pynative.config.config import (
+from mindformers.config.config import (
     RecomputeCommConfig,
     RecomputeConfig,
     SwapConfig,

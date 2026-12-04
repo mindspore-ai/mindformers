@@ -15,7 +15,7 @@
 """Test module for testing pynative profiler for mindformers."""
 
 import pytest
-from mindformers.pynative.config.config import ProfilerConfig
+from mindformers.config.config import ProfilerConfig
 
 
 class TestProfilerConfigPostInit:

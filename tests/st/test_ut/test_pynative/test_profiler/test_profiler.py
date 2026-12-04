@@ -22,7 +22,7 @@ from mindspore.profiler import ProfilerActivity
 from mindspore.profiler.common.constant import ProfilerLevel
 
 from mindformers.pynative.tools.profiler import Profiler, _DummyProfiler
-from mindformers.pynative.config.config import ProfilerConfig
+from mindformers.config.config import ProfilerConfig
 
 
 class TestProfilerDisabled:

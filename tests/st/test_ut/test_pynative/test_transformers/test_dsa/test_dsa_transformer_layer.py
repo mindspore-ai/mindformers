@@ -23,7 +23,7 @@ from mindspore import Parameter, Tensor, nn, mint, ops
 from hyper_parallel.platform.mindspore.activation_checkpoint import CheckpointWrapper
 
 from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_layer_local_spec
-from mindformers.pynative.config.config import RecomputeCommConfig, RecomputeConfig
+from mindformers.config.config import RecomputeCommConfig, RecomputeConfig
 from mindformers.pynative.distributed import activation_checkpoint
 from mindformers.pynative.distributed.activation_checkpoint import apply_recompute
 from mindformers.transformers.experimental_attention_variant.dsa_transformer_layer import (
