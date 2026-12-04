@@ -12,4 +12,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""pet modules"""
+"""Parameter-efficient tuning utilities.
+
+Layer and injection implementations remain available from their submodules;
+only lightweight naming and initialization helpers are imported here.
+"""
+from .utils import (
+    init_lora_parameters,
+    is_lora_a_param_name,
+    is_lora_checkpoint_param_name,
+    is_lora_param_name,
+    reinitialize_lora_parameters,
+)
+
+__all__ = [
+    "init_lora_parameters",
+    "is_lora_a_param_name",
+    "is_lora_checkpoint_param_name",
+    "is_lora_param_name",
+    "reinitialize_lora_parameters",
+]

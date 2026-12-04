@@ -30,9 +30,9 @@ import re
 
 from mindformers.tools.logger import logger
 from mindformers.layers.linear import Linear
-from mindformers.pynative.pet.lora_layer import LinearWithLoRA
-from mindformers.pynative.pet.moe_lora_layer import GroupedMLPWithLoRA
-from mindformers.pynative.pet.utils import is_lora_param_name
+from mindformers.pet.lora_layer import LinearWithLoRA
+from mindformers.pet.moe_lora_layer import GroupedMLPWithLoRA
+from mindformers.pet.utils import is_lora_param_name
 from mindformers.transformers.moe.experts import GroupedMLP
 
 

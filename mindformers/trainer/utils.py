@@ -45,7 +45,7 @@ from mindformers.dataset.dataloader.utils import _get_mindrecord_files
 from mindformers.optimizer.adamw import AdamW
 from mindformers.optimizer import Muon
 from mindformers.distributed.context_parallel import attach_context_parallel_runtime_hints
-from mindformers.pynative.pet.lora_adapter import build_lora_model
+from mindformers.pet.lora_adapter import build_lora_model
 from mindformers.distributed.utils import get_loss_sense
 
 

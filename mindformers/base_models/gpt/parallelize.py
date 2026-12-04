@@ -83,8 +83,8 @@ from mindformers.distributed.expert_parallel import (
 )
 from mindformers.distributed.ep_overlap import OverlapExpertParallel
 from mindformers.distributed.pipeline_parallel import PpLayerSetting, StageModelBuilder, _create_schedule, _infer_schedule_type
-from mindformers.pynative.pet.lora_adapter import build_lora_model
-from mindformers.pynative.pet.utils import is_lora_a_param_name
+from mindformers.pet.lora_adapter import build_lora_model
+from mindformers.pet import is_lora_a_param_name
 from mindformers.distributed.parallelize import parallelize_module
 from mindformers.distributed.utils import get_loss_sense
 from mindformers.layers.flash_attention import FlashAttention

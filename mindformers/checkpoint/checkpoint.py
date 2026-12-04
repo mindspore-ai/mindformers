@@ -56,7 +56,7 @@ from mindformers.checkpoint.utils import (
     FileType,
     get_core_network,
 )
-from mindformers.pynative.pet.utils import is_lora_param_name
+from mindformers.pet import is_lora_param_name
 from mindformers.checkpoint.fully_parallel import (
     BalancedSaveStrategy,
     build_balanced_shard_plan,

@@ -51,7 +51,7 @@ from mindformers.layers.linear import Linear
 from mindformers.layers.dropout import Dropout
 from mindformers.layers.identity_op import IdentityOp
 from mindformers.dtensor_compat import to_local
-from mindformers.pynative.pet.utils import init_lora_parameters
+from mindformers.pet.utils import init_lora_parameters
 
 
 class LinearWithLoRA(Linear):
