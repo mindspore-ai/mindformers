@@ -17,7 +17,7 @@
 import pytest
 
 from mindformers.config.config import TrainConfig
-from mindformers.pynative.trainer.utils import _build_model
+from mindformers.trainer.utils import _build_model
 from mindformers.tools.register import MindFormerModuleType, MindFormerRegister
 
 

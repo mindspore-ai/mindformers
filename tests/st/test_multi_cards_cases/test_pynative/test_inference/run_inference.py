@@ -20,7 +20,7 @@ import random
 import numpy as np
 import mindspore as ms
 
-from mindformers.pynative.trainer import Trainer as PynativeTrainer
+from mindformers.trainer import Trainer as PynativeTrainer
 
 SEED = 42
 

@@ -17,7 +17,7 @@ import argparse
 import os
 import sys
 
-from mindformers.pynative.trainer import Trainer
+from mindformers.trainer import Trainer
 from mindformers.tools.logger import logger
 
 STATIC_MODE_ERROR = (

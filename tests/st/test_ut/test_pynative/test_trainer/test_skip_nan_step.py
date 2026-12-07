@@ -25,10 +25,10 @@ import pytest
 import mindspore as ms
 from mindspore import Tensor, Parameter
 
-from mindformers.pynative.trainer import trainer as trainer_module
-from mindformers.pynative.trainer import utils as trainer_utils
-from mindformers.pynative.trainer.trainer import Trainer
-from mindformers.pynative.trainer.train_state import TrainerState
+from mindformers.trainer import trainer as trainer_module
+from mindformers.trainer import utils as trainer_utils
+from mindformers.trainer.trainer import Trainer
+from mindformers.trainer.train_state import TrainerState
 from mindformers.callback.checkpoint_callback import CheckpointCallback
 
 

@@ -18,7 +18,7 @@ import sys
 
 import pytest
 
-from mindformers.pynative.trainer.train_state import TrainerState
+from mindformers.trainer.train_state import TrainerState
 
 
 # Add project root to path
