@@ -26,7 +26,7 @@ from hyper_parallel.core.dtensor.dtensor import distribute_tensor
 from hyper_parallel.core.dtensor.placement_types import Shard
 from mindformers.parallel_core.utils.init_method import init_method_normal
 from mindformers.base_models.common.embeddings.vocab_embedding import VocabEmbedding
-from mindformers.pynative.distributed.style import (
+from mindformers.distributed.style import (
     ColwiseParallel,
     RowwiseParallel,
     SequenceParallel,

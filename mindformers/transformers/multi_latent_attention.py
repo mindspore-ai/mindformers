@@ -41,7 +41,7 @@ from mindformers.parallel_core.transformer_config import MLATransformerConfig
 from mindformers.base_models.common.embeddings.rope_utils import ApplyRotaryPosEmb
 from mindformers.base_models.common.embeddings.yarn_rotary_pos_embedding import _yarn_get_mscale
 from mindformers.layers.identity_op import IdentityOp
-from mindformers.pynative.dtensor_compat import local_shard
+from mindformers.dtensor_compat import local_shard
 
 
 @dataclass

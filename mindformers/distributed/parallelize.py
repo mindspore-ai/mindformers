@@ -28,7 +28,7 @@ import warnings
 from mindspore import nn
 from hyper_parallel import DeviceMesh
 
-from mindformers.pynative.distributed.style import ParallelStyle
+from mindformers.distributed.style import ParallelStyle
 from mindformers.tools.logger import logger
 
 __all__ = [
@@ -104,7 +104,7 @@ def register_parallelize_fn(model_cls: Type, fn: Callable) -> None:
             (model, parallel_dims, training_config, parallelism_config) -> nn.Cell
 
     Example:
-        >>> from mindformers.pynative.distributed.parallelize import register_parallelize_fn
+        >>> from mindformers.distributed.parallelize import register_parallelize_fn
         >>> register_parallelize_fn(GPTModel, parallelize_gptmodel)
     """
     if model_cls in _PARALLELIZE_FN:

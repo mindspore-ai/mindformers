@@ -70,8 +70,8 @@ from hyper_parallel import DeviceMesh
 from hyper_parallel.platform import get_platform
 from hyper_parallel.core.pipeline_parallel.hook_coordinator import HookCoordinator
 
-from mindformers.pynative.distributed.expert_parallel import ExpertParallel
-from mindformers.pynative.distributed.style import register_comm_op, _call_comm_op
+from mindformers.distributed.expert_parallel import ExpertParallel
+from mindformers.distributed.style import register_comm_op, _call_comm_op
 
 _platform = get_platform()
 

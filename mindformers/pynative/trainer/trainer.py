@@ -65,9 +65,9 @@ from mindformers.callback import (
 )
 from mindformers.tools.profiler import Profiler
 from mindformers.tools.monitor import MonitorGroup
-from mindformers.pynative.distributed.parallel_dims import ParallelDims
-from mindformers.pynative.distributed.parallelize import parallelize_model
-from mindformers.pynative.distributed.utils import get_loss_sense
+from mindformers.distributed.parallel_dims import ParallelDims
+from mindformers.distributed.parallelize import parallelize_model
+from mindformers.distributed.utils import get_loss_sense
 from mindformers.pynative.pet.lora_adapter import freeze_base_params
 from mindformers.pynative.pet.utils import reinitialize_lora_parameters
 from mindformers.transformers.experimental_attention_variant.indexer import (

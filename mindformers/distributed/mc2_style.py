@@ -18,10 +18,10 @@ from hyper_parallel import DeviceMesh
 from hyper_parallel.core.dtensor.placement_types import Replicate, Shard
 from mindspore import nn
 
-from mindformers.pynative.distributed.style import ColwiseParallel, RowwiseParallel
+from mindformers.distributed.style import ColwiseParallel, RowwiseParallel
 from mindformers.layers.linear import Linear
 from mindformers.layers.mc2 import MC2Linear
-from mindformers.pynative.distributed.utils import distribute_module
+from mindformers.distributed.utils import distribute_module
 
 __all__ = ["MC2ColwiseParallel", "MC2RowwiseParallel"]
 

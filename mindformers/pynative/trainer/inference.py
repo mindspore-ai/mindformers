@@ -31,7 +31,7 @@ from mindspore.graph.api import _no_grad
 from mindspore.mint.distributed import all_gather_object, broadcast_object_list
 
 from mindformers.models.build_tokenizer import build_tokenizer
-from mindformers.pynative.distributed.style import _all_gather_dim
+from mindformers.distributed.style import _all_gather_dim
 from mindformers.tools.logger import logger
 from mindformers.tools.utils import FILE_PERMISSION
 

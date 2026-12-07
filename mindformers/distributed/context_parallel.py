@@ -20,7 +20,7 @@ from mindspore.common import dtype as mstype
 from hyper_parallel import DeviceMesh
 
 from mindformers.tools.logger import logger
-from mindformers.pynative.distributed.style import (
+from mindformers.distributed.style import (
     ParallelStyle,
     build_hp_async_cp_style,
     build_hp_cp_style,

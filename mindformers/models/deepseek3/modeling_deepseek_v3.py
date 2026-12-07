@@ -21,7 +21,7 @@ from mindformers.models.deepseek3.utils import DeepseekV3PreTrainedModel
 from mindformers.base_models.gpt.gpt_model import GPTModel
 from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_decoder_block_spec
 from mindformers.base_models.gpt.parallelize import parallelize_gptmodel
-from mindformers.pynative.distributed.parallelize import register_parallelize
+from mindformers.distributed.parallelize import register_parallelize
 from mindformers.parallel_core.utils.model_mixin import TrainModelMixin
 from mindformers.tools.register import MindFormerModuleType, MindFormerRegister
 

@@ -28,7 +28,7 @@ which is exactly the failure this module exists to avoid.
 from mindspore import mint, ops
 from mindspore import dtype as mstype
 
-from mindformers.pynative.dtensor_compat import local_shard, to_local
+from mindformers.dtensor_compat import local_shard, to_local
 
 __all__ = ["MaxAttentionLogitTracker"]
 

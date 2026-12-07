@@ -36,7 +36,7 @@ from mindformers.parallel_core.utils.spec_utils import build_module
 from mindformers.parallel_core.utils.model_mixin import TrainModelMixin
 from mindformers.base_models.gpt.kda import get_kda_module_spec
 from mindformers.base_models.gpt.parallelize import _apply_layers_tp, _build_layer_fsdp_policy
-from mindformers.pynative.distributed.context_parallel import build_context_parallel_attention_style
+from mindformers.distributed.context_parallel import build_context_parallel_attention_style
 
 
 def weighted_loss(cell, weights):

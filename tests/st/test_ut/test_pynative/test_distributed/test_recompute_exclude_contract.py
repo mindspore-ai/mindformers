@@ -25,10 +25,10 @@ from hyper_parallel.platform.mindspore.activation_checkpoint import (
     CheckpointExcludeWrapper,
 )
 
-import mindformers.pynative.distributed.activation_checkpoint as ac_mod
+import mindformers.distributed.activation_checkpoint as ac_mod
 from mindformers.config.config import RecomputeCommConfig, RecomputeConfig
-from mindformers.pynative.distributed.activation_checkpoint import apply_recompute
-from mindformers.pynative.distributed.style import _call_comm_op
+from mindformers.distributed.activation_checkpoint import apply_recompute
+from mindformers.distributed.style import _call_comm_op
 
 
 _pynative_executor = importlib.import_module("mindspore.graph.api")._pynative_executor

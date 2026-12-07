@@ -28,8 +28,8 @@ from mindformers.config.config import (
     RecomputeConfig,
     SwapConfig,
 )
-import mindformers.pynative.distributed.activation_checkpoint as ac_mod
-from mindformers.pynative.distributed.activation_checkpoint import (
+import mindformers.distributed.activation_checkpoint as ac_mod
+from mindformers.distributed.activation_checkpoint import (
     apply_ac,
     apply_recompute,
     apply_swap,

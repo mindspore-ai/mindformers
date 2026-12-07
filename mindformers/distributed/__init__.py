@@ -13,7 +13,7 @@
 # limitations under the License.
 # ============================================================================
 """distributed modules"""
-from mindformers.pynative.distributed.style import (
+from mindformers.distributed.style import (
     AllGather,
     ShardTensor,
     PrepareModuleInput,
@@ -25,19 +25,19 @@ from mindformers.pynative.distributed.style import (
     RowwiseParallel,
     SequenceParallel,
 )
-from mindformers.pynative.distributed.fsdp import (
+from mindformers.distributed.fsdp import (
     get_fsdp_reshard_after_forward_policy,
     disable_fsdp_gradient_division,
 )
-from mindformers.pynative.distributed.parallelize import (
+from mindformers.distributed.parallelize import (
     parallelize_module,
     parallelize_model,
     register_parallelize_fn,
     register_parallelize,
 )
-from mindformers.pynative.distributed.pipeline_parallel import PpLayerSetting, StageModelBuilder, _create_schedule, _infer_schedule_type, _SCHEDULE_REGISTRY, register_schedule
-from mindformers.pynative.distributed.ep_overlap import OverlapExpertParallel, apply_chunk_overlap_hooks
-from mindformers.pynative.distributed.csa_context_parallel import (
+from mindformers.distributed.pipeline_parallel import PpLayerSetting, StageModelBuilder, _create_schedule, _infer_schedule_type, _SCHEDULE_REGISTRY, register_schedule
+from mindformers.distributed.ep_overlap import OverlapExpertParallel, apply_chunk_overlap_hooks
+from mindformers.distributed.csa_context_parallel import (
     CPRotaryEmbeddingProxy,
     CompressedSparseAttentionContextParallel,
     DSv4HybridAttentionContextParallel,

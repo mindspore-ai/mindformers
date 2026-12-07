@@ -31,8 +31,8 @@ from mindspore import nn
 from hyper_parallel import DTensor, DeviceMesh
 from hyper_parallel.core.dtensor.placement_types import Placement, Shard, Replicate
 
-from mindformers.pynative.distributed.utils import distribute_module
-from mindformers.pynative.distributed.style import ParallelStyle
+from mindformers.distributed.utils import distribute_module
+from mindformers.distributed.style import ParallelStyle
 
 
 __all__ = [

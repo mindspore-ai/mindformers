@@ -21,13 +21,13 @@ from hyper_parallel.core.context_parallel.dsa_context_parallel import (
     DSASequenceReplicateCache,
     DSASparseAttentionContextParallel,
 )
-from mindformers.pynative.distributed.context_parallel import (
+from mindformers.distributed.context_parallel import (
     ContextParallelModelIOStyle,
     ContextParallelAttentionStyle,
     DSAContextParallelAttentionStyle,
     build_context_parallel_attention_style,
 )
-from mindformers.pynative.distributed.style import HPContextParallelAdapter, build_hp_dsa_cp_style
+from mindformers.distributed.style import HPContextParallelAdapter, build_hp_dsa_cp_style
 
 
 @pytest.mark.level0

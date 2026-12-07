@@ -27,7 +27,7 @@ from mindformers.base_models.gpt.experimental_attention_variant_module_specs imp
 )
 from mindformers.base_models.gpt.gpt_layer_specs import get_gpt_layer_local_spec
 from mindformers.base_models.gpt import parallelize as gpt_parallelize
-from mindformers.pynative.distributed.style import AllGather, SequenceParallel
+from mindformers.distributed.style import AllGather, SequenceParallel
 from mindformers.transformers.experimental_attention_variant.dsa import (
     DSAttention,
     DSASoftmaxConverter,

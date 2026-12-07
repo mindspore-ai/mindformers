@@ -23,7 +23,7 @@ from hyper_parallel import init_device_mesh
 from hyper_parallel import DTensor
 from data_gen_utils import get_init_params
 from mindformers.transformers.moe.experts import GroupedMLP
-from mindformers.pynative.distributed.expert_parallel import ExpertParallel
+from mindformers.distributed.expert_parallel import ExpertParallel
 from mindformers.parallel_core.transformer_config import TransformerConfig
 
 

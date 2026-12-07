@@ -28,9 +28,9 @@ from hyper_parallel.platform import get_platform
 from hyper_parallel.core.dtensor.placement_types import Shard
 from hyper_parallel.core.dtensor.dtensor import DTensor
 
-from mindformers.pynative.distributed.style import ParallelStyle, register_comm_op, _call_comm_op
-from mindformers.pynative.distributed.utils import distribute_module
-from mindformers.pynative.distributed.activation_checkpoint import (
+from mindformers.distributed.style import ParallelStyle, register_comm_op, _call_comm_op
+from mindformers.distributed.utils import distribute_module
+from mindformers.distributed.activation_checkpoint import (
     get_recompute_metadata,
     is_in_recompute,
     save_for_recompute,

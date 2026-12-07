@@ -48,11 +48,11 @@ from hyper_parallel.core.fully_shard.api import (
 )
 from hyper_parallel.core.fully_shard.utils import OffloadPolicy, CPUOffloadPolicy
 
-from mindformers.pynative.distributed.fsdp import (
+from mindformers.distributed.fsdp import (
     get_fsdp_reshard_after_forward_policy,
     disable_fsdp_gradient_division,
 )
-from mindformers.pynative.distributed.style import (
+from mindformers.distributed.style import (
     ParallelStyle,
     ColwiseParallel,
     AllGather,
@@ -63,30 +63,30 @@ from mindformers.pynative.distributed.style import (
     RowwiseParallel,
     SequenceParallel,
 )
-from mindformers.pynative.distributed.mc2_style import (
+from mindformers.distributed.mc2_style import (
     MC2ColwiseParallel,
     MC2RowwiseParallel,
 )
-from mindformers.pynative.distributed.context_parallel import (
+from mindformers.distributed.context_parallel import (
     apply_context_parallel_model_io,
     build_context_parallel_attention_style,
     is_pure_kda,
 )
-from mindformers.pynative.distributed.csa_context_parallel import DSv4HybridAttentionContextParallel
-from mindformers.pynative.distributed.activation_checkpoint import apply_ac
+from mindformers.distributed.csa_context_parallel import DSv4HybridAttentionContextParallel
+from mindformers.distributed.activation_checkpoint import apply_ac
 from mindformers.layers.layer_norm import FusedLayerNorm, FusedRMSNorm
-from mindformers.pynative.distributed.tensor_parallel import NoParallel
-from mindformers.pynative.distributed.expert_parallel import (
+from mindformers.distributed.tensor_parallel import NoParallel
+from mindformers.distributed.expert_parallel import (
     DispatchOverlapExpertParallel,
     ExpertParallel,
     DeredundancyExpertParallel,
 )
-from mindformers.pynative.distributed.ep_overlap import OverlapExpertParallel
-from mindformers.pynative.distributed.pipeline_parallel import PpLayerSetting, StageModelBuilder, _create_schedule, _infer_schedule_type
+from mindformers.distributed.ep_overlap import OverlapExpertParallel
+from mindformers.distributed.pipeline_parallel import PpLayerSetting, StageModelBuilder, _create_schedule, _infer_schedule_type
 from mindformers.pynative.pet.lora_adapter import build_lora_model
 from mindformers.pynative.pet.utils import is_lora_a_param_name
-from mindformers.pynative.distributed.parallelize import parallelize_module
-from mindformers.pynative.distributed.utils import get_loss_sense
+from mindformers.distributed.parallelize import parallelize_module
+from mindformers.distributed.utils import get_loss_sense
 from mindformers.layers.flash_attention import FlashAttention
 from mindformers.base_models.gpt.gpt_model import GPTModel
 from mindformers.transformers.experimental_attention_variant.deepseek_v4_hybrid_attention import (

@@ -16,7 +16,7 @@
 import pytest
 from mindspore import Tensor
 
-from mindformers.pynative.distributed.style import (
+from mindformers.distributed.style import (
     AllGather,
     ColwiseParallel,
     ShardTensor,

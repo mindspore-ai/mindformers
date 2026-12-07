@@ -96,7 +96,7 @@ def test_existing_layouts_are_unchanged(layout, expect_in, expect_out):
 @pytest.mark.parametrize("method,degree", [("colossal", 1), ("ulysses", 4), ("hybrid", 2)])
 def test_cp_style_hands_bsnd_four_dimensions(method, degree):
     """The CP pre-hook must prepare BSND inputs before the attention cell runs."""
-    from mindformers.pynative.distributed.context_parallel import (
+    from mindformers.distributed.context_parallel import (
         _prepare_attention_qkv,
         _restore_attention_output,
     )
@@ -104,7 +104,7 @@ def test_cp_style_hands_bsnd_four_dimensions(method, degree):
     seq, bsz, heads, dim = 4, 3, 8, 3
     q = Tensor(np.zeros((seq, bsz, heads, dim), np.float16))
 
-    from mindformers.pynative.distributed.style import build_hp_cp_style
+    from mindformers.distributed.style import build_hp_cp_style
 
     prepared = _prepare_attention_qkv(method, (q, q, q), input_layout="BSND")
     style = build_hp_cp_style(method, 4, degree, input_layout="BSND").hp_style
@@ -122,7 +122,7 @@ def test_cp_style_hands_bsnd_four_dimensions(method, degree):
 @pytest.mark.platform_x86_cpu
 def test_cp_style_other_layouts_unchanged():
     """Preserve the existing colossal BSH, Ulysses BNSD and TND paths."""
-    from mindformers.pynative.distributed.context_parallel import _prepare_attention_qkv
+    from mindformers.distributed.context_parallel import _prepare_attention_qkv
 
     seq, bsz, heads, dim = 4, 3, 2, 3
     q = Tensor(np.zeros((seq, bsz, heads, dim), np.float16))

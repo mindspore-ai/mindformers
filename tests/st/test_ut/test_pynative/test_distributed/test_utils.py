@@ -21,7 +21,7 @@ from mindspore import context, nn
 
 from hyper_parallel.core.dtensor.placement_types import Replicate
 
-from mindformers.pynative.distributed import utils as dist_utils
+from mindformers.distributed import utils as dist_utils
 
 
 @pytest.fixture(name="device_mesh")

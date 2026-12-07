@@ -23,12 +23,12 @@ from mindspore import Tensor, context, nn, ops
 
 from hyper_parallel.core.dtensor.placement_types import Shard
 
-from mindformers.pynative.distributed import utils
-import mindformers.pynative.distributed.ep_overlap as ep_overlap_mod
-import mindformers.pynative.distributed.expert_parallel as expert_parallel_mod
-from mindformers.pynative.distributed.activation_checkpoint import recompute_context_fn
-from mindformers.pynative.distributed.ep_overlap import OverlapExpertParallel
-from mindformers.pynative.distributed.expert_parallel import (
+from mindformers.distributed import utils
+import mindformers.distributed.ep_overlap as ep_overlap_mod
+import mindformers.distributed.expert_parallel as expert_parallel_mod
+from mindformers.distributed.activation_checkpoint import recompute_context_fn
+from mindformers.distributed.ep_overlap import OverlapExpertParallel
+from mindformers.distributed.expert_parallel import (
     DispatchOverlapExpertParallel,
     ExpertParallel,
 )

@@ -35,8 +35,8 @@ from mindspore.graph.api import _no_grad
 
 from mindformers.tools.logger import logger
 from mindformers.loss.loss import CrossEntropyLoss, ChunkCrossEntropyLoss
-from mindformers.pynative.distributed.utils import vocab_parallel_shard_dim
-from mindformers.pynative.distributed.context_parallel import is_pure_kda
+from mindformers.distributed.utils import vocab_parallel_shard_dim
+from mindformers.distributed.context_parallel import is_pure_kda
 from mindformers.parallel_core.utils.spec_utils import ModuleSpec
 from mindformers.layers.mask_generate import CausalMaskGenerate
 from mindformers.parallel_core.transformer_config import TransformerConfig

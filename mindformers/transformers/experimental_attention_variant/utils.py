@@ -25,7 +25,7 @@ from hyper_parallel.core.dtensor.dtensor import DTensor
 from mindspore import nn, Tensor, mint
 import mindspore.common.dtype as mstype
 
-from mindformers.pynative.distributed.activation_checkpoint import is_in_recompute
+from mindformers.distributed.activation_checkpoint import is_in_recompute
 
 
 _INDEXER_LOSS_LOGGING_TRACKER: dict = {}
