@@ -181,8 +181,7 @@ class Trainer:
                 It can be a path to a yaml file or a dictionary. Defaults to None.
             model (PreTrainedModel, optional): The model to train. Defaults to None.
             run_mode (str, optional): The running mode, ``"train"`` or
-                ``"predict"`` (same vocabulary as graph
-                mode). When set, it overrides the config's top-level
+                ``"predict"``. When set, it overrides the config's top-level
                 ``run_mode`` field; when omitted, routing follows the config
                 value. Defaults to None.
             train_dataset (Dataset, optional): The training dataset. Defaults to None.

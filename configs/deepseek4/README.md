@@ -149,7 +149,7 @@ train_dataset: &train_dataset
 
 **对于 DeepSeek-V4-Pro-Reduction**，参考以下方式拉起 双机 Atlas 800T A2（64G）进行预训练：
 
-在每台服务器上执行如下命令。设置 `master_ip` 为主节点 IP 地址，即 `Rank 0` 服务器的 IP；`node_rank` 为每个节点的 Rank 序号，从 `0` 到 `15`；`port` 为当前进程的端口号。
+在每台服务器上执行如下命令。设置 `master_ip` 为主节点 IP 地址，即 `Rank 0` 服务器的 IP。`node_rank` 为每个节点的 Rank 序号，从 `0` 到 `1`。`port` 为主节点端口号。
 
 ```shell
 master_ip=192.168.1.1
@@ -158,7 +158,6 @@ port=8118
 
 cd $MINDFORMERS_HOME
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---mode 1 \
 --config configs/deepseek4/pretrain_deepseek4_pro_reduction.yaml" \
 16 8 $master_ip $port $node_rank output/msrun_log False 7200
 ```
@@ -168,17 +167,18 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 ```shell
 cd $MINDFORMERS_HOME
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---mode 1 \
 --config configs/deepseek4/pretrain_deepseek4_flash_reduction.yaml" 8
 ```
 
-上述命令执行完毕后，训练任务将在后台执行，过程日志保存在 `./output/msrun_log` 下，使用以下命令可查看训练状态（由于开启了流水并行，真实 loss 只显示在最后一个 stage 的日志中，其余卡显示 `loss` 为 `0`）：
+如 DeepSeek-V4-Flash-Reduction 的 4096 序列长度遇到显存不足，可在 YAML 中将 `train_dataset.dataloader.config.seq_length` 与 `model.seq_length` 同步调整为 2048。
+
+上述命令执行完毕后，训练任务将在后台执行，过程日志保存在 `./output/msrun_log` 下，使用以下命令可在主节点查看训练状态。
 
 ```shell
-tail -f ./output/msrun_log/worker_7.log   # 单机训练时使用 8 卡时查看 worker_7.log
+tail -f ./output/msrun_log/worker_0.log
 ```
 
-训练过程中的权重 checkpoint 将会保存在 `./output/checkpoint` 下。
+开启 `checkpoint.enable_save` 后，训练权重将保存在 `checkpoint.save_path` 指定的目录，示例路径为 `./output/checkpoint`。
 
 如有关于 DeepSeek-V4 预训练的相关问题，可以在 MindSpore Transformers 的 AtomGit 仓库中[提交 ISSUE](https://atomgit.com/mindspore/mindformers/issues/new) 以获取支持。
 
@@ -206,7 +206,7 @@ DeepSeek-V4 的模型文件结构如下（以 `mindformers` 为例）：
 └── 📄run_mindformer.py
 ```
 
-训练过程中的权重 checkpoint 将会保存在 `./output/checkpoint` 下。
+开启 `checkpoint.enable_save` 后，训练权重将保存在 `checkpoint.save_path` 指定的目录，示例路径为 `./output/checkpoint`。
 
 如有关于 DeepSeek-V4 LoRA 微调的相关问题，可以在 MindSpore Transformers 的 AtomGit 仓库中[提交 ISSUE](https://atomgit.com/mindspore/mindformers/issues/new) 以获取支持。
 
@@ -216,7 +216,7 @@ A2：[社区 issue](https://gitee.com/mindspore/mindformers/issues/ICOKGY) 中�
 
 **Q3：如果修改了配置中的参数，使用 `run_mindformer.py` 拉起任务时，还需要重新传参吗？**
 
-A3：根据指导修改配置后，参数值已被修改，无需重复传参，`run_mindformer.py` 会自动读取解析配置中的参数；如果没有修改配置中的参数，则需要在命令中添加参数。
+A3：根据指导修改配置后，参数值已被修改，无需重复传参。`run_mindformer.py` 会自动读取解析配置中的参数。
 
 **Q4：用户使用同一个服务器拉起多个推理任务时，端口号冲突怎么办？**
 

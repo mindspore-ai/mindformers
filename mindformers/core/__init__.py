@@ -20,5 +20,4 @@ from .context import (
     set_context
 )
 
-__all__ = []
-__all__.extend(context.__all__)
+__all__ = list(context.__all__)

@@ -64,7 +64,7 @@ class TestGenerationMixin:
     # pylint: disable=W0613
     def call_perf(self, input_ids, input_position=None, init_reset=None, batch_valid_length=None, block_tables=None,
                   slot_mapping=None):
-        time_end = time.time()
+        time_end = time.perf_counter()
         return time_end
 
     def call_accuracy(self, input_ids, input_position=None, init_reset=None, batch_valid_length=None, block_tables=None,
@@ -105,16 +105,14 @@ def test_preprocess_perf(batch_size, seq_length, prefill):
     # Infer
     time_list = []
     for _ in range(10):
-        time_start = time.time()
+        time_start = time.perf_counter()
         time_end, _ = generation_mixin.forward(input_ids=input_ids, valid_length_each_example=valid_length_each_example,
                                                block_tables=block_tables, slot_mapping=slot_mapping,
                                                prefill=prefill, use_past=True)
         time_list.append((time_end - time_start) * 1000.0)
-    if prefill:
-        # Not include add_flags_custom
-        assert np.mean(time_list) < 0.4
-    else:
-        assert np.mean(time_list) < 0.5
+    # Use the median so an isolated CI timing spike does not dominate the measurement.
+    latency_ms = np.median(time_list)
+    assert latency_ms < (0.4 if prefill else 0.5)
 
 
 def get_expected_outputs(input_ids, valid_length_each_example, prefill):

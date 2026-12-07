@@ -23,26 +23,18 @@ from mindformers.tools.logger import logger
 STATIC_MODE_ERROR = (
     "GRAPH_MODE (static graph mode) has been deprecated and is no longer supported. "
     "Use a PyNative YAML config and launch with "
-    "`python run_mindformer.py --config <pynative_config.yaml>` without --mode. "
+    "`python run_mindformer.py --config <pynative_config.yaml>`. "
     "Remove static mode settings (mode: 0 or context.mode: 0) from the YAML."
 )
 
 
 def main(args: argparse.Namespace):
-    """Validate CLI arguments and launch the PyNative Trainer from a YAML path."""
-    if args.mode == 0:
-        raise ValueError(STATIC_MODE_ERROR)
-    if args.mode not in (None, 1):
-        raise ValueError("Only PyNative mode is supported. Omit --mode to launch.")
-
+    """Validate the YAML configuration and launch the PyNative Trainer."""
     config = Trainer._init_config(args.config)
     for mode in (getattr(config, "mode", None), config.context.mode):
         if mode == 0 or str(mode).upper() in ("0", "GRAPH_MODE"):
             raise ValueError(STATIC_MODE_ERROR)
 
-    if args.mode == 1:
-        logger.warning("--mode 1 is deprecated and has no effect. PyNative mode is now the default; "
-                       "omit --mode when launching run_mindformer.py.")
     logger.info("Running MindFormers in PYNATIVE_MODE.")
     trainer = Trainer(config.to_dict())
     if trainer.is_inference:
@@ -61,10 +53,6 @@ if __name__ == "__main__":
         default=None,
         required=True,
         help='YAML config files')
-    parser.add_argument(
-        '--mode', default=None, type=int,
-        help='Deprecated compatibility option. PyNative is the default. '
-             '--mode 1 has no effect and emits a deprecation warning; --mode 0 is rejected.')
     parser.add_argument(
         '--register_path', default=None, type=str,
         help='the register path of outer API.')

@@ -27,7 +27,7 @@ class TestCheckYamlDepthBeforeLoading(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.yaml_path = os.path.join(
-            MindFormerBook.get_project_path(), 'configs', 'deepseek3', 'pretrain_deepseek3_1b_8p_pynative.yaml')
+            MindFormerBook.get_project_path(), 'configs', 'deepseek3', 'pretrain_deepseek3_1b_8p.yaml')
         cls.yaml_str = """
         a:
             b:

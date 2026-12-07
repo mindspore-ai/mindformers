@@ -67,5 +67,4 @@ from .hub import (
     resolve_trust_remote_code
 )
 
-__all__ = []
-__all__.extend(register.__all__)
+__all__ = list(register.__all__)

@@ -15,6 +15,12 @@ Auto Classes
     mindformers.AutoProcessor
     mindformers.AutoTokenizer
 
+Training
+--------
+
+.. autoclass:: mindformers.Trainer
+    :members: train
+
 Run Check
 -----------
 

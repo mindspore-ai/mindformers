@@ -168,20 +168,15 @@ bash build.sh
 
 ### 启动训练
 
-当前版本的 `run_mindformer.py` 已弃用静态图（GRAPH_MODE），默认直接使用动态图 Trainer。请使用动态图 YAML，例如：
+当前版本的 `run_mindformer.py` 已弃用静态图（GRAPH_MODE），直接使用动态图 Trainer。请使用动态图 YAML，例如：
 
 ```shell
-bash scripts/msrun_launcher.sh "run_mindformer.py --config configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml" 8
+bash scripts/msrun_launcher.sh "run_mindformer.py --config configs/deepseek3/pretrain_deepseek3_1b_8p.yaml" 8
 ```
 
-运行前请准备数据集并修改 YAML 中的数据路径、模型和并行配置；上面的命令在单机启动八卡任务。
+运行前请准备数据集并修改 YAML 中的数据路径、模型和并行配置。上面的命令在单机启动八卡任务。
 
-- 不指定 `--mode`：直接进入动态图 Trainer。
-- `--mode 1`：兼容旧命令，输出弃用提示后进入动态图 Trainer。
-- `--mode 0`：直接报错，提示静态图已弃用及动态图启动方式。
-- YAML 中的 `mode: 0` 或 `context.mode: 0`：直接报错。请迁移到动态图 YAML。
-
-入口仅接受 `--config`、`--mode` 和 `--register_path`。训练、推理、设备及数据等运行选项请在动态图 YAML 中配置；历史命令行覆盖参数和未知参数会直接报错。
+入口仅接受 `--config` 和 `--register_path`。训练、推理、设备及数据等运行选项请在动态图 YAML 中配置。历史命令行覆盖参数和未知参数会直接报错。
 
 MindSpore Transformers支持一键启动大模型的分布式[预训练](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)、[SFT 微调](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/supervised_fine_tuning.html)、[推理](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/inference.html)任务，可点击[模型列表](#模型列表)中各模型的链接查看对应使用文档。
 

@@ -74,7 +74,10 @@ from .utils import (
     IMAGE_PROCESSOR_NAME
 )
 
-__all__ = ['PreTrainedTokenizer', 'PreTrainedTokenizerFast']
-__all__.extend(auto.__all__)
-__all__.extend(configuration_utils.__all__)
-__all__.extend(modeling_utils.__all__)
+__all__ = [
+    'PreTrainedTokenizer',
+    'PreTrainedTokenizerFast',
+    *auto.__all__,
+    *configuration_utils.__all__,
+    *modeling_utils.__all__,
+]
