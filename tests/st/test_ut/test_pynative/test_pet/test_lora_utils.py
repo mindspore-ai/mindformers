@@ -19,7 +19,7 @@ import pytest
 
 from mindspore import nn, Parameter, Tensor
 
-from mindformers.pynative.pet.utils import is_lora_a_param_name, reinitialize_lora_parameters
+from mindformers.pet import is_lora_a_param_name, reinitialize_lora_parameters
 
 
 class _LoRAModel(nn.Cell):

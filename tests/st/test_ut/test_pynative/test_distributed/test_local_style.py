@@ -40,7 +40,7 @@ from mindformers.distributed.style import (
     build_hp_cp_style,
 )
 from mindformers.layers.linear import Linear
-from mindformers.pynative.pet.lora_layer import LinearWithLoRA
+from mindformers.pet.lora_layer import LinearWithLoRA
 
 
 def test_non_kda_cp_import_without_optional_kda_style():

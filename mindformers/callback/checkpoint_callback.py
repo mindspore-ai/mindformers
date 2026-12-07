@@ -29,7 +29,7 @@ from mindformers.checkpoint.utils import (
     gather_param_names_on_rank0,
 )
 from mindformers.checkpoint.sharded_tensor import get_all_sharded_tensor_on_rank0
-from mindformers.pynative.pet.utils import is_lora_checkpoint_param_name, is_lora_param_name
+from mindformers.pet import is_lora_checkpoint_param_name, is_lora_param_name
 
 
 class CheckpointCallback(TrainerCallback):

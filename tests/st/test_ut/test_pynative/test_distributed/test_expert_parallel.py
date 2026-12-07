@@ -34,7 +34,7 @@ from mindformers.distributed.expert_parallel import (
 )
 from mindformers.parallel_core.transformer_config import TransformerConfig
 from mindformers.layers.linear import Linear
-from mindformers.pynative.pet.moe_lora_layer import GroupedMLPWithLoRA
+from mindformers.pet.moe_lora_layer import GroupedMLPWithLoRA
 from mindformers.transformers.mlp import MLP, MLPSubmodules
 from mindformers.transformers.moe.experts import GroupedMLP
 
