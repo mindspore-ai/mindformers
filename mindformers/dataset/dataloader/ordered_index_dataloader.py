@@ -28,7 +28,7 @@ from mindspore.dataset import GeneratorDataset
 from mindformers.tools.register import MindFormerRegister, MindFormerModuleType
 from mindformers.tools.logger import logger
 from mindformers.version_control import skip_barrier_controller
-from mindformers.tools.utils import get_real_group_size, get_real_rank, get_output_root_path
+from mindformers.tools.utils import get_real_group_size, get_real_rank, get_output_root_path, restricted_file_opener
 from mindformers.dataset.blended_datasets.indexed_dataset import IndexedDataset
 from mindformers.dataset.balance_metadata import (
     DocumentEodIndex, attention_load, checked_indices, eod_boundaries, file_versions, fingerprint,
@@ -416,7 +416,8 @@ class OrderedIndexDataset:
         if index_path and hash_path:
             try:
                 # Save index map
-                np.save(index_path, self.index_map)
+                with open(index_path, 'wb', opener=restricted_file_opener) as index_file:
+                    np.save(index_file, self.index_map)
 
                 # Save state hash
                 with open(hash_path, 'w') as f:

@@ -173,12 +173,13 @@ if [[ ! "$ENV_MS_SCHED_HOST" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
     echo "Error: MS_SCHED_HOST must be valid IP addresses. Current values: MS_SCHED_HOST=$ENV_MS_SCHED_HOST"
     exit 1
 fi
-if [[ ! "$ENV_MS_SCHED_PORT" =~ ^[0-9]+$ ]] || (( PORT < 1025 || PORT > 65535 )); then
+if [[ ! "$ENV_MS_SCHED_PORT" =~ ^0*([0-9]{1,5})$ ]] ||
+   (( 10#${BASH_REMATCH[1]} < 1025 || 10#${BASH_REMATCH[1]} > 65535 )); then
     echo "Error: MS_SCHED_PORT must be integers between 1025 and 65535. Current values: MS_SCHED_PORT=$ENV_MS_SCHED_PORT"
     exit 1
 fi
 export MS_SCHED_HOST=$ENV_MS_SCHED_HOST
-export MS_SCHED_PORT=$ENV_MS_SCHED_PORT
+export MS_SCHED_PORT=$((10#${BASH_REMATCH[1]}))
 echo "MS envs set succeeded!"
 
 if [ -z "$MODEL_WEIGHT_PATH" ] || [ -z "$MODEL_NAME" ]; then
@@ -214,10 +215,12 @@ if [[ -z "$WORLD_SIZE" ]]; then
     echo "USE_PARALLEL is False, WORLD_SIZE is: $WORLD_SIZE"
   fi
 else
-  if ! [[ $WORLD_SIZE -gt 0 && $WORLD_SIZE -le $total_count ]];  then
+  if [[ ! "$WORLD_SIZE" =~ ^0*([0-9]{1,9})$ ]] ||
+     (( 10#${BASH_REMATCH[1]} < 1 || 10#${BASH_REMATCH[1]} > total_count )); then
     echo "worldSize must be a positive integer between 1 and $total_count."
     exit 1
   fi
+  WORLD_SIZE=$((10#${BASH_REMATCH[1]}))
   if [[ $WORLD_SIZE == 1 ]];  then
     sed -i "s/use_parallel: [a-zA-Z]*/use_parallel: False/" "$YAML_FILE"
   else
@@ -228,7 +231,6 @@ else
   sed -i "s/model_parallel: [0-9]*/model_parallel: $WORLD_SIZE/" "$YAML_FILE"
   sed -i "s/pipeline_stage: [0-9]*/pipeline_stage: 1/" "$YAML_FILE"
 fi
-NPU_DEVICE_IDS=$(seq -s, 0 $(($WORLD_SIZE - 1)))
 
 #validate config
 if [[ "$BACKEND_TYPE" != "ms" ]]; then
@@ -262,28 +264,80 @@ fi
 chmod 600 "$MODEL_CONFIG_FILE"
 #update config file
 chmod u+w ${MIES_INSTALL_PATH}/conf/
-sed -i "s/\"backendType\"\s*:\s*\"[^\"]*\"/\"backendType\": \"$BACKEND_TYPE\"/" $CONFIG_FILE
-sed -i "s/\"modelName\"\s*:\s*\"[^\"]*\"/\"modelName\": \"$MODEL_NAME\"/" $CONFIG_FILE
-sed -i "s|\"modelWeightPath\"\s*:\s*\"[^\"]*\"|\"modelWeightPath\": \"$MODEL_WEIGHT_PATH\"|" $CONFIG_FILE
-sed -i "s/\"maxSeqLen\"\s*:\s*[0-9]*/\"maxSeqLen\": $MAX_SEQ_LEN/" "$CONFIG_FILE"
-sed -i "s/\"maxPrefillTokens\"\s*:\s*[0-9]*/\"maxPrefillTokens\": $MAX_PREFILL_TOKENS/" "$CONFIG_FILE"
-sed -i "s/\"maxIterTimes\"\s*:\s*[0-9]*/\"maxIterTimes\": $MAX_ITER_TIMES/" "$CONFIG_FILE"
-sed -i "s/\"maxInputTokenLen\"\s*:\s*[0-9]*/\"maxInputTokenLen\": $MAX_INPUT_TOKEN_LEN/" "$CONFIG_FILE"
-sed -i "s/\"truncation\"\s*:\s*[a-z]*/\"truncation\": $TRUNCATION/" "$CONFIG_FILE"
-sed -i "s|\(\"npuDeviceIds\"\s*:\s*\[\[\)[^]]*\(]]\)|\1$NPU_DEVICE_IDS\2|" "$CONFIG_FILE"
-sed -i "s/\"worldSize\"\s*:\s*[0-9]*/\"worldSize\": $WORLD_SIZE/" "$CONFIG_FILE"
-sed -i "s/\"httpsEnabled\"\s*:\s*[a-z]*/\"httpsEnabled\": $HTTPS_ENABLED/" "$CONFIG_FILE"
-sed -i "s/\"templateType\"\s*:\s*\"[^\"]*\"/\"templateType\": \"$TEMPLATE_TYPE\"/" $CONFIG_FILE
-sed -i "s/\"maxPreemptCount\"\s*:\s*[0-9]*/\"maxPreemptCount\": $MAX_PREEMPT_COUNT/" $CONFIG_FILE
-sed -i "s/\"supportSelectBatch\"\s*:\s*[a-z]*/\"supportSelectBatch\": $SUPPORT_SELECT_BATCH/" $CONFIG_FILE
-sed -i "s/\"multiNodesInferEnabled\"\s*:\s*[a-z]*/\"multiNodesInferEnabled\": $MULTI_NODES_INFER_ENABLED/" "$CONFIG_FILE"
-sed -i "s/\"maxPrefillBatchSize\"\s*:\s*[0-9]*/\"maxPrefillBatchSize\": $MAX_PREFILL_BATCH_SIZE/" "$CONFIG_FILE"
-sed -i "s/\"ipAddress\"\s*:\s*\"[^\"]*\"/\"ipAddress\": \"$IP_ADDRESS\"/" "$CONFIG_FILE"
-sed -i "s/\"port\"\s*:\s*[0-9]*/\"port\": $PORT/" "$CONFIG_FILE"
-sed -i "s/\"managementIpAddress\"\s*:\s*\"[^\"]*\"/\"managementIpAddress\": \"$MANAGEMENT_IP_ADDRESS\"/" "$CONFIG_FILE"
-sed -i "s/\"managementPort\"\s*:\s*[0-9]*/\"managementPort\": $MANAGEMENT_PORT/" "$CONFIG_FILE"
-sed -i "s/\"metricsPort\"\s*:\s*[0-9]*/\"metricsPort\": $METRICS_PORT/" $CONFIG_FILE
-sed -i "s/\"npuMemSize\"\s*:\s*-*[0-9]*/\"npuMemSize\": $NPU_MEM_SIZE/" "$CONFIG_FILE"
+python3 -I - "$CONFIG_FILE" "$BACKEND_TYPE" "$MODEL_NAME" "$MODEL_WEIGHT_PATH" \
+    "$MAX_SEQ_LEN" "$MAX_PREFILL_TOKENS" "$MAX_ITER_TIMES" "$MAX_INPUT_TOKEN_LEN" "$TRUNCATION" \
+    "$WORLD_SIZE" "$HTTPS_ENABLED" "$TEMPLATE_TYPE" "$MAX_PREEMPT_COUNT" "$SUPPORT_SELECT_BATCH" \
+    "$MULTI_NODES_INFER_ENABLED" "$MAX_PREFILL_BATCH_SIZE" "$IP_ADDRESS" "$PORT" \
+    "$MANAGEMENT_IP_ADDRESS" "$MANAGEMENT_PORT" "$METRICS_PORT" "$NPU_MEM_SIZE" <<'PYTHON' || exit 1
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import tempfile
+
+
+def parse_integer(value):
+    if not re.fullmatch(r"[+-]?[0-9]+", value):
+        raise ValueError(f"invalid integer: {value!r}")
+    return int(value)
+
+
+def parse_boolean(value):
+    if value not in ("true", "false"):
+        raise ValueError(f"expected 'true' or 'false', got {value!r}")
+    return value == "true"
+
+
+def update_fields(item, fields):
+    if isinstance(item, dict):
+        for key, value in item.items():
+            if key in fields:
+                item[key] = fields[key]
+            else:
+                update_fields(value, fields)
+    elif isinstance(item, list):
+        for value in item:
+            update_fields(value, fields)
+
+
+config_path = Path(sys.argv[1])
+field_types = {
+    "backendType": str, "modelName": str, "modelWeightPath": str, "maxSeqLen": parse_integer,
+    "maxPrefillTokens": parse_integer, "maxIterTimes": parse_integer, "maxInputTokenLen": parse_integer,
+    "truncation": parse_boolean, "worldSize": parse_integer, "httpsEnabled": parse_boolean,
+    "templateType": str, "maxPreemptCount": parse_integer, "supportSelectBatch": parse_boolean,
+    "multiNodesInferEnabled": parse_boolean, "maxPrefillBatchSize": parse_integer, "ipAddress": str,
+    "port": parse_integer, "managementIpAddress": str, "managementPort": parse_integer,
+    "metricsPort": parse_integer, "npuMemSize": parse_integer,
+}
+temporary_path = None
+try:
+    updates = {field: convert(value) for (field, convert), value in zip(field_types.items(), sys.argv[2:])}
+    updates["npuDeviceIds"] = [list(range(updates["worldSize"]))]
+    with config_path.open(encoding="utf-8") as source:
+        config = json.load(source)
+        original_stat = os.fstat(source.fileno())
+    if not isinstance(config, dict):
+        raise ValueError("MindIE configuration must be a JSON object")
+    update_fields(config, updates)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=config_path.parent, delete=False) as target:
+        temporary_path = target.name
+        json.dump(config, target, ensure_ascii=False, indent=4, allow_nan=False)
+        target.write("\n")
+        new_stat = os.fstat(target.fileno())
+        if (new_stat.st_uid, new_stat.st_gid) != (original_stat.st_uid, original_stat.st_gid):
+            os.fchown(target.fileno(), original_stat.st_uid, original_stat.st_gid)
+        os.fchmod(target.fileno(), stat.S_IMODE(original_stat.st_mode))
+    os.replace(temporary_path, config_path)
+    temporary_path = None
+except (OSError, ValueError) as error:
+    sys.exit(f"Failed to update MindIE configuration: {error}")
+finally:
+    if temporary_path is not None:
+        os.unlink(temporary_path)
+PYTHON
 
 ##
 # Start service

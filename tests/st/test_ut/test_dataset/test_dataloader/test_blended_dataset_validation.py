@@ -14,16 +14,22 @@
 # ============================================================================
 """UTs for the input validation of the blended Megatron dataset config and helpers."""
 import os
+import stat
 import subprocess
 import sys
 
+import numpy as np
 import pytest
 
 from mindformers.dataset.blended_datasets.blended_megatron_dataset_config import (
     BlendedMegatronDatasetConfig,
     parse_and_normalize_split,
 )
+from mindformers.dataset.blended_datasets.indexed_dataset import IndexedDataset, IndexedDatasetBuilder
 from mindformers.dataset.blended_datasets.utils import get_blend_from_list
+from mindformers.dataset.dataloader.ordered_index_dataloader import (
+    OrderedIndexDataLoaderConfig, OrderedIndexDataset,
+)
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", ".."))
 
@@ -118,3 +124,34 @@ def test_config_validation_holds_under_python_optimize():
                             timeout=600, check=False)
     assert result.returncode == 0, result.stderr[-2000:]
     assert "rejected: split must be provided when blend is not None" in result.stdout
+
+
+@pytest.mark.level1
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+def test_indexed_dataset_outputs_and_caches_have_restricted_permissions(tmp_path):
+    """Preserve token and index contents while restricting dataset artifacts."""
+    prefix = str(tmp_path / "sample")
+    index_path = tmp_path / "sample.idx"
+    bin_path = tmp_path / "sample.bin"
+    bin_path.touch()
+    bin_path.chmod(0o666)
+    tokens = np.array([1, 2, 0, 3], dtype=np.int32)
+    builder = IndexedDatasetBuilder(str(bin_path))
+    assert stat.S_IMODE(bin_path.stat().st_mode) & ~0o640 == 0
+    builder.add_item(tokens)
+    builder.end_document()
+    builder.finalize(str(index_path))
+
+    dataset = IndexedDataset(prefix)
+    np.testing.assert_array_equal(dataset[0], tokens)
+
+    cache_dir = tmp_path / "cache"
+    ordered = OrderedIndexDataset(OrderedIndexDataLoaderConfig(
+        data_path=[prefix], sequence_length=len(tokens), cache_dir=str(cache_dir),
+    ))
+    np.testing.assert_array_equal(ordered.index_map, [[0, 0]])
+
+    assert {file.suffix for file in cache_dir.iterdir()} == {".npy", ".hash"}
+    for file in [index_path, *cache_dir.glob("*.npy")]:
+        assert stat.S_IMODE(file.stat().st_mode) & ~0o640 == 0

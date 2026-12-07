@@ -471,6 +471,24 @@ def is_last_pipeline_stage():
     return (rank // device_num_per_stage + 1) == stage_num
 
 
+def restricted_file_opener(path, flags):
+    """Open a data file with permissions no broader than FILE_PERMISSION."""
+    fd = os.open(path, flags & ~os.O_TRUNC, FILE_PERMISSION)
+    try:
+        file_mode = os.fstat(fd).st_mode
+        if stat.S_ISREG(file_mode):
+            current_mode = stat.S_IMODE(file_mode)
+            restricted_mode = current_mode & FILE_PERMISSION
+            if current_mode != restricted_mode:
+                os.fchmod(fd, restricted_mode)
+            if flags & os.O_TRUNC:
+                os.ftruncate(fd, 0)
+    except OSError:
+        os.close(fd)
+        raise
+    return fd
+
+
 def set_safe_mode_for_file_or_dir(path, max_retries=5, retry_interval=2):
     """Set safe file permissions for file or directory with retry mechanism.
 

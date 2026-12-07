@@ -13,9 +13,13 @@
 # limitations under the License.
 # ============================================================================
 """Tests for LoRA safetensors merge behavior."""
+from pathlib import Path
+import stat
+
 import numpy as np
 import pytest
 import mindspore as ms
+from safetensors.numpy import load_file, save_file
 
 from mindformers.tools import transform_safetensors_lora as lora_transform
 
@@ -71,3 +75,22 @@ def test_separate_adapter_merge_preserves_moe_routing_state(tmp_path, monkeypatc
     np.testing.assert_array_equal(saved[tokens_name], adapter_params[tokens_name])
     assert lora_a_name not in saved
     assert lora_b_name not in saved
+
+
+@pytest.mark.level0
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+def test_streaming_lora_merge_publishes_private_weights(tmp_path):
+    """Stream the merged weights through the owner-only temporary file."""
+    source = tmp_path / "source.safetensors"
+    save_file({
+        "dense.weight": np.ones((2, 2), dtype=np.float32),
+        "dense.lora_A.weight": np.ones((1, 2), dtype=np.float32),
+        "dense.lora_B.weight": np.ones((2, 1), dtype=np.float32),
+    }, str(source))
+
+    result = lora_transform.merge_lora(str(source), str(tmp_path / "merged.safetensors"), lora_alpha=1)
+
+    assert stat.S_IMODE(Path(result).stat().st_mode) == 0o600
+    np.testing.assert_array_equal(load_file(result)["dense.weight"], np.full((2, 2), 2, dtype=np.float32))
+    assert not list(tmp_path.glob(".lora-stream-*"))

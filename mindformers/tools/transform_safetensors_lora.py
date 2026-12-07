@@ -410,7 +410,6 @@ def merge_lora(base_ckpt_path: Optional[str] = None,
         fd, temp_file = tempfile.mkstemp(
             prefix=".lora-stream-", suffix=".safetensors", dir=out_dir)
         os.close(fd)
-        os.remove(temp_file)
         try:
             merged_count = _stream_merge_single_file(stream_source, temp_file, int(lora_alpha))
             if merged_count is not None:

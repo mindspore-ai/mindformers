@@ -16,6 +16,7 @@
 # pylint: disable=protected-access
 
 import json
+import stat
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -106,8 +107,8 @@ def test_trainable_only_checkpoint_selects_lora_and_writes_manifest(tmp_path, mo
     assert choice_func("model.mlp.tokens_per_expert")
     root_manifest = save_path / "mindformers_adapter_config.json"
     iteration_manifest = save_path / "iteration_00000007" / "mindformers_adapter_config.json"
-    assert root_manifest.exists()
-    assert iteration_manifest.exists()
+    for path in (root_manifest, iteration_manifest):
+        assert stat.S_IMODE(path.stat().st_mode) & ~0o640 == 0
     manifest = json.loads(root_manifest.read_text(encoding="utf-8"))
     assert manifest["base_fingerprint"] == "base-sha256"
     assert manifest["global_step"] == 7

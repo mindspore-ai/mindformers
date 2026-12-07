@@ -91,9 +91,9 @@ class Special:
                 f"<think>/</think>={self.think} newline={self.newline}")
 
 
-def _init_worker(tk_path):
+def _init_worker(tk_path, trust_remote_code=False):
     from transformers import AutoTokenizer
-    tokenizer = AutoTokenizer.from_pretrained(tk_path, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(tk_path, trust_remote_code=trust_remote_code)
     _WORKER.update(tokenizer=tokenizer, special=Special(tokenizer))
 
 
@@ -263,12 +263,16 @@ def build_row(bucket, sp, max_len, label_shift, use_hybrid):
                         skipped += 1
                     labels.extend([IGNORE_ID] * (len(content) + 2 + sp.newline_len))
 
-        assert ids[-sp.newline_len - 1] == sp.end, "<_end> 位置未对齐, 模板拼错了"
+        if ids[-sp.newline_len - 1] != sp.end:
+            raise ValueError("<_end> 位置未对齐, 模板拼错了")
         # 每条样本在拼接序列里的结束位置(不含结尾换行), 训练时据此切分 attention,
         # 同一个桶里的样本互相看不见
         bounds.append(len(ids) - sp.newline_len)
 
-    assert len(ids) == len(labels) <= max_len, f"长度不一致 ids={len(ids)} labels={len(labels)}"
+    if len(ids) != len(labels):
+        raise ValueError(f"ids/labels 长度不一致，ids={len(ids)}，labels={len(labels)}")
+    if len(ids) > max_len:
+        raise ValueError(f"拼接后长度 {len(ids)} 超过 max_len={max_len}")
     ids.extend([sp.pad] * (max_len - len(ids)))
     labels.extend([IGNORE_ID] * (max_len - len(labels)))
     if label_shift:
@@ -324,7 +328,8 @@ def pack_shard(task):
     del rows
 
     produced = sorted(f for f in os.listdir(stage) if f.endswith(".arrow"))
-    assert len(produced) == 1, f"分片 {shard_id} 产出了 {len(produced)} 个 arrow, 预期 1 个"
+    if len(produced) != 1:
+        raise RuntimeError(f"分片 {shard_id} 产出了 {len(produced)} 个 arrow, 预期 1 个")
     shutil.move(os.path.join(stage, produced[0]),
                 os.path.join(cfg["train_dir"], f"shard-{shard_id:05d}.arrow"))
     # dataset_info.json / state.json 留着, 合并元数据时要从第一个分片抄一份
@@ -355,7 +360,7 @@ def write_metadata(summary_dir, train_dir, stage_dir):
     return len(arrows)
 
 
-def validate(summary_dir, tokenizer_path, max_len, label_shift, preview):
+def validate(summary_dir, tokenizer_path, max_len, label_shift, preview, trust_remote_code=False):
     """结构校验 + Arrow 完整性 + 填充率统计 + 解码预览。"""
     import datasets
     import pyarrow as pa
@@ -364,15 +369,18 @@ def validate(summary_dir, tokenizer_path, max_len, label_shift, preview):
     train_dir = os.path.join(summary_dir, "train")
     for name in ("dataset_dict.json", "train/dataset_info.json", "train/state.json"):
         path = os.path.join(summary_dir, name)
-        assert os.path.exists(path), f"缺元数据: {name}"
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"缺元数据: {name}")
     print("[OK  ] 元数据齐全")
 
     with open(os.path.join(train_dir, "state.json"), "r", encoding="utf-8") as f:
         listed = [d["filename"] for d in json.load(f)["_data_files"]]
-    assert listed, "state.json 里没有登记任何 arrow"
+    if not listed:
+        raise ValueError("state.json 里没有登记任何 arrow")
     for name in listed:
         path = os.path.join(train_dir, name)
-        assert os.path.exists(path) and os.path.getsize(path) > 0, f"arrow 缺失或为空: {name}"
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
+            raise ValueError(f"arrow 缺失或为空: {name}")
     print(f"[OK  ] {len(listed)} 个 Arrow 分片齐全且非空")
 
     # 只读 actual_seq_len 这一列 (Arrow 是列存, 不会把整个数据集读进来)
@@ -382,9 +390,12 @@ def validate(summary_dir, tokenizer_path, max_len, label_shift, preview):
             col = pa.ipc.open_stream(src).read_all().column("actual_seq_len")
             for v in col:
                 bounds = v.as_py()
-                assert bounds, "actual_seq_len 为空"
-                assert bounds == sorted(bounds), "actual_seq_len 不递增"
-                assert bounds[-1] <= max_len, f"样本边界 {bounds[-1]} 超过 max_len"
+                if not bounds:
+                    raise ValueError("actual_seq_len 为空")
+                if bounds != sorted(bounds):
+                    raise ValueError("actual_seq_len 不递增")
+                if bounds[-1] > max_len:
+                    raise ValueError(f"样本边界 {bounds[-1]} 超过 max_len")
                 tokens += bounds[-1]
                 rows += 1
     print(f"[OK  ] {rows} 行, 样本边界全部合法")
@@ -393,14 +404,17 @@ def validate(summary_dir, tokenizer_path, max_len, label_shift, preview):
           f"{100 * (1 - tokens / (rows * max_len)):.2f}%)")
 
     ds = datasets.load_from_disk(summary_dir)
-    assert ds["train"].num_rows == rows, "load_from_disk 行数和 arrow 对不上"
+    if ds["train"].num_rows != rows:
+        raise ValueError("load_from_disk 行数和 arrow 对不上")
     expect = {"input_ids", "labels", "loss_mask", "position_ids", "actual_seq_len"}
-    assert set(ds["train"].column_names) == expect, f"列不对: {ds['train'].column_names}"
+    if set(ds["train"].column_names) != expect:
+        raise ValueError(f"列不对: {ds['train'].column_names}")
     print(f"[OK  ] load_from_disk 成功: {rows} 行 x {max_len}")
 
     row = ds["train"][0]
     for key in ("input_ids", "labels", "loss_mask", "position_ids"):
-        assert len(row[key]) == max_len, f"{key} 长度 {len(row[key])} != {max_len}"
+        if len(row[key]) != max_len:
+            raise ValueError(f"{key} 长度 {len(row[key])} != {max_len}")
     print(f"[OK  ] 定长校验通过 ({max_len})")
 
     # labels 必须和 input_ids 对得齐: 非 -100 的位置, 要么等于同位 token,
@@ -412,7 +426,8 @@ def validate(summary_dir, tokenizer_path, max_len, label_shift, preview):
         if any(x != IGNORE_ID for x in cand["labels"]):
             probe, row = k, cand
             break
-    assert probe >= 0, "前 20 行都没有计 loss 的位置, 检查 select 字段和 <think> 开头"
+    if probe < 0:
+        raise ValueError("前 20 行都没有计 loss 的位置, 检查 select 字段和 <think> 开头")
 
     ids, labels = row["input_ids"], row["labels"]
     for i, lab in enumerate(labels):
@@ -422,14 +437,14 @@ def validate(summary_dir, tokenizer_path, max_len, label_shift, preview):
         ref = ids[i + 1] if label_shift and i + 1 < max_len else ids[i]
         if lab == ref:
             aligned += 1
-    assert aligned == checked, (
-        f"labels 和 input_ids 对不齐: {aligned}/{checked} (label_shift={label_shift})")
+    if aligned != checked:
+        raise ValueError(f"labels 和 input_ids 对不齐: {aligned}/{checked} (label_shift={label_shift})")
     print(f"[OK  ] labels 对齐校验通过 (第 {probe} 行, {checked} 个计 loss 的位置, "
           f"label_shift={label_shift})")
 
     if preview and tokenizer_path:
         from transformers import AutoTokenizer
-        tok = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=True)
+        tok = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=trust_remote_code)
         bounds = row["actual_seq_len"]
         valid = bounds[-1]
         loss_n = sum(1 for x in labels if x != IGNORE_ID)
@@ -449,7 +464,8 @@ def load_weights(weight_file, data_root):
     import pandas as pd
     df = pd.read_excel(weight_file, sheet_name="Sheet1")
     missing = {"文件名", "权重"} - set(df.columns)
-    assert not missing, f"配比表缺少列 {missing}, 实际列: {list(df.columns)}"
+    if missing:
+        raise ValueError(f"配比表缺少列 {missing}, 实际列: {list(df.columns)}")
 
     items = []
     for name, weight in zip(df["文件名"], df["权重"]):
@@ -459,7 +475,8 @@ def load_weights(weight_file, data_root):
         weight = float(weight)
         if weight > 0:
             items.append((path, weight))
-    assert items, "配比表里没有权重大于 0 的文件"
+    if not items:
+        raise ValueError("配比表里没有权重大于 0 的文件")
     return items
 
 
@@ -469,6 +486,8 @@ def build_parser():
         description="极简 SFT 数据处理: 对话 jsonl -> 定长 packed Arrow",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     p.add_argument("--tokenizer", required=True, help="tokenizer 目录, 必须和训练用的一致")
+    p.add_argument("--trust-remote-code", action="store_true",
+                   help="仅对已审查的 tokenizer 启用自定义代码执行")
     p.add_argument("--validate", metavar="SUMMARY_DIR",
                    help="只做校验: 给定 <output>/summary 目录, 不跑处理")
     p.add_argument("--weights", help="配比表 xlsx (Sheet1, 列: 文件名 / 权重)")
@@ -493,16 +512,19 @@ def build_parser():
 
 def main():
     """Tokenize and pack conversations, or validate an existing dataset."""
-    args = build_parser().parse_args()
+    parser = build_parser()
+    args = parser.parse_args()
     label_shift = not args.no_label_shift
 
     if args.validate:
-        validate(args.validate, args.tokenizer, args.max_len, label_shift, preview=True)
+        validate(args.validate, args.tokenizer, args.max_len, label_shift, preview=True,
+                 trust_remote_code=args.trust_remote_code)
         return
 
     if not args.weights:
-        build_parser().error("跑处理流程必须给 --weights (或用 --validate 只做校验)")
-    assert args.shards >= 1 and args.max_len > 0
+        parser.error("跑处理流程必须给 --weights (或用 --validate 只做校验)")
+    if args.shards < 1 or args.max_len <= 0:
+        parser.error("--shards 和 --max-len 必须大于 0")
 
     files = load_weights(args.weights, args.data_root)
     summary_dir = os.path.join(args.output, "summary")
@@ -527,12 +549,13 @@ def main():
     print("=" * 66)
 
     # ---------- 阶段1 ----------
-    _init_worker(args.tokenizer)          # 父进程也加载一次, 用来打印特殊 token
+    worker_init_args = (args.tokenizer, args.trust_remote_code)
+    _init_worker(*worker_init_args)  # 父进程也加载一次, 用来打印特殊 token
     print(f"\n特殊 token: {_WORKER['special'].describe()}")
     print(f"\n阶段1: tokenize {len(files)} 个文件 (流式, 并发 {args.tokenize_workers})")
     tasks = [(path, weight, i, cfg) for i, (path, weight) in enumerate(files)]
     with Pool(args.tokenize_workers, initializer=_init_worker,
-              initargs=(args.tokenizer,)) as pool:
+              initargs=worker_init_args) as pool:
         stats = []
         for i, st in enumerate(pool.imap_unordered(tokenize_file, tasks), 1):
             stats.append(st)
@@ -552,7 +575,7 @@ def main():
     # ---------- 阶段2 ----------
     print(f"\n阶段2: 装桶 + 写 Arrow, {args.shards} 个分片 (并发 {args.pack_workers})")
     with Pool(args.pack_workers, initializer=_init_worker,
-              initargs=(args.tokenizer,)) as pool:
+              initargs=worker_init_args) as pool:
         results = list(pool.imap_unordered(
             pack_shard, [(j, cfg) for j in range(args.shards)]))
 

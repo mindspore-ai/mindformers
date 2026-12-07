@@ -102,6 +102,29 @@ def convert_file_size_to_int(size: Union[int, str]):
 
 
 # pylint: disable=C0103
+def resolve_local_model_file(directory, *relative_parts):
+    """Resolve a local model file within the model directory.
+
+    Raises:
+        OSError: A path component is absolute or the resolved path leaves the model directory.
+    """
+    if any(os.path.isabs(part) for part in relative_parts):
+        raise OSError("Model file paths must be relative to the model directory.")
+
+    root = os.path.realpath(directory)
+    candidate = os.path.join(directory, *relative_parts)
+    try:
+        within_model_dir = os.path.commonpath((root, os.path.realpath(candidate))) == root
+    except ValueError:
+        within_model_dir = False
+    if not within_model_dir:
+        raise OSError(
+            f"Model file is outside the model directory: {candidate}. "
+            "Keep linked files within the model directory or load a Hub snapshot by repository ID."
+        )
+    return candidate
+
+
 def get_checkpoint_shard_files(  # pylint: disable=W0613
         pretrained_model_name_or_path,
         index_filename,
@@ -143,7 +166,10 @@ def get_checkpoint_shard_files(  # pylint: disable=W0613
 
     # First, let's deal with local folder.
     if os.path.isdir(pretrained_model_name_or_path):
-        shard_filenames = [os.path.join(pretrained_model_name_or_path, subfolder, f) for f in shard_filenames]
+        shard_filenames = [
+            resolve_local_model_file(pretrained_model_name_or_path, subfolder, filename)
+            for filename in shard_filenames
+        ]
         return shard_filenames, sharded_metadata
 
     from openmind_hub.utils import EntryNotFoundError, OmHubHTTPError
@@ -279,7 +305,7 @@ def cached_file(  # pylint: disable=W0613
     path_or_repo_id = str(path_or_repo_id)
     full_filename = os.path.join(subfolder, filename)
     if os.path.isdir(path_or_repo_id):
-        resolved_file = os.path.join(os.path.join(path_or_repo_id, subfolder), filename)
+        resolved_file = resolve_local_model_file(path_or_repo_id, subfolder, filename)
         if not os.path.isfile(resolved_file):
             if _raise_exceptions_for_missing_entries:
                 raise EnvironmentError(
@@ -537,7 +563,11 @@ def has_file(  # pylint: disable=W0613
     from openmind_hub.utils import build_om_headers
 
     if os.path.isdir(path_or_repo):
-        return os.path.isfile(os.path.join(path_or_repo, filename))
+        try:
+            path = resolve_local_model_file(path_or_repo, filename)
+        except OSError:
+            return False
+        return os.path.isfile(path)
 
     url = om_hub_url(path_or_repo, filename=filename, revision=revision)
     headers = build_om_headers(token=token, user_agent=http_user_agent())

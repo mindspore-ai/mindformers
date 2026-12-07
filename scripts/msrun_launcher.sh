@@ -122,39 +122,42 @@ fi
 # Add the suffix to the msrun_log
 LOG_DIR=${LOG_DIR}${MF_LOG_SUFFIX}
 
-# Init msrun Command
-if [ $SINGLE_NODE == true ]
-then
-  MSRUN_CMD="msrun --bind_core=True \
-   --worker_num=$WORKER_NUM \
-   --local_worker_num=$LOCAL_WORKER \
-   --master_port=$MASTER_PORT \
-   --log_dir=$LOG_DIR \
-   --join=$JOIN \
-   --cluster_time_out=$CLUSTER_TIME_OUT"
-else
-  MSRUN_CMD="msrun --bind_core=True \
-   --worker_num=$WORKER_NUM \
-   --local_worker_num=$LOCAL_WORKER \
-   --master_addr=$MASTER_ADDR \
-   --master_port=$MASTER_PORT \
-   --node_rank=$NODE_RANK \
-   --log_dir=$LOG_DIR \
-   --join=$JOIN \
-   --cluster_time_out=$CLUSTER_TIME_OUT"
-fi
-
 if [ $WORKER_NUM == 1 ]
 then
   echo "You should use python instead of using msrun while running a single rank"
   exit 0
 fi
 
-EXECUTE_ORDER="$MSRUN_CMD $1"
+MSRUN_CMD=(msrun
+  --bind_core=True
+  "--worker_num=$WORKER_NUM"
+  "--local_worker_num=$LOCAL_WORKER"
+  "--master_port=$MASTER_PORT"
+  "--log_dir=$LOG_DIR"
+  "--join=$JOIN"
+  "--cluster_time_out=$CLUSTER_TIME_OUT"
+)
+if [[ $SINGLE_NODE == false ]]; then
+  MSRUN_CMD+=("--master_addr=$MASTER_ADDR" "--node_rank=$NODE_RANK")
+fi
 
 ulimit -u unlimited
-
-echo "Running Command: $EXECUTE_ORDER"
 echo "Please check log files in ${WORKSPACE_PATH}/${LOG_DIR}"
 
-eval $EXECUTE_ORDER
+# Keep the quoted task argument used by existing callers and parse it as words.
+exec python3 -I -c '
+import os
+import shlex
+import sys
+
+try:
+    task = shlex.split(sys.argv[1])
+except ValueError as error:
+    sys.exit(f"Invalid task command: {error}")
+if not task:
+    sys.exit("A task script is required.")
+
+command = [*sys.argv[2:], "--", *task]
+print(f"Running Command: {shlex.join(command)}", flush=True)
+os.execvp(command[0], command)
+' "$1" "${MSRUN_CMD[@]}"

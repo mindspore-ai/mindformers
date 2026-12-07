@@ -20,7 +20,7 @@ from mindspore import get_rng_state
 
 from mindformers.callback.callback import TrainerCallback
 from mindformers.tools.logger import logger
-from mindformers.tools.utils import get_real_group_size, get_real_rank
+from mindformers.tools.utils import get_real_group_size, get_real_rank, restricted_file_opener
 from mindformers.checkpoint import save_checkpoint
 from mindformers.checkpoint.checkpoint import CommonInfo, AsyncSaveManager
 from mindformers.checkpoint.utils import (
@@ -294,7 +294,7 @@ class CheckpointCallback(TrainerCallback):
         for directory in (self.save_path, iteration_dir):
             os.makedirs(directory, exist_ok=True)
             path = os.path.join(directory, "mindformers_adapter_config.json")
-            with open(path, "w", encoding="utf-8") as stream:
+            with open(path, "w", encoding="utf-8", opener=restricted_file_opener) as stream:
                 json.dump(manifest, stream, indent=2, ensure_ascii=False)
 
     def _create_common_info(self, state) -> CommonInfo:

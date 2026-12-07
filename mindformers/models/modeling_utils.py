@@ -40,6 +40,7 @@ from mindformers.tools.hub import (
     has_file
 )
 from mindformers.tools.hub.dynamic_module_utils import custom_object_save
+from mindformers.tools.hub.hub import resolve_local_model_file
 from mindformers.generation import GenerationConfig, GenerationMixin
 from mindformers.tools.logger import logger
 from mindformers.tools.register import MindFormerConfig, DictConfig
@@ -1029,30 +1030,19 @@ class PreTrainedModel(nn.Cell, ModelMixin, GenerationMixin, PushToHubMixin):
             pretrained_model_name_or_path = str(pretrained_model_name_or_path)
             is_local = os.path.isdir(pretrained_model_name_or_path)
             if is_local:
-                if os.path.isfile(
-                        os.path.join(pretrained_model_name_or_path, subfolder,
-                                     _add_variant(WEIGHTS_NAME, variant))
-                ):
-                    # Load from a Mindspore checkpoint
-                    archive_file = os.path.join(
-                        pretrained_model_name_or_path, subfolder,
-                        _add_variant(WEIGHTS_NAME, variant)
+                archive_file = resolve_local_model_file(
+                    pretrained_model_name_or_path, subfolder, _add_variant(WEIGHTS_NAME, variant)
+                )
+                if not os.path.isfile(archive_file):
+                    archive_file = resolve_local_model_file(
+                        pretrained_model_name_or_path, subfolder, _add_variant(WEIGHTS_INDEX_NAME, variant)
                     )
-                elif os.path.isfile(
-                        os.path.join(pretrained_model_name_or_path, subfolder,
-                                     _add_variant(WEIGHTS_INDEX_NAME, variant))
-                ):
-                    # Load from a sharded PyTorch checkpoint
-                    archive_file = os.path.join(
-                        pretrained_model_name_or_path, subfolder,
-                        _add_variant(WEIGHTS_INDEX_NAME, variant)
-                    )
+                    if not os.path.isfile(archive_file):
+                        raise EnvironmentError(
+                            f"Error no file named {_add_variant(WEIGHTS_NAME, variant)}"
+                            f" found in directory {pretrained_model_name_or_path}."
+                        )
                     is_sharded = True
-                else:
-                    raise EnvironmentError(
-                        f"Error no file named {_add_variant(WEIGHTS_NAME, variant)}"
-                        f" found in directory {pretrained_model_name_or_path}."
-                    )
             elif os.path.isfile(os.path.join(subfolder, pretrained_model_name_or_path)):
                 archive_file = pretrained_model_name_or_path
                 is_local = True

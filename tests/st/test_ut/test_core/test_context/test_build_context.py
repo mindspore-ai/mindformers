@@ -14,9 +14,11 @@
 # ============================================================================
 """Test build_context.py"""
 
+import json
 import multiprocessing
 import os
 import tempfile
+from pathlib import Path
 from unittest.mock import mock_open, patch
 
 import pytest
@@ -32,6 +34,7 @@ from mindformers.core.context.build_context import (
     Context,
     MFContextOperator,
     MSContextOperator,
+    _MSContextApplier,
     set_cpu_affinity,
     set_ms_affinity,
 )
@@ -488,3 +491,30 @@ def test_set_cpu_affinity(
     mock_set_numa.assert_called_once_with(True)
     mock_cpu_count.assert_called_once()
     process_mock.cpu_affinity.assert_called_once_with(cpu_affinity)
+
+
+@pytest.mark.level1
+@pytest.mark.platform_x86_cpu
+@pytest.mark.parametrize("fail", [False, True])
+def test_generated_parallel_speed_up_config_is_cleaned(fail):
+    """Keep generated settings available while MindSpore reads them, then clean up."""
+    seen = []
+
+    def configure(**kwargs):
+        path = Path(kwargs["ascend_config"]["parallel_speed_up_json_path"])
+        seen.append(path)
+        assert json.loads(path.read_text(encoding="utf-8")) == {"dataset_broadcast_opt_level": 3}
+        if fail:
+            raise RuntimeError("context update failed")
+
+    with patch("mindformers.core.context.build_context.ms_context.set_context", side_effect=configure):
+        applier = _MSContextApplier()
+        groups = applier.split_params({"dataset_broadcast_opt_level": 3})
+        if fail:
+            with pytest.raises(RuntimeError, match="context update failed"):
+                applier.dispatch_applies(groups)
+        else:
+            applier.dispatch_applies(groups)
+
+    assert len(seen) == 1
+    assert not seen[0].exists()
