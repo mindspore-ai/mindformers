@@ -12,13 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""test PushToHubMixin in hub.py"""
+"""Test Hub upload and local path resolution."""
+import json
 import sys
 import types
+from unittest.mock import MagicMock
 
 import pytest
 
-from mindformers.tools.hub.hub import PushToHubMixin
+from mindformers.models.configuration_utils import PretrainedConfig
+from mindformers.models.modeling_utils import WEIGHTS_NAME, PreTrainedModel
+from mindformers.tools.hub.hub import PushToHubMixin, cached_file, get_checkpoint_shard_files, has_file
 
 
 class _Uploader(PushToHubMixin):
@@ -33,7 +37,9 @@ def fixture_fake_openmind_hub(monkeypatch):
     fake.CommitOperationAdd = lambda **kwargs: kwargs
     fake.create_branch = lambda **kwargs: None
     fake.create_commit = lambda **kwargs: commits.append(kwargs) or "commit-ok"
+    fake.om_hub_url = MagicMock()
     monkeypatch.setitem(sys.modules, "openmind_hub", fake)
+    monkeypatch.setitem(sys.modules, "openmind_hub.utils", MagicMock())
     return commits
 
 
@@ -84,3 +90,69 @@ def test_upload_modified_files_failed_commit_leaves_token_intact(tmp_path, monke
         _Uploader()._upload_modified_files(str(tmp_path), "me/repo", {}, token=token)
     assert token == SHORT_SECRET
     assert not fake_openmind_hub
+
+
+@pytest.mark.level1
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+@pytest.mark.usefixtures("fake_openmind_hub")
+def test_local_model_files_and_shards_in_model_directory(tmp_path):
+    """Load a nested model file, an internal symlink, and a shard via the local Hub API."""
+    subfolder = tmp_path / "weights"
+    subfolder.mkdir()
+    config = subfolder / "config.json"
+    config.write_text("{}", encoding="utf-8")
+    (subfolder / "linked.json").symlink_to(config.name)
+    shard = subfolder / "weights.safetensors"
+    shard.touch()
+    index = subfolder / "index.json"
+    index.write_text(json.dumps({"metadata": {}, "weight_map": {"weight": shard.name}}), encoding="utf-8")
+
+    assert cached_file(tmp_path, config.name, subfolder=subfolder.name) == str(config)
+    assert has_file(tmp_path, "weights/linked.json")
+    files, _ = get_checkpoint_shard_files(tmp_path, index, subfolder=subfolder.name)
+    assert files == [str(shard)]
+
+
+@pytest.mark.level1
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+@pytest.mark.usefixtures("fake_openmind_hub")
+def test_local_model_paths_must_stay_in_model_directory(tmp_path):
+    """Reject absolute file arguments and links whose targets are outside the model root."""
+    root = tmp_path / "model"
+    root.mkdir()
+    filename = root / "config.json"
+    filename.touch()
+    link = root / "external.json"
+    target = tmp_path / "outside.json"
+    target.touch()
+    link.symlink_to(target)
+
+    for candidate in (str(filename), link.name):
+        with pytest.raises(OSError, match="model directory"):
+            cached_file(root, candidate)
+        assert not has_file(root, candidate)
+    with pytest.raises(OSError, match="relative to the model directory"):
+        cached_file(root, filename.name, subfolder=str(root))
+
+    index = root / "index.json"
+    index.write_text(json.dumps({"metadata": {}, "weight_map": {"weight": link.name}}), encoding="utf-8")
+    with pytest.raises(OSError, match="outside the model directory"):
+        get_checkpoint_shard_files(root, index)
+
+
+@pytest.mark.level1
+@pytest.mark.platform_x86_cpu
+@pytest.mark.env_onecard
+def test_pretrained_model_reports_outside_weights_as_oserror(tmp_path):
+    """Preserve the model loading exception type for a rejected weight link."""
+    external_weights = tmp_path / "weights.safetensors"
+    external_weights.touch()
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    (model_dir / "config.json").write_text("{}", encoding="utf-8")
+    (model_dir / WEIGHTS_NAME).symlink_to(external_weights)
+
+    with pytest.raises(OSError, match="outside the model directory"):
+        PreTrainedModel.from_pretrained(str(model_dir), config=PretrainedConfig())

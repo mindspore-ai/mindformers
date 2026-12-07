@@ -259,26 +259,13 @@ class _MSContextApplier:
             logger.debug("Could not read speed_up json from %s: %s", json_path, e)
             return {}
 
-    @staticmethod
-    def _write_speed_up_temp_file(dataset_broadcast_opt_level):
-        """Create a temp JSON file with dataset_broadcast_opt_level; return its path."""
-        data = {"dataset_broadcast_opt_level": dataset_broadcast_opt_level}
-        fd, path = tempfile.mkstemp(suffix=".json", prefix="parallel_speed_up_")
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=2, ensure_ascii=False)
-        except OSError:
-            os.close(fd)
-            raise
-        return path
-
     def _apply_set_context_remaining(self, params):
         """
         Apply jit_config and ascend_config via ms_context.set_context() and cache attributes.
 
         dataset_broadcast_opt_level / parallel_speed_up:
-        - If params has dataset_broadcast_opt_level: create a temp file with that value and set
-          ascend_config.parallel_speed_up_json_path to it for set_context.
+        - If params has dataset_broadcast_opt_level and no nonempty ascend_config, use a
+          temporary JSON file for the synchronous MindSpore context update.
         - Else if params has ascend_config with parallel_speed_up_json_path: read that file and
           cache dataset_broadcast_opt_level from it.
 
@@ -291,32 +278,31 @@ class _MSContextApplier:
         ascend_config = params.get("ascend_config")
         if ascend_config and not isinstance(ascend_config, dict):
             ascend_config = None
-        has_ascend_config = ascend_config is not None
-
-        json_path = None
         if "dataset_broadcast_opt_level" in params:
             self.dataset_broadcast_opt_level = int(params["dataset_broadcast_opt_level"])
-            json_path = self._write_speed_up_temp_file(self.dataset_broadcast_opt_level)
-        elif has_ascend_config:
+        elif ascend_config is not None:
             json_path = ascend_config.get("parallel_speed_up_json_path")
             if json_path:
                 speed_up = self._read_speed_up_json(json_path)
                 if speed_up.get("dataset_broadcast_opt_level") is not None:
                     self.dataset_broadcast_opt_level = int(speed_up["dataset_broadcast_opt_level"])
 
-        if ascend_config:
-            ascend_config_for_ms = dict(ascend_config)
-        elif "dataset_broadcast_opt_level" in params:
-            ascend_config_for_ms = {"parallel_speed_up_json_path": json_path}
-        else:
-            ascend_config_for_ms = {}
-
         params_for_ms = {}
         if "jit_config" in params:
             params_for_ms["jit_config"] = params["jit_config"]
-        if ascend_config_for_ms:
-            params_for_ms["ascend_config"] = ascend_config_for_ms
-        if params_for_ms:
+        if ascend_config:
+            params_for_ms["ascend_config"] = dict(ascend_config)
+        if "dataset_broadcast_opt_level" in params and not ascend_config:
+            fd, json_path = tempfile.mkstemp(suffix=".json", prefix="parallel_speed_up_")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                    json.dump({"dataset_broadcast_opt_level": self.dataset_broadcast_opt_level},
+                              stream, indent=2, ensure_ascii=False)
+                params_for_ms["ascend_config"] = {"parallel_speed_up_json_path": json_path}
+                ms_context.set_context(**params_for_ms)
+            finally:
+                os.unlink(json_path)
+        elif params_for_ms:
             ms_context.set_context(**params_for_ms)
 
         for key in ("jit_config", "ascend_config"):

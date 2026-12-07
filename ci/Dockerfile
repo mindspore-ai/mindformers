@@ -10,6 +10,10 @@ RUN find /usr/local/Ascend -mindepth 1 -maxdepth 1 ! -name driver -exec rm -rf {
 
 COPY install_a2_cann.sh /tmp/install_a2_cann.sh
 
+ARG CANN_TOOLKIT_SHA256
+ARG CANN_910B_OPS_SHA256
+ARG CANN_NNAL_SHA256
+
 # 通过 install_a2_cann.sh 安装 CANN 9.1.0（toolkit + 910b-ops + nnal）
 RUN cd /tmp && bash install_a2_cann.sh && rm -rf /tmp/cann /tmp/install_a2_cann.sh
 

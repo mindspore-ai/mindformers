@@ -18,6 +18,7 @@ from typing import List, Optional, Tuple, Type, Union
 import numpy
 
 from mindformers.tools.logger import logger
+from mindformers.tools.utils import restricted_file_opener
 
 _INDEX_HEADER = b"MMIDIDX\x00\x00"
 
@@ -114,7 +115,7 @@ class _IndexWriter:
         Returns:
             _IndexWriter: The instance
         """
-        self.idx_writer = open(self.idx_path, "wb")
+        self.idx_writer = open(self.idx_path, "wb", opener=restricted_file_opener)
         # fixed, vestigial practice
         self.idx_writer.write(_INDEX_HEADER)
         # fixed, vestigial practice
@@ -655,7 +656,9 @@ class IndexedDatasetBuilder:
         self, bin_path: str, dtype: Type[numpy.number] = numpy.int32, multimodal: bool = False
     ) -> None:
         # Kept open across add_item / add_document calls and closed in finalize().
-        self.data_file = open(bin_path, "wb")  # pylint: disable=consider-using-with
+        self.data_file = open(  # pylint: disable=consider-using-with
+            bin_path, "wb", opener=restricted_file_opener
+        )
         self.dtype = dtype
         self.multimodal = multimodal
 
