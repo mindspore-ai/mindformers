@@ -14,6 +14,12 @@ Auto类
     mindformers.AutoProcessor
     mindformers.AutoTokenizer
 
+训练
+-----
+
+.. autoclass:: mindformers.Trainer
+    :members: train
+
 运行检查
 ---------
 

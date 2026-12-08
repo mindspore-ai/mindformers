@@ -83,12 +83,7 @@ MindSpore Transformers 以下面的数据集为例提供了 [模型名称] 的�
 
 ```bash
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/{model_name}/pretrain_{model_name}.yaml \
---auto_trans_ckpt False \
---use_parallel True \
---parallel_config.data_parallel 1 \
---parallel_config.model_parallel 8 \
---run_mode train"
+--config configs/{model_name}/pretrain_{model_name}.yaml" 8
 ```
 
 ### 微调样例
@@ -101,7 +96,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 #### 2. 修改任务配置
 
-[给出修改的yaml文件名和链接，按修改含义分点归类写出修改的配置项和含义，对配置项进行必要说明]
+[给出修改的yaml文件名和链接，按修改含义分点归类写出修改的配置项和含义，对配置项进行必要说明。通过 `checkpoint.load_path` 指定预训练权重。]
 
 不同规格和序列长度的并行配置可参考[并行配置建议](#并行配置建议)。
 
@@ -111,13 +106,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 ```bash
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/{model_name}/pretrain_{model_name}.yaml \
---pretrained_model_dir /path/to/pretrained_model
---auto_trans_ckpt True \
---use_parallel True \
---parallel_config.data_parallel 1 \
---parallel_config.model_parallel 8 \
---run_mode finetune"
+--config configs/{model_name}/finetune_{model_name}.yaml" 8
 ```
 
 ### 推理样例
@@ -126,7 +115,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 #### 1. 修改任务配置
 
-[给出修改的yaml文件名和链接，按修改含义分点归类写出修改的配置项和含义，对配置项进行必要说明]
+[给出修改的yaml文件名和链接，按修改含义分点归类写出修改的配置项和含义，对配置项进行必要说明。将 `run_mode` 设为 `predict`，通过 `checkpoint.load_path` 指定权重，并在 `inference.input_data` 中填写提示词，例如“帮助我制定一份去上海的旅游攻略”。]
 
 不同规格的并行配置可参考[并行配置建议](#并行配置建议)。
 
@@ -136,13 +125,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 ```shell
 bash scripts/msrun_launcher.sh "run_mindformer.py \
- --config configs/{model_name}/pretrain_{model_name}.yaml \
- --run_mode predict \
- --use_parallel True \
- --pretrained_model_dir /path/to/pretrained_model \
- --parallel_config.data_parallel 1 \
- --parallel_config.model_parallel 8 \
- --predict_data '帮助我制定一份去上海的旅游攻略'" 2
+ --config configs/{model_name}/predict_{model_name}.yaml" 2
 ```
 
 ## 附录
@@ -192,14 +175,12 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
     <td>8</td>
     <td>4096</td>
     <td>
-      <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 2
-  model_parallel: 2
-  pipeline_stage: 2
-  micro_batch_num: 1
-  vocab_emb_dp: True
-  use_seq_parallel: False
-  gradient_aggregation_group: 1</code></pre>
+      <pre><code class="language-yaml">parallelism:
+  data_parallel_shard: 2
+  tensor_parallel: 2
+  pipeline_parallel: 2
+  pipeline_parallel_layers_per_stage: auto
+  sequence_parallel: false</code></pre>
     </td>
     <td>
       <pre><code class="language-yaml">recompute:
@@ -208,7 +189,6 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
     </td>
     <td>
       <pre><code class="language-yaml">context:
-  ...
   max_device_memory: "58GB"</code></pre>
     </td>
     <td> Validated </td>
@@ -235,13 +215,12 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
     <td>8</td>
     <td>4096</td>
     <td>
-      <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
-  model_parallel: 8</code></pre>
+      <pre><code class="language-yaml">parallelism:
+  data_parallel_shard: 1
+  tensor_parallel: 8</code></pre>
     </td>
     <td>
       <pre><code class="language-yaml">context:
-  ...
   max_device_memory: "58GB"</code></pre>
     </td>
     <td> Validated </td>

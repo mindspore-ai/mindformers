@@ -112,13 +112,18 @@ from mindformers.generation import (
     TopPLogitsWarper
 )
 
+from mindformers import trainer
 from mindformers.trainer import Trainer, TrainMode, TrainerState
 from mindformers.run_check import run_check
 from mindformers.mindformer_book import MindFormerBook
 
-__all__ = ['run_check', 'Trainer', 'TrainMode', 'TrainerState', 'pet']
-__all__.extend(name for name in core.__all__ if name in globals())
-__all__.extend(dataset.__all__)
-__all__.extend(generation.__all__)
-__all__.extend(models.__all__)
-__all__.extend(tools.__all__)
+__all__ = [
+    'run_check',
+    *trainer.__all__,
+    'pet',
+    *core.__all__,
+    *dataset.__all__,
+    *generation.__all__,
+    *models.__all__,
+    *tools.__all__,
+]

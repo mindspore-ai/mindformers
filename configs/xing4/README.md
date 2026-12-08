@@ -120,7 +120,7 @@ checkpoint:
 
 #### 3. 启动训练任务
 
-在仓库根目录通过 `scripts/msrun_launcher.sh` 启动 `run_mindformer.py`，并使用 `--mode 1` 选择 PyNative。将下列 `YOUR_*` 占位符替换为与并行配置和可用资源对应的值；多机任务需在每台服务器执行，并分别设置 `node_rank`。
+在仓库根目录通过 `scripts/msrun_launcher.sh` 启动 `run_mindformer.py`。将下列 `YOUR_*` 占位符替换为与并行配置和可用资源对应的值。多机任务需在每台服务器执行，并分别设置 `node_rank`。
 
 ```shell
 worker_num=YOUR_TOTAL_DEVICE_COUNT
@@ -130,7 +130,6 @@ node_rank=YOUR_NODE_RANK
 port=8118
 
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---mode 1 \
 --config configs/xing4/pretrain_xing4_285b.yaml" \
 ${worker_num} ${local_worker} ${master_ip} ${port} ${node_rank} \
 output/msrun_log False 7200
@@ -245,7 +244,6 @@ train_dataset:
 
 ```shell
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---mode 1 \
 --config configs/xing4/finetune_xing4_285b.yaml" \
 ${worker_num} ${local_worker} ${master_ip} ${port} ${node_rank} \
 output/finetune_msrun_log False 7200

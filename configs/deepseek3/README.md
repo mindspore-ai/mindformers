@@ -55,7 +55,7 @@ PyNative 模式的 DeepSeek-V3 代码结构如下：
 │           └── 📄utils.py                            # DeepSeek-V3工具函数和基础类
 ├── 📂configs
 │   └── 📂deepseek3
-│       └── 📄pretrain_deepseek3_1b_8p_pynative.yaml  # DeepSeek-V3动态图预训练配置
+│       └── 📄pretrain_deepseek3_1b_8p.yaml           # DeepSeek-V3动态图预训练配置
 └── 📄run_mindformer.py                               # 主要执行脚本
 ```
 
@@ -127,7 +127,7 @@ python toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py \
 
 #### 2. 修改任务配置
 
-MindSpore Transformers 提供了一份预训练任务的配置文件缩层到1.2b的DeepSeek-V3配置文件[configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml](https://atomgit.com/mindspore/mindformers/blob/master/configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml)，这份配置基于8卡Atlas 800T A2（64G），使用WikiText-103数据集进行预训练，用户可以根据实际情况修改配置文件。以下是一个示例配置文件片段，用户需要根据自己的数据集路径和其他参数进行相应修改，对完整模型进行预训练。
+MindSpore Transformers 提供了一份预训练任务的配置文件缩层到1.2b的DeepSeek-V3配置文件[configs/deepseek3/pretrain_deepseek3_1b_8p.yaml](https://atomgit.com/mindspore/mindformers/blob/master/configs/deepseek3/pretrain_deepseek3_1b_8p.yaml)，这份配置基于8卡Atlas 800T A2（64G），使用WikiText-103数据集进行预训练，用户可以根据实际情况修改配置文件。以下是一个示例配置文件片段，用户需要根据自己的数据集路径和其他参数进行相应修改，对完整模型进行预训练。
 
 - 数据集配置
 
@@ -150,7 +150,7 @@ MindSpore Transformers 提供了一份预训练任务的配置文件缩层到1.2
 
 - 并行配置
 
-    提供配置文件configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml采用`data parallel`为8的fsdp并行。为了更加详细介绍并行配置，以下是一个混合并行配置示例，该示例在16卡训练时，`data parallel`为2，`expert_parallel`为2，`tensor_parallel`为4，其余并行均为1。如果用户需要使用混合并行训练可参照下述配置修改并行配置。
+    提供配置文件configs/deepseek3/pretrain_deepseek3_1b_8p.yaml采用`data parallel`为8的fsdp并行。为了更加详细介绍并行配置，以下是一个混合并行配置示例，该示例在16卡训练时，`data parallel`为4，`expert_parallel`为2，`tensor_parallel`为4，其余并行均为1。如果用户需要使用混合并行训练可参照下述配置修改并行配置。
     ```yaml
     parallelism:
       # Data Parallelism & FSDP
@@ -179,15 +179,12 @@ MindSpore Transformers 提供了一份预训练任务的配置文件缩层到1.2
 
 #### 3. 启动预训练任务
 
-通过指定模型路径和配置文件[configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml](https://atomgit.com/mindspore/mindformers/blob/master/configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml)以msrun的方式启动[run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py)脚本，进行分布式训练。可以参考如下方式拉起8卡Atlas 800T A2（64G）进行data parallel为8的预训练。
-
-在 PyNative 模式下通过 `--mode 1` 参数启动 `run_mindformer.py`，以 `msrun` 的方式启动分布式训练：
+在配置文件[configs/deepseek3/pretrain_deepseek3_1b_8p.yaml](https://atomgit.com/mindspore/mindformers/blob/master/configs/deepseek3/pretrain_deepseek3_1b_8p.yaml)中设置模型和数据路径，再通过 `--config` 指定该文件，以msrun的方式启动[run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py)脚本，进行分布式训练。可以参考如下方式拉起8卡Atlas 800T A2（64G）进行data parallel为8的预训练。
 
 ```shell
 cd $MINDFORMERS_HOME
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml \
---mode 1" \
+--config configs/deepseek3/pretrain_deepseek3_1b_8p.yaml" \
 8 8110 output/msrun_log False 7200
 ```
 
@@ -197,7 +194,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 tail -f ./output/msrun_log/worker_0.log
 ```
 
-训练过程中的权重 checkpoint 将会保存在 `./output/checkpoint` 下。
+开启 `checkpoint.enable_save` 后，训练权重将保存在 `checkpoint.save_path` 指定的目录，示例路径为 `./output/checkpoint`。
 
 如有关于 DeepSeek-V3 预训练的相关问题，可以在 MindSpore Transformers 的 AtomGit 仓库中[提交 ISSUE](https://atomgit.com/mindspore/mindformers/issues/new) 以获取支持。
 
@@ -231,13 +228,13 @@ tail -f ./output/msrun_log/worker_0.log
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallelism:
-  dp_replicate: 1
-  dp_shard: 4
+  data_parallel_shard: 4
   tensor_parallel: 8
   pipeline_parallel: 8
   expert_parallel: 32
   sequence_parallel: true
-  param_dtype: "bfloat16"</code></pre>
+model:
+  params_dtype: "bfloat16"</code></pre>
     </td>
     <td>
       <pre><code class="language-yaml">context:
@@ -253,13 +250,13 @@ tail -f ./output/msrun_log/worker_0.log
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallelism:
-  dp_replicate: 1
-  dp_shard: -1
+  data_parallel_shard: -1
   tensor_parallel: 1
   pipeline_parallel: 16
   expert_parallel: 1
   sequence_parallel: false
-  param_dtype: "bfloat16"</code></pre>
+model:
+  params_dtype: "bfloat16"</code></pre>
     </td>
     <td>
       <pre><code class="language-yaml">context:
@@ -276,29 +273,22 @@ Q1：我有1台Atlas 800T A2（64G）服务器，配置已修改完成，如何�
 
 A1：根据指导修改配置后，可以参考如下方式拉起单卡Atlas 800T A2（64G）训练。
 
-通过指定模型路径和配置文件以msrun的方式启动[run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py)脚本，启动单卡训练。
-
-下列脚本可以参考如下方式拉起**单卡Atlas 800T A2（64G）训练**。
+通过指定单卡配置文件启动[run_mindformer.py](https://atomgit.com/mindspore/mindformers/blob/master/run_mindformer.py)脚本。
 
 ```shell
 python run_mindformer.py \
---config path/pretrain_deepseek3_1p_pynative.yaml \
---mode 1
+--config path/pretrain_deepseek3_1p_pynative.yaml
 ```
 
-上述命令执行完毕后，训练任务将在后台执行，过程日志保存在`./output/msrun_log`下，使用以下命令可实时查看训练状态
+训练任务执行时，可以在终端查看训练状态。
 
-```bash
-tail -f ./output/msrun_log/worker_0.log
-```
-
-训练过程中的权重checkpoint将会保存在`./output/checkpoint`下。
+开启 `checkpoint.enable_save` 后，训练权重将保存在 `checkpoint.save_path` 指定的目录，示例路径为 `./output/checkpoint`。
 
 如有关于DeepSeek-V3预训练的相关问题，可以在MindSpore Transformers的AtomGit仓库中[提交ISSUE](https://atomgit.com/mindspore/mindformers/issues/new)以获取支持。
 
 Q2：我有32台Atlas 800T A2（64G）服务器，配置已修改完成，如何进行DeepSeek-V3的满配预训练？拉起任务的指令是什么？
 
-A2：在每台服务器上执行如下命令。设置`master_ip`为主节点IP地址，即`Rank 0`服务器的IP；`node_rank`为每个节点的Rank序号，从`0`到`255`；`port`为当前进程的端口号。
+A2：在每台服务器上执行如下命令。设置`master_ip`为主节点IP地址，即`Rank 0`服务器的IP。`node_rank`为每个节点的Rank序号，从`0`到`31`。`port`为主节点端口号。
 
 ```shell
 master_ip=192.168.1.1
@@ -307,8 +297,7 @@ port=8118
 
 cd $MINDFORMERS_HOME
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config path/pretrain_deepseek3_671b_pynative.yaml \
---mode 1" \
+--config path/pretrain_deepseek3_671b_pynative.yaml" \
 256 8 $master_ip $port $node_rank output/msrun_log False 7200
 ```
 
@@ -320,7 +309,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 tail -f ./output/msrun_log/worker_255.log
 ```
 
-训练过程中的权重checkpoint将会保存在`./output/checkpoint`下。
+开启 `checkpoint.enable_save` 后，训练权重将保存在 `checkpoint.save_path` 指定的目录，示例路径为 `./output/checkpoint`。
 
 如有关于DeepSeek-V3预训练的相关问题，可以在MindSpore Transformers的AtomGit仓库中[提交ISSUE](https://atomgit.com/mindspore/mindformers/issues/new)以获取支持。
 
@@ -330,7 +319,7 @@ A3: [社区issue](https://gitee.com/mindspore/mindformers/issues/ICOKGY)中提�
 
 Q4：如果修改了配置中的参数，使用`run_mindformer.py`拉起任务时，还需要重新传参吗？
 
-A4：根据指导修改配置后，参数值已被修改，无需重复传参，`run_mindformer.py`会自动读取解析配置中的参数；如果没有修改配置中的参数，则需要在命令中添加参数。
+A4：根据指导修改配置后，参数值已被修改，无需重复传参。`run_mindformer.py`会自动读取解析配置中的参数。
 
 Q5：用户使用同一个服务器拉起多个训练任务时，端口号冲突怎么办？
 

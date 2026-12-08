@@ -1068,11 +1068,8 @@ class TrainConfig(BaseConfig):
 
     allow_extra = True
     run_mode: str = "train"
-    """Run-mode routing, mirroring the graph-mode top-level field name:
-    ``train`` builds the training pipeline, ``predict`` routes to
-    ``Trainer.inference()`` (training-isomorphic forward, an ``inference``
-    section is then required). The graph-mode ``predict`` engine (KV cache +
-    LogitsProcessor) is not part of the pynative stack."""
+    """Task selection for the Trainer. ``train`` builds the training pipeline.
+    ``predict`` requires an ``inference`` section and routes to ``Trainer.inference()``."""
 
     checkpoint: CheckpointConfig = field(default_factory=CheckpointConfig)
     training: TrainingConfig = field(default_factory=TrainingConfig)

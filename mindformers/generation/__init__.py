@@ -36,6 +36,4 @@ from .streamers import (
 )
 from .text_generator import GenerationMixin
 
-__all__ = []
-__all__.extend(generation_config.__all__)
-__all__.extend(text_generator.__all__)
+__all__ = [*generation_config.__all__, *text_generator.__all__]

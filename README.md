@@ -168,20 +168,15 @@ bash build.sh
 
 ### Launch Training
 
-The current `run_mindformer.py` entry point no longer supports static graph mode (GRAPH_MODE) and uses the PyNative Trainer by default. Use a PyNative YAML configuration, for example:
+The current `run_mindformer.py` entry point no longer supports static graph mode (GRAPH_MODE) and launches the PyNative Trainer directly. Use a PyNative YAML configuration, for example:
 
 ```shell
-bash scripts/msrun_launcher.sh "run_mindformer.py --config configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml" 8
+bash scripts/msrun_launcher.sh "run_mindformer.py --config configs/deepseek3/pretrain_deepseek3_1b_8p.yaml" 8
 ```
 
 Prepare the dataset and update its paths, model settings, and parallel configuration in the YAML before launching. This command launches an eight-device job on one host.
 
-- Omit `--mode` to launch the PyNative Trainer directly.
-- `--mode 1` is accepted for compatibility and emits a deprecation warning before launching the PyNative Trainer.
-- `--mode 0` raises an error explaining the deprecation and how to launch in PyNative mode.
-- YAML settings `mode: 0` or `context.mode: 0` also raise an error. Migrate to a PyNative YAML configuration.
-
-The entry point accepts only `--config`, `--mode`, and `--register_path`. Configure training, inference, devices, data, and other runtime options in the PyNative YAML. Historical command-line overrides and unknown arguments raise an error.
+The entry point accepts only `--config` and `--register_path`. Configure training, inference, devices, data, and other runtime options in the PyNative YAML. Historical command-line overrides and unknown arguments raise an error.
 
 MindSpore Transformers supports distributed [pre-training](https://www.mindspore.cn/mindformers/docs/en/master/guide/pre_training.html), [supervised fine-tuning](https://www.mindspore.cn/mindformers/docs/en/master/guide/supervised_fine_tuning.html), and [inference](https://www.mindspore.cn/mindformers/docs/en/master/guide/inference.html) tasks for large models with one click. You can click the link of each model in [Model List](#models-list) to see the corresponding documentation.
 
