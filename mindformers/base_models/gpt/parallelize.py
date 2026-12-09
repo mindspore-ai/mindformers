@@ -2271,6 +2271,16 @@ def _make_overlap_b_f_callback(overlap):
     return _callback
 
 
+def _detect_pipeline_moe(model, model_parts, policy):
+    """Check if the selected MoE policy permits overlap on this rank."""
+    if policy == "local":
+        return all(
+            any(hasattr(layer.mlp, "experts") for layer in part.model.decoder.layers)
+            for part in model_parts
+        )
+    return any(hasattr(layer.mlp, "experts") for layer in model.model.decoder.layers)
+
+
 def apply_pp(
         model,
         pp_mesh,
@@ -2307,10 +2317,8 @@ def apply_pp(
         model_cls, model.config, pp_mesh, tp_mesh,
         has_backward=not forward_only, dyn_shape=forward_only
     )
-    # Detect MoE from the complete model before PP replaces it with rank-local
-    # stage models, so every PP rank builds the schedule with the same setting.
-    has_moe = any(
-        hasattr(layer.mlp, "experts") for layer in model.model.decoder.layers
+    has_moe = _detect_pipeline_moe(
+        model, model_parts, getattr(parallelism, "pipeline_parallel_moe_detection", "global")
     )
     # PP rebuilds fresh per-stage models from config, discarding any LoRA injected into
     # the original model. Re-inject into each stage on meta device BEFORE SPMD parallelism

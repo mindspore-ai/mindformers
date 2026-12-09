@@ -182,8 +182,6 @@ class CheckpointCallback(TrainerCallback):
         if self._last_triggered_step == state.global_step:
             return
 
-        # args is currently unused, keep for callback signature compatibility.
-        _ = args
         model = kwargs.get("model", None)
         optimizer = kwargs.get("optimizer", None)
 
@@ -193,6 +191,9 @@ class CheckpointCallback(TrainerCallback):
 
         # CommonInfo provides metadata required by save_checkpoint.
         common_info = self._create_common_info(state)
+        parallelism = getattr(args, "parallelism", None)
+        if getattr(parallelism, "pipeline_parallel", 1) > 1:
+            common_info.pipeline_parallel_moe_detection = parallelism.pipeline_parallel_moe_detection
         # Capture before checkpoint I/O so the saved state is exactly the one the next
         # training step would consume in an uninterrupted run.
         rng_state = get_rng_state()

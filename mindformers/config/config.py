@@ -497,6 +497,13 @@ class ParallelismConfig(BaseConfig):
     pipeline_parallel_overlap_b_f: bool = False
     """Enable overlap of pipeline stages compute"""
 
+    pipeline_parallel_moe_detection: str = "global"
+    """MoE detection policy for pipeline compute overlap. ``global`` checks the
+    full model. ``local`` enables overlap only if every virtual stage on the
+    rank contains MoE. Use ``local`` for legacy checkpoints saved with that policy.
+    Optimizer resume restores the policy when the checkpoint records it.
+    """
+
     pipeline_parallel_enable_dxdw_split: bool = False
     """Enable split of dxdw communication in pipeline parallelism"""
 
@@ -563,6 +570,8 @@ class ParallelismConfig(BaseConfig):
 
     def __post_init__(self):
         """Post-initialization validation."""
+        if self.pipeline_parallel_moe_detection not in ("global", "local"):
+            raise ValueError("pipeline_parallel_moe_detection must be 'global' or 'local'.")
         if self.tensor_parallel > 1 and not self.sequence_parallel:
             raise ValueError(
                 "PyNative tensor parallelism requires sequence_parallel=True when "

@@ -198,6 +198,24 @@ tail -f ./output/msrun_log/worker_0.log
 
 如有关于 DeepSeek-V3 预训练的相关问题，可以在 MindSpore Transformers 的 AtomGit 仓库中[提交 ISSUE](https://atomgit.com/mindspore/mindformers/issues/new) 以获取支持。
 
+#### 从旧流水线 checkpoint 续训
+
+对于使用 rank 局部 MoE 检测保存的旧 checkpoint，在完整优化器续训时设置以下选项，并保持保存时的并行配置一致。
+
+```yaml
+checkpoint:
+  load_path: /path/to/checkpoint
+  no_load_optim: false
+parallelism:
+  pipeline_parallel_moe_detection: local
+```
+
+旧 checkpoint 没有记录 MoE 检测策略，请根据保存它的代码选择 `local` 或 `global`。新训练默认使用 `global`。
+新保存的流水线 checkpoint 会记录当前策略，完整优化器续训会在构建流水线前自动恢复该策略。仅加载模型权重时使用 YAML 中的设置。
+
+当 `pipeline_parallel_schedule` 为 `1f1b` 且 `pipeline_parallel_interleave_num` 大于 1 时，训练入口会自动使用 `interleaved_1f1b`。
+使用 `local` 时，P2P 传输的 `auto` 统一选择 `plain`，避免相邻 rank 因计算重叠设置不同而选择不同的传输方式。
+
 ## 附录
 
 ### 并行配置建议

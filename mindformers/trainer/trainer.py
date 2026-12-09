@@ -243,6 +243,7 @@ class Trainer:
 
         # init states for pipeline parallel
         self.schedule = None
+        self._pipeline_resume_checkpoint = None
         self.metric_reduce_group = None
         self.metric_reduce_group_size = None
         self.pp_metric_reduce_group = None
@@ -533,6 +534,7 @@ class Trainer:
         This follows TorchTitan's parallelization order.
         """
         logger.info("Applying parallelism to model...")
+        self._restore_pipeline_moe_detection(parallelism)
 
         # Build ParallelDims (dp_replicate / dp_shard derived inside from_config)
         self.parallel_dims = ParallelDims.from_config(parallelism, self.world_size)
@@ -548,6 +550,56 @@ class Trainer:
             gradient_accumulation_steps=self.num_accumulation_steps,
             forward_only=self.is_inference,
         )
+
+    def _restore_pipeline_moe_detection(self, parallelism):
+        """Resolve the configured optimizer checkpoint before building the pipeline."""
+        checkpoint = self.config.checkpoint
+        if (parallelism.pipeline_parallel <= 1 or self.is_inference
+                or checkpoint.no_load_optim or not checkpoint.load_path):
+            return
+        # A tracker can move between rank-local reads. Share one selection,
+        # including failures, before any rank starts building its schedule.
+        selection = [(None, None, None)]
+        if get_rank() == 0:
+            try:
+                path, policy = self._read_pipeline_resume_checkpoint(checkpoint.load_path)
+                selection[0] = (path, policy, None)
+            except Exception as exc:  # pylint: disable=broad-exception-caught
+                selection[0] = (None, None, f"{type(exc).__name__}: {exc}")
+        broadcast_object_list(selection, src=0)
+
+        checkpoint_path, saved_policy, error = selection[0]
+        if error is not None:
+            raise RuntimeError(f"Cannot resolve pipeline checkpoint {checkpoint.load_path!r}: {error}")
+        self._pipeline_resume_checkpoint = checkpoint_path
+        if not checkpoint_path:
+            return
+
+        if saved_policy is None:
+            if parallelism.pipeline_parallel_overlap_b_f:
+                logger.warning(
+                    "Checkpoint has no pipeline MoE policy. Using '%s'. If it was saved with rank-local MoE "
+                    "detection, set parallelism.pipeline_parallel_moe_detection to 'local'.",
+                    parallelism.pipeline_parallel_moe_detection,
+                )
+        elif saved_policy not in ("global", "local"):
+            raise ValueError(f"Invalid checkpoint pipeline MoE detection policy: {saved_policy!r}.")
+        elif saved_policy != parallelism.pipeline_parallel_moe_detection:
+            logger.info("Restoring checkpoint pipeline MoE detection policy: %s.", saved_policy)
+            parallelism.pipeline_parallel_moe_detection = saved_policy
+
+    @staticmethod
+    def _read_pipeline_resume_checkpoint(load_path):
+        """Read the native checkpoint selection on rank 0."""
+        if not is_checkpoint_path_valid(load_path):
+            # Pin the decision to skip loading on all ranks.
+            return "", None
+        checkpoint_path = get_checkpoint_path(load_path, require_optimizer=True)
+        if is_hf_checkpoint(checkpoint_path):
+            return None, None
+
+        common_info = CommonInfo.load_common(os.path.join(checkpoint_path, "common.json"))
+        return checkpoint_path, common_info.pipeline_parallel_moe_detection
 
     def _create_model(self, model, model_config: Optional[Dict]) -> Any:
         """
@@ -962,9 +1014,12 @@ class Trainer:
             self.metric_reduce_group = loss_mesh.get_group()
 
         # Load checkpoint
-        checkpoint_path = checkpoint_path or self.config.checkpoint.load_path
+        configured_path = self.config.checkpoint.load_path
+        checkpoint_path = checkpoint_path or configured_path
         if not checkpoint_path and self.config.checkpoint.base_load_path:
             self._load_base_checkpoint(self.config.checkpoint.base_load_path, self.model)
+        if checkpoint_path == configured_path and self._pipeline_resume_checkpoint is not None:
+            checkpoint_path = self._pipeline_resume_checkpoint
         if checkpoint_path:
             # A pipeline-parallel trainer shares one optimizer across all model
             # stages. Pass the complete stage list so _load_checkpoint can manage
@@ -1268,6 +1323,17 @@ class Trainer:
             common_info = CommonInfo.load_common(common_file)
 
             if not checkpoint.no_load_optim:
+                # An explicit train(checkpoint_path=...) can select a checkpoint
+                # after the schedule has already been built.
+                saved_policy = common_info.pipeline_parallel_moe_detection
+                parallelism = getattr(self.config, "parallelism", None)
+                if (saved_policy is not None and getattr(parallelism, "pipeline_parallel", 1) > 1
+                        and saved_policy != parallelism.pipeline_parallel_moe_detection):
+                    raise ValueError(
+                        f"Checkpoint pipeline MoE policy {saved_policy!r} differs from the active policy "
+                        f"{parallelism.pipeline_parallel_moe_detection!r}. Set checkpoint.load_path before "
+                        "constructing Trainer so it can restore the checkpoint's pipeline policy."
+                    )
                 if optimizer is None:
                     raise ValueError("If no_load_optim is False, optimizer is required.")
 
