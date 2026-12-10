@@ -116,6 +116,9 @@ class CommonInfo:
     ``training.max_consecutive_skipped_steps`` guard keeps counting across a resume
     instead of restarting from zero."""
 
+    pipeline_parallel_moe_detection: str = None
+    """MoE detection policy used to construct the pipeline schedule."""
+
     def save_common(self, common_filename: str):
         """
         Save common info to 'common.json'.
@@ -125,7 +128,10 @@ class CommonInfo:
         """
         logger.info(f"Saving common info to '{common_filename}'.")
 
-        common_info_str = json.dumps(self.__dict__, ensure_ascii=False, indent=4)
+        common_data = vars(self).copy()
+        if self.pipeline_parallel_moe_detection is None:
+            common_data.pop("pipeline_parallel_moe_detection")
+        common_info_str = json.dumps(common_data, ensure_ascii=False, indent=4)
         with tempfile.NamedTemporaryFile(mode='w', dir=os.path.dirname(common_filename), delete=False) as tmp_file:
             tmp_file.write(common_info_str)
             tmp_file.flush()

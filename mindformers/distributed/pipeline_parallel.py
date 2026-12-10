@@ -382,10 +382,9 @@ def _create_schedule(schedule_type, stages, micro_batch_num, parallelism, swap=F
         micro_batch_num (int): Number of micro-batches.
         parallelism: Parallelism config object.
         swap (bool): Whether to enable activation swap.
-        has_moe (bool): Whether the model contains MoE layers.  When
-            ``False`` (dense-only model), ``overlap_b_f`` and
-            ``enable_dxdw_split`` are forced to ``False`` because there is
-            no EP alltoall communication to overlap with compute.
+        has_moe (bool): Whether the selected MoE detection policy permits
+            compute overlap on this rank. When ``False``, ``overlap_b_f`` and
+            ``enable_dxdw_split`` are disabled.
     """
     schedule_type = schedule_type.lower()
     interleave_num = parallelism.pipeline_parallel_interleave_num
@@ -411,9 +410,7 @@ def _create_schedule(schedule_type, stages, micro_batch_num, parallelism, swap=F
 
     if not has_moe and overlap_b_f:
         logger.warning(
-            "overlap_b_f=True is set but the model has no MoE layers (dense-only). "
-            "Forcing overlap_b_f=False because there is no EP alltoall "
-            "communication to overlap with compute."
+            "The pipeline MoE detection policy disabled overlap_b_f and enable_dxdw_split on this rank."
         )
         overlap_b_f = False
         enable_dxdw_split = False
@@ -425,11 +422,17 @@ def _create_schedule(schedule_type, stages, micro_batch_num, parallelism, swap=F
         )
         enable_dxdw_split = False
 
+    p2p_transport = getattr(parallelism, "pipeline_parallel_p2p_transport", "plain")
+    # HyperParallel resolves auto from the rank's overlap flag. Legacy local
+    # detection may set that flag differently across ranks sharing P2P edges.
+    if p2p_transport == "auto" and getattr(parallelism, "pipeline_parallel_moe_detection", "global") == "local":
+        p2p_transport = "plain"
+
     all_kwargs = {
         "overlap_p2p": getattr(parallelism, "pipeline_parallel_overlap_p2p", False),
         "overlap_b_f": overlap_b_f,
         "enable_dxdw_split": enable_dxdw_split,
-        "p2p_transport": getattr(parallelism, "pipeline_parallel_p2p_transport", "plain"),
+        "p2p_transport": p2p_transport,
         "swap": swap,
     }
 
