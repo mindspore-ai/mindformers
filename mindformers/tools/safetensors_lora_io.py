@@ -29,14 +29,17 @@ from mindformers.tools.lora_merge_utils import (
     MOE_ADAPTER_LABEL,
     build_adapter_plan,
     classify_adapter,
+    get_optimizer_param_names,
+    normalize_lora_alpha,
     validate_adapter_pair,
+    validate_merged_weight,
 )
 
 
-_STREAM_DTYPE_TO_NP = {
-    "BF16": np.uint16,
-    "F32": np.float32,
-    "F16": np.float16,
+_STREAM_DTYPES = {
+    "BF16": (np.uint16, ms.bfloat16),
+    "F32": (np.float32, ms.float32),
+    "F16": (np.float16, ms.float16),
 }
 
 
@@ -67,14 +70,13 @@ def _stream_copy(source, target, start, end, chunk_size=16 * 1024 * 1024):
         remaining -= len(block)
 
 
-def _encode_value(value: np.ndarray, dtype: str) -> bytes:
+def _encode_value(value: np.ndarray, dtype: str, adapter_name: str) -> bytes:
     """Encode a merged FP32 value back to the source safetensors dtype."""
+    numpy_dtype, mindspore_dtype = _STREAM_DTYPES[dtype]
+    validate_merged_weight(value, mindspore_dtype, adapter_name)
     if dtype == "BF16":
-        return Tensor(value.astype(np.float32), ms.bfloat16).asnumpy().tobytes(order="C")
-    np_dtype = _STREAM_DTYPE_TO_NP.get(dtype)
-    if np_dtype is None:
-        raise ValueError(f"Streaming merge cannot safely rewrite dtype '{dtype}'.")
-    return value.astype(np_dtype, copy=False).tobytes(order="C")
+        return Tensor(value, mindspore_dtype).asnumpy().tobytes(order="C")
+    return value.astype(numpy_dtype, copy=False).tobytes(order="C")
 
 
 def _decode_value(value: np.ndarray, dtype: str) -> np.ndarray:
@@ -88,17 +90,15 @@ def _write_delta(source_file, data_start, meta, target, adapter, chunk_rows=64):
     """Write one merged tensor in bounded row chunks and return its byte count."""
     rank_reduction_weight, rank_expansion_weight, scaling, label, adapter_name = adapter
     dtype = meta["dtype"]
-    raw_dtype = _STREAM_DTYPE_TO_NP.get(dtype)
-    if raw_dtype is None:
-        raise ValueError(f"Streaming merge cannot safely rewrite dtype '{dtype}'.")
+    raw_dtype, _ = _STREAM_DTYPES[dtype]
     shape = tuple(meta["shape"])
+    if 0 in shape:
+        return 0
     offset = data_start + int(meta["data_offsets"][0])
     base_weight = np.memmap(
         source_file, mode="r", dtype=raw_dtype, offset=offset, shape=shape, order="C")
     written = 0
     if label == MOE_ADAPTER_LABEL:
-        if len(shape) != 3:
-            raise ValueError(f"MoE base tensor for '{adapter_name}' must be 3-D, got {shape}.")
         for expert in range(shape[0]):
             for row in range(0, shape[1], chunk_rows):
                 end = min(row + chunk_rows, shape[1])
@@ -106,19 +106,17 @@ def _write_delta(source_file, data_start, meta, target, adapter, chunk_rows=64):
                 encoded = _encode_value(
                     value + (rank_reduction_weight[expert, row:end, :]
                              @ rank_expansion_weight[expert]) * scaling,
-                    dtype,
+                    dtype, adapter_name,
                 )
                 target.write(encoded)
                 written += len(encoded)
     else:
-        if len(shape) != 2:
-            raise ValueError(f"Dense base tensor for '{adapter_name}' must be 2-D, got {shape}.")
         for row in range(0, shape[0], chunk_rows):
             end = min(row + chunk_rows, shape[0])
             value = _decode_value(np.asarray(base_weight[row:end, :]), dtype)
             encoded = _encode_value(
                 value + (rank_expansion_weight[row:end, :] @ rank_reduction_weight) * scaling,
-                dtype,
+                dtype, adapter_name,
             )
             target.write(encoded)
             written += len(encoded)
@@ -128,13 +126,26 @@ def _write_delta(source_file, data_start, meta, target, adapter, chunk_rows=64):
 
 def _load_adapter_pair(src_file, header, spec, lora_alpha: int):
     """Load, validate, and prepare exactly one adapter pair for streaming."""
-    for name in (spec.rank_reduction_name, spec.rank_expansion_name):
-        dtype = header[name].get("dtype")
-        if dtype not in _STREAM_DTYPE_TO_NP:
+    a_meta = header[spec.rank_reduction_name]
+    b_meta = header[spec.rank_expansion_name]
+    base_meta = header[spec.base_name]
+    rank, transpose_delta = validate_adapter_pair(
+        tuple(a_meta["shape"]), tuple(b_meta["shape"]), tuple(base_meta["shape"]),
+        spec.label, spec.rank_reduction_name,
+    )
+    for name, meta in ((spec.rank_reduction_name, a_meta), (spec.rank_expansion_name, b_meta)):
+        if meta["dtype"] not in _STREAM_DTYPES:
             raise NotImplementedError(
-                f"LoRA adapter '{name}' has dtype '{dtype}', which is not supported. "
+                f"LoRA adapter '{name}' has dtype '{meta['dtype']}', which is not supported. "
                 "Only F32, F16 and BF16 adapters are supported."
             )
+    if base_meta["dtype"] not in _STREAM_DTYPES:
+        raise NotImplementedError(
+            f"Merging LoRA into base weight '{spec.base_name}' with dtype "
+            f"'{base_meta['dtype']}' is not supported. Only F32, F16 and BF16 are supported."
+        )
+    if transpose_delta:
+        return None
 
     adapter_values = load_safetensors_file(
         src_file,
@@ -143,36 +154,6 @@ def _load_adapter_pair(src_file, header, spec, lora_alpha: int):
     )
     rank_reduction_weight = adapter_values[spec.rank_reduction_name].astype(np.float32)
     rank_expansion_weight = adapter_values[spec.rank_expansion_name].astype(np.float32)
-    rank = validate_adapter_pair(
-        rank_reduction_weight,
-        rank_expansion_weight,
-        spec.label,
-        spec.rank_reduction_name,
-    )
-
-    base_meta = header[spec.base_name]
-    base_shape = tuple(base_meta["shape"])
-    if base_meta["dtype"] not in _STREAM_DTYPE_TO_NP:
-        raise NotImplementedError(
-            f"Merging LoRA into base weight '{spec.base_name}' with dtype "
-            f"'{base_meta['dtype']}' is not supported. Only F32, F16 and BF16 are supported."
-        )
-    if spec.label == MOE_ADAPTER_LABEL:
-        delta_shape = (
-            rank_reduction_weight.shape[0],
-            rank_reduction_weight.shape[1],
-            rank_expansion_weight.shape[2],
-        )
-    else:
-        delta_shape = (rank_expansion_weight.shape[0], rank_reduction_weight.shape[1])
-    if delta_shape != base_shape:
-        if (tuple(reversed(delta_shape[-2:])) == base_shape[-2:]
-                and delta_shape[:-2] == base_shape[:-2]):
-            return None
-        raise ValueError(
-            f"Cannot reconcile shapes for adapter '{spec.rank_reduction_name}': "
-            f"delta={delta_shape}, base={base_shape}."
-        )
     return (
         rank_reduction_weight,
         rank_expansion_weight,
@@ -186,12 +167,13 @@ def stream_merge_single_file(src_file: str, dst_file: str, lora_alpha: int) -> O
     """Merge a colocated checkpoint while frozen base tensors remain on disk."""
     if os.path.realpath(os.path.abspath(src_file)) == os.path.realpath(os.path.abspath(dst_file)):
         raise ValueError("src_file and dst_file must be different paths for streaming LoRA merge.")
-    if isinstance(lora_alpha, bool) or not isinstance(lora_alpha, int) or lora_alpha <= 0:
-        raise ValueError("lora_alpha must be a positive integer.")
+    lora_alpha = normalize_lora_alpha(lora_alpha)
     header, data_start = read_safetensors_header(src_file)
     tensor_names = {
-        name for name, meta in header.items() if isinstance(meta, dict) and "dtype" in meta
+        name for name, meta in header.items()
+        if name != "__metadata__" and isinstance(meta, dict) and "dtype" in meta
     }
+    tensor_names -= get_optimizer_param_names(tensor_names)
     plan = build_adapter_plan(tensor_names)
     if not plan:
         return None

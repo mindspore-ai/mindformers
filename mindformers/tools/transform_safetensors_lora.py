@@ -39,9 +39,12 @@ from mindformers.tools.lora_merge_utils import (
     AdapterConfig,
     build_adapter_plan,
     classify_adapter,
+    get_optimizer_param_names,
+    normalize_lora_alpha,
     read_adapter_config,
     validate_adapter_base,
     validate_adapter_pair,
+    validate_merged_weight,
 )
 from mindformers.tools.safetensors_lora_io import (
     atomic_save_checkpoint as _atomic_save_checkpoint,
@@ -112,11 +115,6 @@ def _is_optimizer_shard(file_name: str) -> bool:
     return _OPTIMIZER_SAFETENSORS_PATTERN.fullmatch(os.path.basename(file_name)) is not None
 
 
-def _is_optimizer_param(name: str) -> bool:
-    """Filter stray optimizer state keys (adam_m/adam_v) if present in a shard."""
-    return name.startswith("adam_m") or name.startswith("adam_v") or ".opt." in name
-
-
 def _classify_adapter(name: str) -> Optional[Tuple[str, str, Tuple[str, str, str]]]:
     """Compatibility wrapper for the shared adapter classifier."""
     return classify_adapter(name)
@@ -135,9 +133,17 @@ def _storage_key_param(key) -> Optional[str]:
     return match.group(1) if match else None
 
 
-def _find_model_safetensors(ckpt_dir: str) -> List[str]:
+def _check_output_path(out_file, source_files):
+    """Reject an output path that resolves to any source file."""
+    destination = os.path.realpath(out_file)
+    if any(os.path.realpath(source) == destination for source in source_files):
+        raise ValueError("dst_ckpt_path must not overwrite a base or adapter checkpoint.")
+
+
+def _find_model_safetensors(ckpt_dir: str, out_file: str) -> List[str]:
     """List model safetensors files of a single-rank directory (optimizer shards excluded)."""
     files = sorted(glob.glob(os.path.join(ckpt_dir, "*.safetensors")))
+    _check_output_path(out_file, files)
     files = [f for f in files if not _is_optimizer_shard(f)]
     if not files:
         raise FileNotFoundError(
@@ -163,9 +169,8 @@ def _adapter_config_value(config: Optional[dict], key: str):
 
 
 def _merge_delta(rank_reduction_weight: np.ndarray, rank_expansion_weight: np.ndarray,
-                 base_shape: tuple,
-                 scaling: float, label: str, adapter_name: str) -> np.ndarray:
-    """Build a float32 LoRA delta for dense 2-D or routed-expert 3-D weights."""
+                 scaling: float, label: str, transpose_delta: bool, adapter_name: str) -> np.ndarray:
+    """Build a float32 LoRA delta for a validated dense or routed-expert adapter."""
     if label == _MOE_ADAPTER_LABEL:
         # MindFormers GroupedMLP layout: A=[E,in,r], B=[E,r,out], W=[E,in,out].
         delta = np.matmul(rank_reduction_weight, rank_expansion_weight) * scaling
@@ -173,30 +178,33 @@ def _merge_delta(rank_reduction_weight: np.ndarray, rank_expansion_weight: np.nd
         # Linear layout: A=[r,in], B=[out,r], W=[out,in].
         delta = (rank_expansion_weight @ rank_reduction_weight) * scaling
 
-    if delta.shape == base_shape:
-        return delta
-    delta_t = np.swapaxes(delta, -1, -2)
-    if delta_t.shape == base_shape:
+    if transpose_delta:
+        transposed = np.swapaxes(delta, -1, -2)
         logger.warning("Adapter '%s' uses a transposed base layout; transposing delta %s -> %s.",
-                       adapter_name, delta.shape, delta_t.shape)
-        return delta_t
-    raise ValueError(
-        f"Cannot reconcile shapes for adapter '{adapter_name}': delta={tuple(delta.shape)}, "
-        f"delta.T={tuple(delta_t.shape)}, base={tuple(base_shape)}.")
+                       adapter_name, delta.shape, transposed.shape)
+        return transposed
+    return delta
 
 
 def _load_plain_params(files: List[str]) -> Tuple[Dict[str, np.ndarray], Dict[str, object]]:
     """Load single-rank safetensors shards into one dict, recording dtypes."""
     params: Dict[str, np.ndarray] = {}
     dtypes: Dict[str, object] = {}
-    for fpath in files:
-        header, _ = read_safetensors_header(fpath)
-        for name, meta in header.items():
-            if name != "__metadata__":
-                dtypes[name] = _ms_dtype_of(meta.get("dtype"))
-        for name, arr in load_safetensors_file(fpath, dequantize=False).items():
-            if _is_optimizer_param(name):
-                continue
+    headers = [read_safetensors_header(fpath)[0] for fpath in files]
+    # A model parameter and its optimizer state may be stored in different shards.
+    optimizer_names = get_optimizer_param_names(
+        name for header in headers for name, meta in header.items()
+        if name != "__metadata__" and isinstance(meta, dict) and "dtype" in meta
+    )
+    for fpath, header in zip(files, headers):
+        tensor_dtypes = {
+            name: _ms_dtype_of(meta["dtype"])
+            for name, meta in header.items()
+            if name != "__metadata__" and isinstance(meta, dict) and "dtype" in meta
+            and name not in optimizer_names
+        }
+        dtypes.update(tensor_dtypes)
+        for name, arr in load_safetensors_file(fpath, filter_names=set(tensor_dtypes), dequantize=False).items():
             if name in params:
                 raise ValueError(
                     f"Parameter '{name}' appears in more than one model shard "
@@ -209,10 +217,9 @@ def _load_plain_params(files: List[str]) -> Tuple[Dict[str, np.ndarray], Dict[st
     return params, dtypes
 
 
-def _directory_digest(rank_dir: str) -> Tuple[int, bytes]:
+def _shard_digest(files: List[str]) -> Tuple[int, bytes]:
     """Hash model shards without materialising another full model in memory."""
     digest = hashlib.sha256()
-    files = _find_model_safetensors(rank_dir)
     for file_path in files:
         with open(file_path, "rb") as stream:
             while True:
@@ -223,15 +230,16 @@ def _directory_digest(rank_dir: str) -> Tuple[int, bytes]:
     return len(files), digest.digest()
 
 
-def _load_replicated_rank_params(ckpt_dir: str):
+def _load_replicated_rank_params(ckpt_dir: str, out_file: str):
     """Load weights from a legacy static-graph multi-rank save (``rank_*/`` dirs)."""
     rank_dirs = sorted(d for d in glob.glob(os.path.join(ckpt_dir, "rank_*")) if os.path.isdir(d))
     if not rank_dirs:
         return None
+    rank_files = [_find_model_safetensors(rank_dir, out_file) for rank_dir in rank_dirs]
     ref_dir = rank_dirs[0]
-    ref_digest = _directory_digest(ref_dir)
-    for rank_dir in rank_dirs[1:]:
-        if _directory_digest(rank_dir) != ref_digest:
+    ref_digest = _shard_digest(rank_files[0])
+    for rank_dir, files in zip(rank_dirs[1:], rank_files[1:]):
+        if _shard_digest(files) != ref_digest:
             raise ValueError(
                 f"Rank directories under '{ckpt_dir}' hold different values for "
                 f"their model shards ('{ref_dir}' vs '{rank_dir}'), i.e. this is "
@@ -240,20 +248,24 @@ def _load_replicated_rank_params(ckpt_dir: str):
                 f"a single rank directory (e.g. '{ref_dir}') or re-save with "
                 f"'integrated_save' enabled instead."
             )
-    ref_params, dtypes = _load_plain_params(_find_model_safetensors(ref_dir))
+    ref_params, dtypes = _load_plain_params(rank_files[0])
     logger.info("Found %d rank directories with identical weights under '%s'; using '%s'.",
                 len(rank_dirs), ckpt_dir, ref_dir)
     return ref_params, dtypes, ref_dir
 
 
-def _load_distributed_params(ckpt_dir: str) -> Tuple[Dict[str, np.ndarray], Dict[str, object]]:
+def _load_distributed_params(ckpt_dir: str, out_file: str) -> Tuple[Dict[str, np.ndarray], Dict[str, object]]:
     """Reassemble full weights from a multi-rank checkpoint dir via ``ReshardLoader``."""
     src_metas, file_mappings = get_metadata_of_checkpoint(ckpt_dir)
+    source_files = {entry["file_name"] for entries in file_mappings.values() for entry in entries}
+    _check_output_path(out_file, (os.path.join(ckpt_dir, name) for name in source_files))
 
-    # Keep model shards only (optimizer shards are dropped).
+    # Keep model weights only, including when optimizer tensors share a model shard.
+    optimizer_names = get_optimizer_param_names(src_metas)
     file_mappings = {
         key: [entry for entry in entries if not _is_optimizer_shard(entry["file_name"])]
         for key, entries in file_mappings.items()
+        if _storage_key_param(key) not in optimizer_names
     }
     file_mappings = {key: entries for key, entries in file_mappings.items() if entries}
     kept_names = {name for name in (_storage_key_param(k) for k in file_mappings) if name}
@@ -287,7 +299,7 @@ def _load_distributed_params(ckpt_dir: str) -> Tuple[Dict[str, np.ndarray], Dict
     return params, dtypes
 
 
-def _load_checkpoint_params(src_path: str):
+def _load_checkpoint_params(src_path: str, out_file: str):
     """Load model weights from any supported checkpoint form."""
     if os.path.isfile(src_path):
         params, dtypes = _load_plain_params([src_path])
@@ -298,7 +310,7 @@ def _load_checkpoint_params(src_path: str):
     # Legacy static-graph multi-rank saves are handled before tracker-based
     # resolution: they contain no direct *.safetensors files.
     for probe in (src_path, os.path.join(src_path, "checkpoint")):
-        replicated = _load_replicated_rank_params(probe)
+        replicated = _load_replicated_rank_params(probe, out_file)
         if replicated is not None:
             params, dtypes, rank_dir = replicated
             return params, dtypes, [rank_dir]
@@ -306,13 +318,13 @@ def _load_checkpoint_params(src_path: str):
     ckpt_dir = get_checkpoint_path(src_path)
     if os.path.isfile(os.path.join(ckpt_dir, "metadata.json")):
         # Multi-rank distributed checkpoint: reassemble shards to full weights.
-        params, dtypes = _load_distributed_params(ckpt_dir)
+        params, dtypes = _load_distributed_params(ckpt_dir, out_file)
         return params, dtypes, [ckpt_dir]
-    params, dtypes = _load_plain_params(_find_model_safetensors(ckpt_dir))
+    params, dtypes = _load_plain_params(_find_model_safetensors(ckpt_dir, out_file))
     return params, dtypes, [ckpt_dir]
 
 
-def _resolve_single_model_file(src_path: str) -> Optional[str]:
+def _resolve_single_model_file(src_path: str, out_file: str) -> Optional[str]:
     """Resolve a locally complete, single safetensors model file if available.
 
     The streaming path intentionally does not attempt to reassemble distributed
@@ -334,7 +346,7 @@ def _resolve_single_model_file(src_path: str) -> Optional[str]:
     ckpt_dir = get_checkpoint_path(src_path)
     if os.path.isfile(os.path.join(ckpt_dir, "metadata.json")):
         return None
-    files = _find_model_safetensors(ckpt_dir)
+    files = _find_model_safetensors(ckpt_dir, out_file)
     return files[0] if len(files) == 1 else None
 
 
@@ -349,6 +361,7 @@ def merge_lora(base_ckpt_path: Optional[str] = None,
     ``adapter_ckpt_path`` is provided, base weights and adapters are loaded
     independently. A combined single-rank safetensors checkpoint takes the
     streaming path; separate and distributed checkpoints use full reassembly.
+    The output contains model weights with the adapters folded in and excludes optimizer state.
     """
     if base_ckpt_path is None:
         base_ckpt_path = src_ckpt_path
@@ -379,39 +392,25 @@ def merge_lora(base_ckpt_path: Optional[str] = None,
     if lora_alpha is None:
         alpha_in_cfg = _adapter_config_value(cfg, "lora_alpha")
         if alpha_in_cfg is not None:
-            lora_alpha = int(alpha_in_cfg)
+            lora_alpha = normalize_lora_alpha(alpha_in_cfg)
             logger.info("Read lora_alpha=%d from adapter_config.json.", lora_alpha)
     if lora_alpha is None:
         lora_alpha = 16
         logger.info("No lora_alpha given or in adapter_config.json; using default %d.", lora_alpha)
-    if isinstance(lora_alpha, bool):
-        raise ValueError("lora_alpha must be a positive integer.")
-    try:
-        lora_alpha = int(lora_alpha)
-    except (TypeError, ValueError) as exc:
-        raise ValueError("lora_alpha must be a positive integer.") from exc
-    if lora_alpha <= 0:
-        raise ValueError("lora_alpha must be a positive integer.")
-    out_base = dst_ckpt_path[:-len(".safetensors")] if dst_ckpt_path.endswith(".safetensors") \
-        else dst_ckpt_path
-    out_dir = os.path.dirname(os.path.abspath(out_base))
-    if out_dir and not os.path.exists(out_dir):
-        os.makedirs(out_dir, exist_ok=True)
-    out_file = out_base + ".safetensors"
-    for source_path in (base_ckpt_path, adapter_source):
-        if os.path.isfile(source_path) \
-                and os.path.realpath(os.path.abspath(source_path)) == os.path.realpath(os.path.abspath(out_file)):
-            raise ValueError("dst_ckpt_path must not overwrite a base or adapter checkpoint.")
+    lora_alpha = normalize_lora_alpha(lora_alpha)
 
-    stream_source = _resolve_single_model_file(base_ckpt_path) if same_source else None
+    out_file = dst_ckpt_path if dst_ckpt_path.endswith(".safetensors") else dst_ckpt_path + ".safetensors"
+    _check_output_path(out_file, (base_ckpt_path, adapter_source))
+    out_dir = os.path.dirname(os.path.abspath(out_file))
+    os.makedirs(out_dir, exist_ok=True)
+
+    stream_source = _resolve_single_model_file(base_ckpt_path, out_file) if same_source else None
     if stream_source:
-        if os.path.realpath(os.path.abspath(stream_source)) == os.path.realpath(os.path.abspath(out_file)):
-            raise ValueError("dst_ckpt_path must not overwrite a base or adapter checkpoint.")
         fd, temp_file = tempfile.mkstemp(
             prefix=".lora-stream-", suffix=".safetensors", dir=out_dir)
         os.close(fd)
         try:
-            merged_count = _stream_merge_single_file(stream_source, temp_file, int(lora_alpha))
+            merged_count = _stream_merge_single_file(stream_source, temp_file, lora_alpha)
             if merged_count is not None:
                 os.replace(temp_file, out_file)
                 logger.info("LoRA streaming merge succeeded: %d adapters folded into '%s'.",
@@ -421,14 +420,14 @@ def merge_lora(base_ckpt_path: Optional[str] = None,
             if os.path.exists(temp_file):
                 os.remove(temp_file)
 
-    params, dtypes, base_sources = _load_checkpoint_params(base_ckpt_path)
+    params, dtypes, base_sources = _load_checkpoint_params(base_ckpt_path, out_file)
     logger.info("Loaded %d base parameters from: %s", len(params), base_sources)
     if not same_source:
         # An explicit adapter path is authoritative. Ignore any stale adapter
         # tensors that may happen to coexist with the selected base weights.
         params = {name: value for name, value in params.items() if _classify_adapter(name) is None}
         dtypes = {name: dtype for name, dtype in dtypes.items() if name in params}
-        adapter_params, adapter_dtypes, adapter_sources = _load_checkpoint_params(adapter_source)
+        adapter_params, adapter_dtypes, adapter_sources = _load_checkpoint_params(adapter_source, out_file)
         adapter_params = {
             name: value for name, value in adapter_params.items()
             if _is_adapter_checkpoint_param(name)
@@ -461,29 +460,23 @@ def merge_lora(base_ckpt_path: Optional[str] = None,
         rank_expansion_key = spec.rank_expansion_name
         base_key, label = spec.base_name, spec.label
         # Matmul in float32 for numerical stability; cast back on save.
-        _ensure_mergeable_base_dtype(dtypes.get(base_key, ms.float32), base_key)
+        base_dtype = dtypes.get(base_key, ms.float32)
+        _ensure_mergeable_base_dtype(base_dtype, base_key)
         _ensure_mergeable_adapter_dtype(dtypes.get(rank_reduction_key), rank_reduction_key)
         _ensure_mergeable_adapter_dtype(dtypes.get(rank_expansion_key), rank_expansion_key)
-        rank_reduction_weight = params[rank_reduction_key].astype(np.float32)
-        rank_expansion_weight = params[rank_expansion_key].astype(np.float32)
-        base_weight = params[base_key].astype(np.float32)
-        lora_rank = validate_adapter_pair(
-            rank_reduction_weight,
-            rank_expansion_weight,
-            label,
-            rank_reduction_key,
+        lora_rank, transpose_delta = validate_adapter_pair(
+            params[rank_reduction_key].shape, params[rank_expansion_key].shape, params[base_key].shape,
+            label, rank_reduction_key,
         )
-        scaling = float(lora_alpha) / float(lora_rank)
+        scaling = float(lora_alpha) / lora_rank
         weight_delta = _merge_delta(
-            rank_reduction_weight,
-            rank_expansion_weight,
-            base_weight.shape,
-            scaling,
-            label,
-            rank_reduction_key,
+            params[rank_reduction_key].astype(np.float32),
+            params[rank_expansion_key].astype(np.float32),
+            scaling, label, transpose_delta, rank_reduction_key,
         )
-
-        params[base_key] = base_weight + weight_delta
+        merged_weight = params[base_key].astype(np.float32) + weight_delta
+        validate_merged_weight(merged_weight, base_dtype, rank_reduction_key)
+        params[base_key] = merged_weight
         merged_count += 1
         logger.info(
             "Merged '%s' [%s]: r=%d, alpha=%d, scaling=%.6f -> '%s'.",
@@ -519,7 +512,7 @@ def _parse_args():
                     "conventions (auto-detected). "
                     "Multi-rank distributed checkpoints (with metadata.json) are "
                     "reassembled to full weights automatically. Output is always "
-                    "a single full-weight safetensors file.")
+                    "a single full-weight safetensors file without optimizer state.")
     parser.add_argument("--base_ckpt_path", "--src_ckpt_path", dest="base_ckpt_path",
                         required=True, type=str,
                         help="Path to the base checkpoint, or to a combined base+LoRA "

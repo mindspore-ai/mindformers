@@ -17,13 +17,24 @@
 import json
 import os
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Tuple
+from numbers import Real
+from typing import Dict, Iterable, List, Optional, Set, Tuple
+
+import mindspore as ms
+import numpy as np
 
 from mindformers.checkpoint.utils import get_base_checkpoint_fingerprint
+from mindformers.tools.logger import logger
 
 
 MIND_FORMERS_ADAPTER_FORMAT = "mindformers_pynative_lora_adapter_v1"
 MOE_ADAPTER_LABEL = "pynative_moe"
+
+_MAX_FINITE_WEIGHT = {
+    ms.float16: np.finfo(np.float16).max,
+    ms.bfloat16: float.fromhex("0x1.fep127"),
+    ms.float32: np.finfo(np.float32).max,
+}
 
 # Most-specific suffix first. (rank-reduction suffix, rank-expansion suffix,
 # implementation label). The suffix strings retain each checkpoint format's
@@ -55,6 +66,23 @@ class AdapterConfig:
     path: Optional[str]
 
 
+def get_optimizer_param_names(names: Iterable[str]) -> Set[str]:
+    """Find optimizer tensors using their checkpoint naming conventions."""
+    tensor_names = set(names)
+    legacy_prefix = "state.opt."
+    momentum_suffix = ".opt.momentum"
+    optimizer_names = {
+        name for name in tensor_names
+        if name.startswith(("adam_m.", "adam_v."))
+        or (name.startswith(legacy_prefix) and name[len(legacy_prefix):] in tensor_names)
+        or (name.endswith(momentum_suffix) and name[:-len(momentum_suffix)] in tensor_names)
+    }
+    if optimizer_names:
+        logger.debug("Excluding %d optimizer tensors from LoRA merge, e.g. %s.",
+                     len(optimizer_names), sorted(optimizer_names)[:4])
+    return optimizer_names
+
+
 def classify_adapter(name: str) -> Optional[Tuple[str, str, Tuple[str, str, str]]]:
     """Return ``(prefix, kind, convention)`` for a supported adapter name."""
     for convention in ADAPTER_CONVENTIONS:
@@ -71,30 +99,66 @@ def adapter_base_key(prefix: str, label: str) -> str:
     return prefix if label == MOE_ADAPTER_LABEL else prefix + ".weight"
 
 
-def validate_adapter_pair(rank_reduction_weight, rank_expansion_weight,
-                          label: str, adapter_name: str) -> int:
-    """Validate one A/B pair and return its positive LoRA rank.
+def normalize_lora_alpha(value) -> int:
+    """Accept positive integral values without silently truncating a fractional alpha."""
+    if isinstance(value, bool) or not isinstance(value, (Real, str)):
+        raise ValueError(f"lora_alpha must be a positive integer, got {value!r}.")
+    try:
+        alpha = int(value)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError(f"lora_alpha must be a positive integer, got {value!r}.") from exc
+    if alpha <= 0 or (not isinstance(value, str) and alpha != value):
+        raise ValueError(f"lora_alpha must be a positive integer, got {value!r}.")
+    return alpha
 
-    Both merge backends use this check so they agree on supported layouts before
-    performing any matrix multiplication.
-    """
-    if label == MOE_ADAPTER_LABEL:
-        valid = (rank_reduction_weight.ndim == 3 and rank_expansion_weight.ndim == 3
-                 and rank_reduction_weight.shape[0] == rank_expansion_weight.shape[0]
-                 and rank_reduction_weight.shape[2] == rank_expansion_weight.shape[1])
-        rank = rank_reduction_weight.shape[2] if rank_reduction_weight.ndim == 3 else 0
-    else:
-        valid = (rank_reduction_weight.ndim == 2 and rank_expansion_weight.ndim == 2
-                 and rank_reduction_weight.shape[0] == rank_expansion_weight.shape[1])
-        rank = rank_reduction_weight.shape[0] if rank_reduction_weight.ndim == 2 else 0
-    if not valid:
+
+def validate_adapter_pair(a_shape, b_shape, base_shape, label: str, adapter_name: str) -> Tuple[int, bool]:
+    """Return the LoRA rank and whether the delta needs to be transposed."""
+    moe = label == MOE_ADAPTER_LABEL
+    expected_ndim = 3 if moe else 2
+    if len(a_shape) != expected_ndim or len(b_shape) != expected_ndim:
         raise ValueError(
-            f"Adapter '{adapter_name}' has incompatible shapes: "
-            f"A={rank_reduction_weight.shape}, B={rank_expansion_weight.shape}."
+            f"Adapter '{adapter_name}' requires {expected_ndim}-D A and B tensors, "
+            f"got A={a_shape}, B={b_shape}."
         )
-    if rank <= 0:
-        raise ValueError(f"Adapter '{adapter_name}' has an invalid LoRA rank {rank}; rank must be positive.")
-    return int(rank)
+
+    rank_a = a_shape[-1] if moe else a_shape[0]
+    rank_b = b_shape[1]
+    if rank_a <= 0 or rank_b <= 0:
+        raise ValueError(
+            f"Adapter '{adapter_name}' has invalid LoRA ranks A={rank_a}, B={rank_b}; "
+            "rank must be positive."
+        )
+    if rank_a != rank_b:
+        raise ValueError(f"Adapter '{adapter_name}' has mismatched LoRA ranks A={rank_a}, B={rank_b}.")
+    if moe and a_shape[0] != b_shape[0]:
+        raise ValueError(
+            f"Adapter '{adapter_name}' has mismatched expert counts A={a_shape[0]}, B={b_shape[0]}."
+        )
+
+    delta_shape = (a_shape[0], a_shape[1], b_shape[2]) if moe else (b_shape[0], a_shape[1])
+    if delta_shape == base_shape:
+        return rank_a, False
+    transposed_shape = (*delta_shape[:-2], delta_shape[-1], delta_shape[-2])
+    if transposed_shape == base_shape:
+        return rank_a, True
+    raise ValueError(
+        f"Cannot reconcile shapes for adapter '{adapter_name}': "
+        f"delta={delta_shape}, delta.T={transposed_shape}, base={base_shape}."
+    )
+
+
+def validate_merged_weight(value: np.ndarray, dtype, adapter_name: str) -> None:
+    """Reject weights that cannot be stored as finite values in the base dtype."""
+    if value.size == 0:
+        return
+    lower, upper = value.min(), value.max()
+    limit = _MAX_FINITE_WEIGHT[dtype]
+    if not np.isfinite(lower) or not np.isfinite(upper) or lower < -limit or upper > limit:
+        raise ValueError(
+            f"Merged weight for adapter '{adapter_name}' contains non-finite values or "
+            f"exceeds the finite range of {dtype} (±{limit:g})."
+        )
 
 
 def build_adapter_plan(names: Iterable[str]) -> List[AdapterSpec]:
