@@ -1,6 +1,6 @@
 # MindSpore Transformers (MindFormers)
 
-[![LICENSE](https://img.shields.io/github/license/mindspore-lab/mindformers.svg?style=flat-square)](https://github.com/mindspore-lab/mindformers/blob/master/LICENSE)
+[![LICENSE](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=flat-square)](https://atomgit.com/mindspore/mindformers/blob/master/LICENSE)
 [![Downloads](https://static.pepy.tech/badge/mindformers)](https://pepy.tech/project/mindformers)
 [![PyPI](https://badge.fury.io/py/mindformers.svg)](https://badge.fury.io/py/mindformers)
 
@@ -20,10 +20,8 @@ Based on MindSpore's built-in multi-dimensional hybrid parallelism technology an
 
 For details about MindSpore Transformers tutorials and API documents, see **[MindSpore Transformers Documentation](https://www.mindspore.cn/mindformers/docs/en/master/index.html)**. The following are quick jump links to some of the key content:
 
-- 📝 [Pre-training](https://www.mindspore.cn/mindformers/docs/en/master/guide/pre_training.html)
-- 📝 [Supervised Fine-Tuning](https://www.mindspore.cn/mindformers/docs/en/master/guide/supervised_fine_tuning.html)
-- 📝 [Evaluation](https://www.mindspore.cn/mindformers/docs/en/master/guide/evaluation.html)
-- 📝 [Service-oriented Deployment](https://www.mindspore.cn/mindformers/docs/en/master/guide/deployment.html)
+- 📝 [Pre-training](https://www.mindspore.cn/mindformers/docs/en/master/guide/training.html)
+- 📝 [Supervised Fine-Tuning](https://www.mindspore.cn/mindformers/docs/en/master/feature/finetune.html)
 
 If you have any suggestions on MindSpore Transformers, contact us through an issue, and we will address it promptly.
 
@@ -178,7 +176,7 @@ Prepare the dataset and update its paths, model settings, and parallel configura
 
 The entry point accepts only `--config` and `--register_path`. Configure training, inference, devices, data, and other runtime options in the PyNative YAML. Historical command-line overrides and unknown arguments raise an error.
 
-MindSpore Transformers supports distributed [pre-training](https://www.mindspore.cn/mindformers/docs/en/master/guide/pre_training.html), [supervised fine-tuning](https://www.mindspore.cn/mindformers/docs/en/master/guide/supervised_fine_tuning.html), and [inference](https://www.mindspore.cn/mindformers/docs/en/master/guide/inference.html) tasks for large models with one click. You can click the link of each model in [Model List](#models-list) to see the corresponding documentation.
+MindSpore Transformers supports distributed [pre-training](https://www.mindspore.cn/mindformers/docs/en/master/guide/training.html), [supervised fine-tuning](https://www.mindspore.cn/mindformers/docs/en/master/feature/finetune.html), and [inference](https://www.mindspore.cn/mindformers/docs/en/master/feature/inference.html) tasks for large models with one click. You can click the link of each model in [Model List](#models-list) to see the corresponding documentation.
 
 For more information about the functions of MindSpore Transformers, please refer to [MindSpore Transformers Documentation](https://www.mindspore.cn/mindformers/docs/en/master/index.html).
 

@@ -1,6 +1,6 @@
 # 欢迎来到MindSpore Transformers（MindFormers）
 
-[![LICENSE](https://img.shields.io/github/license/mindspore-lab/mindformers.svg?style=flat-square)](https://github.com/mindspore-lab/mindformers/blob/master/LICENSE)
+[![LICENSE](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=flat-square)](https://atomgit.com/mindspore/mindformers/blob/master/LICENSE)
 [![Downloads](https://static.pepy.tech/badge/mindformers)](https://pepy.tech/project/mindformers)
 [![PyPI](https://badge.fury.io/py/mindformers.svg)](https://badge.fury.io/py/mindformers)
 
@@ -20,10 +20,8 @@ MindSpore Transformers套件基于MindSpore内置的多维混合并行技术和�
 
 欲获取MindSpore Transformers相关使用教程以及API文档，请参阅[**MindSpore Transformers文档**](https://www.mindspore.cn/mindformers/docs/zh-CN/master/index.html)，以下提供部分内容的快速跳转链接：
 
-- 📝 [大模型预训练](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)
-- 📝 [大模型微调](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/supervised_fine_tuning.html)
-- 📝 [大模型评测](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/evaluation.html)
-- 📝 [服务化部署](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/deployment.html)
+- 📝 [大模型预训练](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/training.html)
+- 📝 [大模型微调](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/finetune.html)
 
 如果您对MindSpore Transformers有任何建议，请通过issue与我们联系，我们将及时处理。
 
@@ -178,7 +176,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py --config configs/deepseek3/pre
 
 入口仅接受 `--config` 和 `--register_path`。训练、推理、设备及数据等运行选项请在动态图 YAML 中配置。历史命令行覆盖参数和未知参数会直接报错。
 
-MindSpore Transformers支持一键启动大模型的分布式[预训练](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)、[SFT 微调](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/supervised_fine_tuning.html)、[推理](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/inference.html)任务，可点击[模型列表](#模型列表)中各模型的链接查看对应使用文档。
+MindSpore Transformers支持一键启动大模型的分布式[预训练](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/training.html)、[SFT 微调](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/finetune.html)、[推理](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/inference.html)任务，可点击[模型列表](#模型列表)中各模型的链接查看对应使用文档。
 
 关于MindSpore Transformers的更多功能说明可参阅[MindSpore Transformers文档](https://www.mindspore.cn/mindformers/docs/zh-CN/master/index.html)。
 
