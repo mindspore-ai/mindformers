@@ -1,7 +1,7 @@
 setuptools>=83.0.0
 sentencepiece>=0.2.1
 ftfy>=6.1.1
-regex>=2022.10.31
+regex>=2025.10.22
 tqdm>=4.65.0
 pyyaml>=6.0
 jieba>=0.42.1
@@ -9,16 +9,16 @@ rouge_chinese>=1.0.3
 mindpet==1.0.4
 opencv-python-headless
 pyarrow==25.0.1
-tokenizers
+tokenizers>=0.23.3
 astunparse>=1.6.3
 numpy<2.0.0
 tiktoken
 jinja2>=3.1.6 # chat_template sandbox escapes CVE-2024-56326, CVE-2025-27516
 setproctitle
-safetensors
+safetensors>=0.8.0
 tensorboardX
 deprecated>=1.2.0
 pybind11 # for megatron dataset
-transformers>=5.3.0
-datasets>=5.0.1
+transformers>=5.25.0
+datasets>=5.1.0
 pandas==2.2.3
