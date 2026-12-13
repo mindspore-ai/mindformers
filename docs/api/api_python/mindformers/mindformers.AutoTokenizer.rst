@@ -3,7 +3,7 @@ mindformers.AutoTokenizer
 
 .. py:class:: mindformers.AutoTokenizer()
 
-    这是一个通用的Tokenizer类，当使用 `from_pretrained()` 类方法时，它会自动实例化Tokenzier类，并返回。
+    这是一个通用的Tokenizer类，当使用 `from_pretrained()` 类方法时，它会自动实例化Tokenizer类，并返回。
     这个类不能直接使用 \_\_init\_\_() 实例化（会抛出异常）。
 
     .. py:method:: from_pretrained(yaml_name_or_path, *args, **kwargs)

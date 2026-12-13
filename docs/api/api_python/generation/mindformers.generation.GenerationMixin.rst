@@ -83,7 +83,7 @@ mindformers.generation.GenerationMixin
 
     .. py:method:: infer(input_ids, valid_length_each_example, generation_config=None, logits_processor=None, logits_warper=None, block_tables=None, slot_mapping=None, prefill=True, is_finished=None, encoder_mask=None, encoder_output=None, target_mask=None, **model_kwargs)
 
-        用于对下一个位置做推断并返回其置信度，可以选择来用做预填充或解码预测。
+        用于对下一个位置做推断并返回其置信度，可以选择来用作预填充或解码预测。
 
         参数：
             - **input_ids** (List(List(int))) - 填充（Padding）后的输入索引。

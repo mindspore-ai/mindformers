@@ -22,9 +22,9 @@ DeepSeek-V3 系列模型是深度求索（DeepSeek）公司推出的一款高性
 
 |     模型名称      |    规格    | 支持任务 | 模型架构  |                       支持设备                        |        模型级别         |
 |:-------------:|:--------:|:----:|:-----:|:-------------------------------------------------:|:-------------------:|
-|  DeepSeek-V3  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
-|  DeepSeek-R1  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
-| DeepSeek-V3.1 |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
+|  DeepSeek-V3  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](../../README_CN.md#模型级别介绍)     |
+|  DeepSeek-R1  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](../../README_CN.md#模型级别介绍)     |
+| DeepSeek-V3.1 |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](../../README_CN.md#模型级别介绍)     |
 
 说明：
 
@@ -72,26 +72,26 @@ MindSpore Transformers 支持使用 DeepSeek-V3 进行动态图预训练。各�
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 此外，PyNative 模式依赖 hyper-parallel 库提供 DTensor、FSDP/HSDP 和 Context Parallel 等分布式能力，参考[hyper-parallel](https://gitcode.com/mindspore/hyper-parallel.git)。
 
 #### 数据集下载
 
-MindSpore Transformers 以下面的数据集为例提供了 DeepSeek-V3 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
+MindSpore Transformers 以下面的数据集为例提供了 DeepSeek-V3 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
 
 | 任务  |    数据集名称     | 下载链接                                                                                            | 说明             |
 |:---:|:------------:|:------------------------------------------------------------------------------------------------|:---------------|
-| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
+| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WikiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
 | 微调  |    Alpaca    | [Download](https://github.com/tatsu-lab/stanford_alpaca/blob/main/alpaca_data.json)            | 用于微调的大规模文本数据集  |
 
 ### 预训练样例
 
-预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在 MindSpore 官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)。
+预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在 MindSpore 官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)。
 
 #### 1. 数据预处理
 
-MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
+MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
 
 制作Megatron格式数据集，需要经过两个步骤。首先将原始文本数据集转换为jsonl格式数据，然后使用MindSpore Transformers提供的脚本将jsonl格式数据转换为Megatron格式的.bin和.idx文件。
 
@@ -145,6 +145,7 @@ MindSpore Transformers 提供了一份预训练任务的配置文件缩层到1.2
           data_path:  # 采样比例和Megatron格式数据集路径
             - '1'
             - "/path/to/wiki103-megatron_text_document" # 替换为实际的Megatron格式数据集路径，此处不带后缀名
+
     ```
 
     数据集路径需要替换为实际的 Megatron 格式数据集路径。
@@ -152,6 +153,7 @@ MindSpore Transformers 提供了一份预训练任务的配置文件缩层到1.2
 - 并行配置
 
     提供配置文件configs/deepseek3/pretrain_deepseek3_1b_8p_pynative.yaml采用`data parallel`为8的fsdp并行。为了更加详细介绍并行配置，以下是一个混合并行配置示例，该示例在16卡训练时，`data parallel`为2，`expert_parallel`为2，`tensor_parallel`为4，其余并行均为1。如果用户需要使用混合并行训练可参照下述配置修改并行配置。
+
     ```yaml
     parallelism:
       # Data Parallelism & FSDP
@@ -170,13 +172,14 @@ MindSpore Transformers 提供了一份预训练任务的配置文件缩层到1.2
       pipeline_parallel_layers_per_stage: null
       sequence_parallel: true # enable sequence parallelism
       moe_token_dispatcher_type: "alltoall"
+
     ```
+
   下面是并行方式的详细介绍：
   1. **Tensor Parallelism (TP)**：使用`parallelism.tensor_parallel`控制。对 Embedding、Output Layer、每层 Transformer 的 Attention 和 MLP 进行列切/行切。通过`ColwiseParallel`和`RowwiseParallel`实现。支持联合序列并行（`sequence_parallel`）将激活沿序列维切分。
   2. **Expert Parallelism (EP)**：使用`parallelism.expert_parallel`控制。将 MoE 专家分布到多个设备上，支持`alltoall`和 `alltoall_deredundancy`两种 token 分发方式。
   3. **Context Parallelism (CP)**：使用`parallelism.context_parallel`控制。支持 colossal、ulysses、hybrid 三种实现方式，分别从序列维度、头维度、混合方式进行切分。
   4. **FSDP**：由`parallelism.data_parallel_shard`控制。当`parallelism.data_parallel_shard`为-1时，总 DP 并行度为`world_size // (tp × pp × cp)`。
-
 
 #### 3. 启动预训练任务
 
@@ -270,7 +273,6 @@ tail -f ./output/msrun_log/worker_0.log
   </tr>
 </table>
 
-
 ### FAQ
 
 Q1：我有1台Atlas 800T A2（64G）服务器，配置已修改完成，如何进行DeepSeek-V3的单卡训练？拉起任务的指令是什么？
@@ -337,13 +339,7 @@ Q5：用户使用同一个服务器拉起多个训练任务时，端口号冲突
 
 A5：用户使用同一个服务器拉起多个训练任务时，要注意不能使用相同的端口号，建议将端口号从50000~65536中选取，避免端口号冲突的情况发生。
 
-Q6：我想看看我训练下来的权重效果怎么样，可以直接使用训练权重做推理吗？
-
-A6：当然可以！你可以通过以下两种方式进行推理：
-
-**直接使用训练权重进行推理**，可以参考[《训练后模型进行评测》](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/evaluation.html#%E8%AE%AD%E7%BB%83%E5%90%8E%E6%A8%A1%E5%9E%8B%E8%BF%9B%E8%A1%8C%E8%AF%84%E6%B5%8B)文档，使用去优化器合并的训练权重进行推理。
-
-更多FAQ请查看[官网FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/master/faq/model_related.html)
+更多FAQ请查看[官网FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/faq/model_related.html)
 
 # 静态图
 
@@ -351,9 +347,9 @@ A6：当然可以！你可以通过以下两种方式进行推理：
 
 |     模型名称      |    规格    |   支持任务    | 模型架构  |                       支持设备                        |        模型级别         |
 |:-------------:|:--------:|:---------:|:-----:|:-------------------------------------------------:|:-------------------:|
-|  DeepSeek-V3  |   671B   | 预训练/微调/推理 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
-|  DeepSeek-R1  |   671B   | 预训练/微调/推理 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
-| DeepSeek-V3.1 |   671B   | 预训练/微调/推理 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
+|  DeepSeek-V3  |   671B   | 预训练/微调/推理 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](../../README_CN.md#模型级别介绍)     |
+|  DeepSeek-R1  |   671B   | 预训练/微调/推理 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](../../README_CN.md#模型级别介绍)     |
+| DeepSeek-V3.1 |   671B   | 预训练/微调/推理 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](../../README_CN.md#模型级别介绍)     |
 
 说明：
 
@@ -408,7 +404,7 @@ MindSpore Transformers 支持使用 DeepSeek-V3 进行静态图预训练，微�
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
@@ -428,20 +424,20 @@ MindSpore Transformers 支持使用 DeepSeek-V3 进行静态图预训练，微�
 
 #### 数据集下载
 
-MindSpore Transformers 以下面的数据集为例提供了 DeepSeek-V3 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
+MindSpore Transformers 以下面的数据集为例提供了 DeepSeek-V3 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
 
 | 任务  |    数据集名称     | 下载链接                                                                                            | 说明             |
 |:---:|:------------:|:------------------------------------------------------------------------------------------------|:---------------|
-| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
+| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WikiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
 | 微调  |    Alpaca    | [Download](https://github.com/tatsu-lab/stanford_alpaca/blob/main/alpaca_data.json)            | 用于微调的大规模文本数据集  |
 
 ### 预训练样例
 
-预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)。
+预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)。
 
 #### 1. 数据预处理
 
-MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
+MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
 
 制作Megatron格式数据集，需要经过两个步骤。首先将原始文本数据集转换为jsonl格式数据，然后使用MindSpore Transformers提供的脚本将jsonl格式数据转换为Megatron格式的.bin和.idx文件。
 
@@ -495,6 +491,7 @@ MindSpore Transformers 提供了两份预训练任务的配置文件分别为：
           data_path:  # 采样比例和Megatron格式数据集路径
             - '1'
             - "/path/to/wiki103-megatron_text_document" # 替换为实际的Megatron格式数据集路径，此处不带后缀名
+
     ```
 
 数据集路径需要替换为实际的Megatron格式数据集路径。
@@ -532,7 +529,7 @@ tail -f ./output/msrun_log/worker_255.log
 
 ### 微调样例
 
-SFT（Supervised Fine-Tuning，监督微调）采用有监督学习思想，是指在预训练模型的基础上，通过调整部分或全部参数，使模型更适应特定任务或数据集的过程。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/supervised_fine_tuning.html)。
+SFT（Supervised Fine-Tuning，监督微调）采用有监督学习思想，是指在预训练模型的基础上，通过调整部分或全部参数，使模型更适应特定任务或数据集的过程。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/finetune.html)。
 
 MindSpore Transformers支持全参微调和LoRA高效微调两种SFT微调方式。全参微调是指在训练过程中对所有参数进行更新，适用于大规模数据精调，能获得最优的任务适应能力，但需要的计算资源较大。LoRA高效微调在训练过程中仅更新部分参数，相比全参微调显存占用更少、训练速度更快，但在某些任务中的效果不如全参微调。
 
@@ -713,7 +710,7 @@ run_mindformer.py的参数说明如下：
 | pretrained_model_dir           | Hugging Face模型目录路径，放置模型配置、Tokenizer等文件                    |
 | parallel_config.data_parallel  | 数据并行，当前推理模式下设置为1                                         |
 | parallel_config.model_parallel | 模型并行，默认值为 1。需根据实际模型规模及硬件资源情况，调整该参数为相应的device_num（即实际使用的卡数） |
-| parallel_config.expert_parallel  | 数据并行，当前推理模式下设置为1                                         |
+| parallel_config.expert_parallel  | 专家并行，当前推理模式下设置为1                                         |
 
 msrun_launcher.sh包括run_mindformer.py命令和推理卡数两个参数。
 
@@ -810,13 +807,9 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 推理结果和过程日志查看同本地纯TP推理。
 
-#### 5. 启动服务化推理任务
-
-服务化推理支持量化、大小ep等特性，可以查看以下文档：[服务化推理](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/deployment.html)
-
 ### DSA样例
 
-DeepSeek-V3.2相较于DeepSeek-V3，创新性的采用了DSA（DeepSeek Sparse Attention）机制，在长上下文场景通过新增了索引器indexer模块，关注最关键的Top-K个词元以显著降低计算复杂度，同时保持模型性能。DeepSeek-V3.2需要在已经预训练过的DeepSeek-V3权重基础上进行训练，当前暂不支持DeepSeek-V3.2的推理功能。
+DeepSeek-V3.2相较于DeepSeek-V3，创新性地采用了DSA（DeepSeek Sparse Attention）机制，在长上下文场景通过新增索引器indexer模块，关注最关键的Top-K个词元以显著降低计算复杂度，同时保持模型性能。DeepSeek-V3.2需要在已经预训练过的DeepSeek-V3权重基础上进行训练，当前暂不支持DeepSeek-V3.2的推理功能。
 
 #### 1. 修改任务配置
 
@@ -824,6 +817,7 @@ DeepSeek-V3.2相较于DeepSeek-V3，创新性的采用了DSA（DeepSeek Sparse A
 开启DSA特性时，模型训练过程会包含连续的两个阶段[Dense阶段](#dense-warm-up-stage)和[Sparse阶段](#sparse-training-stage)，不同阶段需要分别修改配置文件并拉起任务。
 
 > 注意：DSA特性存在如下限制：
+>
 > 1. 部分参数存在数值限制，见对应阶段yaml修改示例中的注释。
 > 2. 流水线并行暂不支持zero_bubble_v调度策略。
 > 3. 数据集生成EOD序列时，务必开启EOD压缩以使能模型内的TND排布，否则计算结果不正确。
@@ -833,6 +827,7 @@ DeepSeek-V3.2相较于DeepSeek-V3，创新性的采用了DSA（DeepSeek Sparse A
 Dense阶段为第一个阶段，通过设置`dsa_indexer_use_sparse_loss=False`开启。该阶段中模型需要加载**已有**的DeepSeek-V3权重，但这些权重将全部被冻结，仅有DSA特性新增的索引器模块的权重会进行更新。该阶段训练结束后，需要保存权重供Sparse阶段使用。
 
 > 注意：Dense阶段训练时**额外**存在以下限制：
+>
 > 1. 必须设置环境变量`MS_DEV_RUNTIME_CONF`中包含"inline:False"(参考[MindSpore环境变量](https://www.mindspore.cn/docs/zh-CN/master/api_python/env_var_list.html#:~:text=MS_DEV_RUNTIME_CONF))，否则该阶段的训练任务可能无法拉起。
 > 2. 暂不支持开启完全重计算。
 
@@ -868,7 +863,6 @@ callbacks:
 Sparse阶段为第二个阶段，通过设置`dsa_indexer_use_sparse_loss=True`开启。该阶段中模型需要加载**Dense阶段保存**的权重进行后续训练，并且全部网络参数均会更新。
 
 使用时相应参数修改如下：
-相关参数修改如下：
 
 ```yaml
 parallel:
@@ -951,7 +945,7 @@ model:
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 1
   pipeline_stage: 16
   expert_parallel: 1
@@ -1020,7 +1014,7 @@ A1：根据指导修改配置后，可以参考如下方式拉起1台Atlas 800T 
 
 ```shell
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/deepseek3/lora_finetune_deepseek3_671b.yaml \
+--config configs/deepseek3/finetune_deepseek3_671b.yaml \
 --run_mode finetune"
 ```
 
@@ -1050,7 +1044,7 @@ Q5：我想看看我训练下来的权重效果怎么样，可以直接使用训
 
 A5：当然可以！你可以通过以下两种方式进行推理：
 
-1. **直接使用训练权重进行推理**，可以参考[《训练后模型进行评测》](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/evaluation.html#%E8%AE%AD%E7%BB%83%E5%90%8E%E6%A8%A1%E5%9E%8B%E8%BF%9B%E8%A1%8C%E8%AF%84%E6%B5%8B)文档，使用去优化器合并的训练权重进行推理。
+1. **直接使用训练权重进行推理**，可以参考[《训练后模型进行评测》](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/evaluation.html#%E8%AE%AD%E7%BB%83%E5%90%8E%E6%A8%A1%E5%9E%8B%E8%BF%9B%E8%A1%8C%E8%AF%84%E6%B5%8B)文档，使用去优化器合并的训练权重进行推理。
 2. **反转训练权重为 Hugging Face 格式，复用 Hugging Face 生态进行推理**，可以参考 [DeepSeek-V3 反转脚本](../../toolkit/weight_convert/deepseekv3/README.md)进行权重反转后，再进行推理任务。
 
-更多FAQ请查看[官网FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/master/faq/model_related.html)
+更多FAQ请查看[官网FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/faq/model_related.html)

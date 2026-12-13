@@ -3,7 +3,7 @@ mindformers.core.get_context
 
 .. py:function:: mindformers.core.get_context(attr_key)
 
-    根据输入key获取context中的属性值。如果该key没有设置，则会获取它们这些的默认值。
+    根据输入key获取context中的属性值。如果该key没有设置，则会获取它们的默认值。
 
     参数：
         - **attr_key** (str) - 属性的key。

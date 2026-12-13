@@ -39,7 +39,7 @@ mindformers.core.WarmUpStableDecayLR
         - **warmup_steps** (int, 可选) - 预热阶段的步数。若未指定，将通过 `warmup_ratio` 计算。默认值： ``None`` 。
         - **warmup_lr_init** (float, 可选) - 预热阶段的初始学习率。默认值： ``0.`` 。
         - **warmup_ratio** (float, 可选) - 预热步数占总训练步数的比例（覆盖 `warmup_steps`）。默认值： ``None`` 。
-        - **total_steps** (int, 可选) - 总训练步数（必须在指定 `warmup_ratio` 或 `decay_start_ratio` 时需提供）。默认值： ``None`` 。
+        - **total_steps** (int, 可选) - 总训练步数（在指定 `warmup_ratio` 或 `decay_start_ratio` 时需提供）。默认值： ``None`` 。
         - **decay_start_steps** (int, 可选) - 衰减阶段的起始步数。若未指定，将通过 `decay_start_ratio` 计算。默认值： ``None`` 。
         - **decay_start_ratio** (float, 可选) - 衰减起始步数占总训练步数的比例（覆盖 `decay_start_steps`）。默认值： ``None`` 。
 

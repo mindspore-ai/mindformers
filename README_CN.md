@@ -2,7 +2,7 @@
 
 [![LICENSE](https://img.shields.io/badge/License-Apache)](https://gitcode.com/mindspore/mindformers/blob/master/LICENSE)
 [![Downloads](https://static.pepy.tech/badge/mindformers)](https://pepy.tech/project/mindformers)
-[![PyPI](https://badge.fury.io/py/mindformers.svg)](https://badge.fury.io/py/mindformers)
+[![PyPI](https://badge.fury.io/py/mindformers.svg)](https://pypi.org/project/mindformers)
 
 ## 一、介绍
 
@@ -19,10 +19,10 @@ MindSpore Transformers套件基于MindSpore内置的多维混合并行技术和�
 - 提供细粒度多层级的训练监控能力，帮助训练异常定位分析。
 - 通过Mcore架构升级和模块化设计，简化模型集成方式，带来更广泛的标准化和更强的生态支持。
 
-欲获取MindSpore Transformers相关使用教程以及API文档，请参阅[**MindSpore Transformers文档**](https://www.mindspore.cn/mindformers/docs/zh-CN/master/index.html)，以下提供部分内容的快速跳转链接：
+欲获取MindSpore Transformers相关使用教程以及API文档，请参阅[**MindSpore Transformers文档**](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/index.html)，以下提供部分内容的快速跳转链接：
 
-- 📝 [大模型预训练指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/training.html)
-- 📝 [大模型微调指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/finetune.html)
+- 📝 [大模型预训练指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)
+- 📝 [大模型微调指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/finetune.html)
 
 如果您对MindSpore Transformers有任何建议，请通过issue与我们联系，我们将及时处理。
 
@@ -163,9 +163,9 @@ bash build.sh
 
 ## 三、使用指南
 
-MindSpore Transformers支持一键启动大模型的分布式[预训练](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)、[SFT 微调](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/supervised_fine_tuning.html)、[推理](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/inference.html)任务，可点击[模型列表](#模型列表)中各模型的链接查看对应使用文档。
+MindSpore Transformers支持一键启动大模型的分布式[预训练](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)、[SFT 微调](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/finetune.html)、[推理](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/static_graph_features.html)任务，可点击[模型列表](#模型列表)中各模型的链接查看对应使用文档。
 
-关于MindSpore Transformers的更多功能说明可参阅[MindSpore Transformers文档](https://www.mindspore.cn/mindformers/docs/zh-CN/master/index.html)。
+关于MindSpore Transformers的更多功能说明可参阅[MindSpore Transformers文档](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/index.html)。
 
 ## 四、生命周期及版本配套策略
 
@@ -183,8 +183,8 @@ MindSpore Transformers已发布版本维护策略：
 
 | **MindSpore Transformers版本** | **对应标签** | **当前状态** |  **发布时间**  |      **后续状态**       | **EOL日期**  |
 |:----------------------------:|:--------:|:--------:|:----------:|:-------------------:|:----------:|
-|            2.0.0             |  v2.0.0  |    维护    | 2026/07/30 |  预计2027/01/30起无维护   | 2026/04/30 |
-|            1.9.0             |  v1.9.0  |    维护    | 2026/07/28 |  预计2027/01/28起无维护   | 2026/04/28 |
+|            2.0.0             |  v2.0.0  |    维护    | 2026/07/30 |  预计2027/01/30起无维护   | 2027/04/30 |
+|            1.9.0             |  v1.9.0  |    维护    | 2026/07/28 |  预计2027/01/28起无维护   | 2027/04/28 |
 |            1.8.0             |  v1.8.0  |   无维护    | 2026/01/26 | 预计2026/10/26起生命周期终止 | 2026/10/26 |
 |            1.7.0             |  v1.7.0  |  生命周期终止  | 2025/10/27 |          -          | 2026/07/27 |
 |            1.6.0             |  v1.6.0  |  生命周期终止  | 2025/07/29 |          -          | 2026/04/29 |
@@ -206,7 +206,7 @@ MindSpore Transformers已发布版本维护策略：
 
 ## 六、贡献
 
-欢迎参与社区贡献，可参考[MindSpore Transformers贡献指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/contribution/mindformers_contribution.html)。
+欢迎参与社区贡献，可参考[MindSpore Transformers贡献指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/contribution/mindformers_contribution.html)。
 
 ## 七、许可证
 

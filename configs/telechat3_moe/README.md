@@ -8,11 +8,11 @@
 
 |    模型名称    |    规格     | 支持任务 | 模型架构  |                       支持设备                        |        模型级别         |
 |:----------:|:---------:|:----:|:-----:|:-------------------------------------------------:|:-------------------:|
-|TeleChat3    | 105B-A4.7B |  预训练  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | [Released](#模型级别介绍) |
+|TeleChat3    | 105B-A4.7B |  预训练  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | [Released](../../README_CN.md#模型级别介绍) |
 
 说明：
 
-- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/master/introduction/overview.html)。
+- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/introduction/overview.html)。
 - 模型级别：训练和推理各分为5个级别，分别代表该模型遵循不同的标准上线。每个级别的介绍详见[模型级别介绍](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)。
 
 ## 版本配套
@@ -21,13 +21,13 @@ TeleChat3 当前支持的版本配套如下。
 
 |           | Mindspore Transformers | MindSpore | CANN | HDK |
 |:---------:|:----------------------:|:---------:|:----:|:---:|
-| 当前支持的版本 |           在研版本           |    在研版本     |  在研版本  | 在研版本  |
+| 当前支持的版本 |           2.1.0           |    2.11.0     |  9.2.0  | 26.2.RC1  |
 
 ### 前期准备
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
@@ -35,23 +35,23 @@ TeleChat3 当前支持的版本配套如下。
 
 |         模型名称         | 下载链接                                             | 说明 |
 |:--------------------:|:-------------------------------------------------|:---|
-|  TeleChat/TeleChat3-105B-A4.7B  | [ModelScope](https://modelscope.cn/models/TeleAI/TeleChat3-105B-A4.7B-Thinking/files)
+|  TeleChat/TeleChat3-105B-A4.7B  | [ModelScope](https://modelscope.cn/models/TeleAI/TeleChat3-105B-A4.7B-Thinking/files) |    |
 
 #### 数据集下载
 
-MindSpore Transformers 以下面的数据集为例提供了 TeleChat3 的预训练流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
+MindSpore Transformers 以下面的数据集为例提供了 TeleChat3 的预训练流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
 
 | 任务  |    数据集名称     | 下载链接         | 说明 |
 |:---:|:------------:|:-------------|:---|
-| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
+| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WikiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
 
 ### 预训练样例
 
-预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)。
+预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)。
 
 #### 1. 数据预处理
 
-MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
+MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
 
 制作Megatron格式数据集，需要经过两个步骤。首先将原始文本数据集转换为jsonl格式数据，然后使用MindSpore Transformers提供的脚本将jsonl格式数据转换为Megatron格式的.bin和.idx文件。
 
@@ -69,7 +69,7 @@ MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集
 
 - `jsonl`格式数据 转为 `bin`格式数据
 
-MindSpore Transformers提供了数据预处理脚本`toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py`用于将jsonl格式的原始文本预料转换成.bin或.idx文件。
+MindSpore Transformers提供了数据预处理脚本`toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py`用于将jsonl格式的原始文本语料转换成.bin或.idx文件。
 
 > 这里需要提前下载[TeleChat3-105B-A4.7B](https://modelscope.cn/models/TeleAI/TeleChat3-105B-A4.7B-Thinking/files)模型的tokenizer文件。
 
@@ -122,7 +122,7 @@ master_ip=192.168.1.1
 node_rank=0
 port=50001
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/telechat3/pretrain_telechat3_105b_a4b_4k.yaml \
+--config configs/telechat3_moe/pretrain_telechat3_105b_a4b_4k.yaml \
 --auto_trans_ckpt False \
 --use_parallel True \
 --run_mode train" \
@@ -158,7 +158,7 @@ TeleChat3-105B的模型文件包括以下内容：
 │           ├── 📄modeling_telechat3_moe_train.py       # TeleChat3训练模型实现
 │           └── 📄utils.py                              # TeleChat3工具函数和基础类
 ├── 📂configs
-│   └── 📂telechat3
+│   └── 📂telechat3_moe
 │       ├── 📄pretrain_telechat3_105b_a4b_4k.yaml   # TeleChat3-105B-A4.7B 4k 预训练配置
 │       └── 📄parallel_speed_up.json                # 数据集并行通信配置
 └── 📄run_mindformer.py                             # 主要执行脚本
@@ -192,7 +192,7 @@ TeleChat3-105B的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 6
   micro_batch_num: 4
@@ -231,7 +231,7 @@ node_rank=0
 port=50001
 
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/TeleChat3/pretrain_TeleChat3_32b_4k.yaml \
+--config configs/telechat3_moe/pretrain_telechat3_105b_a4b_4k.yaml \
 --auto_trans_ckpt False \
 --use_parallel True \
 --run_mode train" \
@@ -247,7 +247,7 @@ node_rank=1
 port=50001
 
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/telechat3/pretrain_TeleChat3_30b_a3b_4k.yaml \
+--config configs/telechat3_moe/pretrain_telechat3_105b_a4b_4k.yaml \
 --auto_trans_ckpt False \
 --use_parallel True \
 --run_mode train" \

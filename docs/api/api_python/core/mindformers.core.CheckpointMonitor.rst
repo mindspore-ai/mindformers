@@ -22,7 +22,7 @@ mindformers.core.CheckpointMonitor
         - **enc_key** (Union[None, bytes], 可选) - 用于加密的字节类型key。如果值为None，则不需要加密。默认值： ``None`` 。
         - **enc_mode** (str, 可选) - 仅当 `enc_key` 不设为None时，该参数有效。指定了加密模式，目前支持AES-GCM，AES-CBC和SM4-CBC。默认值： ``'AES-GCM'`` 。
         - **exception_save** (bool, 可选) - 当有异常发生时，是否保存当前checkpoint文件。默认值： ``False`` 。
-        - **global_batch_size** (int, 可选) - 总BatchSize大小。默认值： ``0`` 。
+        - **global_batch_size** (int, 可选) - 总Batch size大小。默认值： ``0`` 。
         - **checkpoint_format** (str, 可选) - checkpoint保存时的格式。支持"ckpt"、"safetensors"。默认值： ``ckpt`` 。
         - **remove_redundancy** (bool, 可选) - checkpoint保存时是否去除冗余。默认值： ``False`` 。
         - **embedding_size** (int, 可选) - 通过hidden_size * vocab_size来计算embedding norm的size。默认值： ``4096`` 。

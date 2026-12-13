@@ -14,7 +14,7 @@
 
 说明：
 
-- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/master/introduction/overview.html)。
+- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/introduction/overview.html)。
 - 模型级别：训练和推理各分为5个级别，分别代表该模型遵循不同的标准上线。每个级别的介绍详见[模型级别介绍](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)。
 
 [标题里Mcore首字母大写，正文里出现使用小写]
@@ -42,7 +42,7 @@ MindSpore Transformers 支持使用 [模型名称] 进行预训练、微调和�
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
@@ -50,18 +50,18 @@ MindSpore Transformers 支持使用 [模型名称] 进行预训练、微调和�
 
 |    模型名称    | 下载链接                                             | 说明 |
 |:----------:|:-------------------------------------------------|:---|
-|   XXX-xB   | [Modelers]() / [Hugging Face]() / [ModelScope]() |    |
-|   XXX-xB   | [Modelers]() / [Hugging Face]() / [ModelScope]() |    |
-| XXX-xB-AxB | [Modelers]() / [Hugging Face]() / [ModelScope]() |    |
+|   XXX-xB   | Modelers（填写模型地址） / Hugging Face（填写模型地址） / ModelScope（填写模型地址） |    |
+|   XXX-xB   | Modelers（填写模型地址） / Hugging Face（填写模型地址） / ModelScope（填写模型地址） |    |
+| XXX-xB-AxB | Modelers（填写模型地址） / Hugging Face（填写模型地址） / ModelScope（填写模型地址） |    |
 
 #### 数据集下载
 
-MindSpore Transformers 以下面的数据集为例提供了 [模型名称] 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
+MindSpore Transformers 以下面的数据集为例提供了 [模型名称] 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
 
 | 任务  |    数据集名称     | 下载链接         | 说明 |
 |:---:|:------------:|:-------------|:---|
-| 预训练 | WikiText-103 | [Download]() |    |
-| 微调  |    Alpaca    | [Download]() |    |
+| 预训练 | WikiText-103 | Download（填写数据集地址） |    |
+| 微调  |    Alpaca    | Download（填写数据集地址） |    |
 
 ### 预训练样例
 
@@ -112,7 +112,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 ```bash
 bash scripts/msrun_launcher.sh "run_mindformer.py \
 --config configs/{model_name}/pretrain_{model_name}.yaml \
---pretrained_model_dir /path/to/pretrained_model
+--pretrained_model_dir /path/to/pretrained_model \
 --auto_trans_ckpt True \
 --use_parallel True \
 --parallel_config.data_parallel 1 \
@@ -136,13 +136,13 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 
 ```shell
 bash scripts/msrun_launcher.sh "run_mindformer.py \
- --config configs/{model_name}/pretrain_{model_name}.yaml \
+ --config configs/{model_name}/predict_{model_name}.yaml \
  --run_mode predict \
  --use_parallel True \
  --pretrained_model_dir /path/to/pretrained_model \
  --parallel_config.data_parallel 1 \
  --parallel_config.model_parallel 8 \
- --predict_data '帮助我制定一份去上海的旅游攻略'" 2
+ --predict_data '帮助我制定一份去上海的旅游攻略'" 8
 ```
 
 ## 附录
@@ -193,7 +193,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 2
+  data_parallel: 2
   model_parallel: 2
   pipeline_stage: 2
   micro_batch_num: 1
@@ -238,7 +238,7 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8</code></pre>
     </td>
     <td>
@@ -256,4 +256,4 @@ Q1：[以用户的角度提出问题，注意问题要便于用户理解，有�
 
 A1：[给出解答或解决方法，解决方法需要准确、清晰，便于用户理解和操作。无法直接解决的问题可以给出相关链接或issue联系方式。]
 
-更多FAQ请查看[官网FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/master/faq/model_related.html)
+更多FAQ请查看[官网FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/faq/model_related.html)

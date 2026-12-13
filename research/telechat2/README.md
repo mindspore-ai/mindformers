@@ -58,7 +58,7 @@ TeleChat2-39B-A12B:
 
 `TeleChat2` 基于 `mindformers` 实现，主要涉及的文件有：
 
-1. 模型具体实现：`mindformers/research/telechat2`
+1. 模型具体实现：`research/telechat2`
 
    ```text
    telechat
@@ -75,7 +75,7 @@ TeleChat2-39B-A12B:
        └── telechat_transformer.py               # transformer层实现
    ```
 
-2. 模型配置：`mindformers/research/telechat2`
+2. 模型配置：`research/telechat2`
 
    ```text
    telechat
@@ -91,15 +91,17 @@ TeleChat2-39B-A12B:
 
 ## 环境及数据准备
 
+> 以下命令在 r2.1.0 源码仓库根目录执行。请先执行 `git clone -b r2.1.0 https://gitcode.com/mindspore/mindformers.git` 和 `cd mindformers`，再按照安装指南安装。`configs/`、`research/`、`scripts/msrun_launcher.sh` 和 `run_mindformer.py` 均从该源码仓库获取，仅安装 pip 包不能替代这些配套文件。
+
 ### 安装环境
 
-**MindFormers安装**以及**软硬件配套关系**参考[MindFormers安装](../../README_CN.md#二MindFormers安装)和[版本匹配关系](../../README_CN.md#三版本匹配关系)。
+**MindFormers安装**以及**软硬件配套关系**参考[MindFormers安装](../../README_CN.md#二安装)和[版本匹配关系](../../README_CN.md#版本匹配关系)。
 
 ### 数据及权重准备
 
 #### 数据集下载
 
-TeleChat2全系列模型中7B，39B-A12, 35B，115B所使用的微调数据集是由中电信人工智能科技有限公司所提供。
+TeleChat2全系列模型中7B，39B-A12B, 35B，115B所使用的微调数据集是由中电信人工智能科技有限公司所提供。
 
 step 1. 构建数据集
 
@@ -120,8 +122,8 @@ step 1. 构建数据集
 step 2. 处理数据成mindrecord格式
 
 ```bash
-# 使用mindformers/research/telechat/telechat_preprocess.py进行数据预处理和Mindrecord数据生成
-python telechat_preprocess.py \
+# 使用research/telechat2/telechat_preprocess.py进行数据预处理和Mindrecord数据生成
+python research/telechat2/telechat_preprocess.py \
 --input_dataset_file /{path}/ \
 --vocab_file_path /{path}/tokenizer.model \
 --max_length 8192 \
@@ -152,7 +154,7 @@ MindFormers提供已经转换完成的预训练权重、词表文件用于预训
 权重转换脚本依赖torch，运行前请执行如下指令安装torch：
 
 ```shell
-pip install torch>=2.10.0
+pip install "torch>=2.10.0"
 ```
 
 1.torch模型权重及词模型下载链接：
@@ -165,7 +167,7 @@ pip install torch>=2.10.0
 下载完成后，运行如下转换脚本，将全量微调的权重转换为完整的ckpt权重。
 
 ```shell
-python mindformers/research/telechat2/convert_weight.py \
+python research/telechat2/convert_weight.py \
 --torch_path TORCH_CKPT_DIR \
 --mindspore_path {path}
 ```
@@ -176,12 +178,6 @@ torch_path: torch版本权重保存目录路径
 mindspore_path: 权重保存文件名，可以指定自定义保存路径
 ```
 
-### 分布式权重切分与合并
-
-分布式训练/微调后所得到的权重文件为根据策略切分后的权重，需要手动将切分权重合一，以用于评估和推理。
-
-涉及到ckpt的单卡，多卡转换，详细教程请参考特性文档模型[权重切分与合并](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/ckpt.html#%E6%9D%83%E9%87%8D%E5%88%87%E5%88%86%E4%B8%8E%E5%90%88%E5%B9%B6)
-
 - step 1. 获取模型切分策略文件：
 
 在执行微调脚本时，模型完成编译后，将会在`output/strategy`路径下生成各卡的切分策略文件，用于权重合并。
@@ -189,7 +185,7 @@ mindspore_path: 权重保存文件名，可以指定自定义保存路径
 - step 2. 运行`mindformers/tools/transform_ckpt.py`脚本进行多卡权重合并：
 
 ```shell
-python transform_ckpt.py \
+python mindformers/tools/transform_ckpt.py \
 --src_ckpt_strategy {path}/output/strategy/ \
 --src_ckpt_dir {path}/output/checkpoint/ \
 --dst_ckpt_dir {path}/target_checkpoint/ \
@@ -216,13 +212,13 @@ MindFormers提供`TeleChat2-115B`的微调示例，过程中使用中电信人�
 
 - step 1. 修改模型对应的配置文件。
 
-  在模型对应的配置文件`research/telechat2/finetune_telechat_115b.yaml`中，用户可自行修改模型、训练相关参数(推荐开启flash_attention，可加速训练)，并通过`train_dataset`的`dataset_dir`参数，指定训练数据集的路径。
+  在模型对应的配置文件`research/telechat2/telechat2-115b/finetune_telechat_115b.yaml`中，用户可自行修改模型、训练相关参数(推荐开启flash_attention，可加速训练)，并通过`train_dataset`的`dataset_dir`参数，指定训练数据集的路径。
 
   1. 增加脚本入参`--load_checkpoint /{path}/telechat_115b.ckpt`加载预训练权重
-  2. 设置启动脚本中的`--train_dataset_dir /{path}/dataset.mindrecord`加载微调数据集
+  2. 设置启动脚本中的`--train_dataset /{path}/dataset.mindrecord`加载微调数据集
   3. 设置启动脚本中的`--run_mode finetune`
 
-  配置文件中各参数含义详见[Config配置说明文档](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/configuration.html)。
+  配置文件中各参数含义详见[Config配置说明文档](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/configuration.html)。
 
 - step 2. 根据服务器节点数等信息，修改相应的配置。
 
@@ -256,7 +252,7 @@ MindFormers提供`TeleChat2-115B`的微调示例，过程中使用中电信人�
 
   # 节点0，节点ip为192.168.1.1，作为主节点，总共16卡且每个节点8卡
   bash scripts/msrun_launcher.sh "python run_mindformer.py \
-   --config research/telechat2/finetune_telechat_115b.yaml
+   --config research/telechat2/telechat2-115b/finetune_telechat_115b.yaml \
    --train_dataset /{path}/dataset.mindrecord \
    --use_parallel True \
    --register_path ./research/telechat2" \
@@ -264,7 +260,7 @@ MindFormers提供`TeleChat2-115B`的微调示例，过程中使用中电信人�
 
   # 节点1，节点ip为192.168.1.2，节点0与节点1启动命令仅参数NODE_RANK不同
   bash scripts/msrun_launcher.sh "python run_mindformer.py \
-   --config research/telechat2/finetune_telechat_115b.yaml
+   --config research/telechat2/telechat2-115b/finetune_telechat_115b.yaml \
    --train_dataset /{path}/dataset.mindrecord \
    --use_parallel True \
    --register_path ./research/telechat2" \

@@ -36,7 +36,7 @@ Qwen3 是 Qwen 系列最新一代的大型语言模型。基于广泛的训练�
 
 说明：
 
-- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/master/introduction/overview.html)。
+- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/introduction/overview.html)。
 - 模型级别：训练和推理各分为5个级别，分别代表该模型遵循不同的标准上线。每个级别的介绍详见[模型级别介绍](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)。
 
 ## 版本配套
@@ -45,7 +45,7 @@ Qwen3 当前支持的版本配套如下。
 
 |           | MindSpore Transformers | MindSpore | CANN | HDK |
 |:---------:|:----------------------:|:---------:|:----:|:---:|
-| 当前支持的版本 |           在研版本           |    在研版本     |  在研版本  | 在研版本  |
+| 当前支持的版本 |           2.1.0           |    2.11.0     |  9.2.0  | 26.2.RC1  |
 
 ## 使用样例
 
@@ -61,7 +61,7 @@ MindSpore Transformers 支持使用 Qwen3 进行预训练和推理。各任务�
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
@@ -78,19 +78,19 @@ MindSpore Transformers 支持使用 Qwen3 进行预训练和推理。各任务�
 
 #### 数据集下载
 
-MindSpore Transformers 以下面的数据集为例提供了 Qwen3 的预训练流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
+MindSpore Transformers 以下面的数据集为例提供了 Qwen3 的预训练流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
 
 | 任务  |    数据集名称     | 下载链接         | 说明 |
 |:---:|:------------:|:-------------|:---|
-| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
+| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WikiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
 
 ### 预训练样例
 
-预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)。
+预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)。
 
 #### 1. 数据预处理
 
-MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
+MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
 
 制作Megatron格式数据集，需要经过两个步骤。首先将原始文本数据集转换为jsonl格式数据，然后使用MindSpore Transformers提供的脚本将jsonl格式数据转换为Megatron格式的.bin和.idx文件。
 
@@ -182,7 +182,7 @@ tail -f ./output/msrun_log/worker_15.log
 
 ### 微调样例
 
-SFT（Supervised Fine-Tuning，监督微调）采用有监督学习思想，是指在预训练模型的基础上，通过调整部分或全部参数，使模型更适应特定任务或数据集的过程。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/supervised_fine_tuning.html)。
+SFT（Supervised Fine-Tuning，监督微调）采用有监督学习思想，是指在预训练模型的基础上，通过调整部分或全部参数，使模型更适应特定任务或数据集的过程。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/finetune.html)。
 
 MindSpore Transformers支持全参微调和LoRA高效微调两种SFT微调方式。全参微调是指在训练过程中对所有参数进行更新，适用于大规模数据精调，能获得最优的任务适应能力，但需要的计算资源较大。LoRA高效微调在训练过程中仅更新部分参数，相比全参微调显存占用更少、训练速度更快，但在某些任务中的效果不如全参微调。
 
@@ -250,7 +250,7 @@ model:
 | `lora_b_init` | LoRA的B矩阵初始化方式 |
 | `target_modules` | 应用LoRA的模块，上述配置对word_embeddings、attention和mlp的权重矩阵应用LoRA |
 
-#### 3. 启动微调任务
+#### 2. 启动微调任务
 
 - **多机多卡训练（以Qwen3 32B全参微调为例）**
 
@@ -342,7 +342,7 @@ tail -f ./output/msrun_log/worker_7.log
 ```bash
 python toolkit/safetensors/unified_safetensors.py \
   --src_strategy_dirs src_strategy_path_or_dir \
-  --mindspore_ckpt_dir mindspore_ckpt_dir\
+  --mindspore_ckpt_dir mindspore_ckpt_dir \
   --output_dir output_dir \
   --file_suffix "1_1" \
   --has_redundancy False
@@ -363,11 +363,11 @@ python toolkit/safetensors/unified_safetensors.py \
 - **filter_out_param_prefix**：合并权重时可自定义过滤掉部分参数，过滤规则以前缀名匹配。如优化器参数"adam_"。
 - **max_process_num**：合并最大进程数。默认值：64。
 
-更多Safetensors权重相关的操作请参考[MindSpore Transformers - Safetensors权重](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/safetensors.html#%E6%9D%83%E9%87%8D%E5%90%88%E5%B9%B6)
+更多Safetensors权重相关的操作请参考[MindSpore Transformers - Safetensors权重](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/save_load_checkpoint.html)
 
 ### 推理样例
 
-推理是指在预训练模型的基础上，利用已学习到的语言知识对新的输入数据进行预测或生成。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/inference.html)。
+推理是指在预训练模型的基础上，利用已学习到的语言知识对新的输入数据进行预测或生成。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/static_graph_features.html)。
 
 #### 1. 修改任务配置
 
@@ -423,7 +423,7 @@ run_mindformer.py的参数说明如下：
 | predict_data                   | 推理的输入数据，多batch推理时需要传入输入数据的txt文件路径，包含多行输入                   |
 | predict_batch_size             | 多batch推理的batch_size大小                                      |
 | pretrained_model_dir           | Hugging Face模型目录路径，放置模型配置、Tokenizer等文件                     |
-| parallel_config.data_parallel  | 数据并行，当前推理们模式下设置为1                                          |
+| parallel_config.data_parallel  | 数据并行，当前推理模式下设置为1 |
 | parallel_config.model_parallel | 模型并行，默认值为 1。需根据实际模型规模及硬件资源情况，调整该参数为相应的device_num（即实际使用的卡数） |
 
 msrun_launcher.sh包括run_mindformer.py命令和推理卡数两个参数。
@@ -449,7 +449,7 @@ python run_mindformer.py \
 'text_generation_text': [帮助我制定一份去上海的旅游攻略，包括景点、美食、住宿等信息...]
 ```
 
-多卡推理：
+##### 多卡推理
 
 多卡推理的配置要求与单卡存在差异，需参考下面修改配置：
 
@@ -512,15 +512,17 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 master_ip=192.168.1.1
 node_rank=0
 port=50001
+worker_num=16
+local_worker=8
 
 bash scripts/msrun_launcher.sh "run_mindformer.py \
- --config configs/qwen3/predict_qwen3.yaml" \
+ --config configs/qwen3/predict_qwen3.yaml \
  --run_mode predict \
  --use_parallel True \
  --pretrained_model_dir '/path/hf_dir' \
  --parallel_config.data_parallel 1 \
  --parallel_config.model_parallel 2 \
- --predict_data 帮助我制定一份去上海的旅游攻略" $worker_num $local_worker $master_ip $port $node_rank output/msrun_log False 300
+ --predict_data '帮助我制定一份去上海的旅游攻略'" $worker_num $local_worker $master_ip $port $node_rank output/msrun_log False 300
 ```
 
 > 此处样例代码假设主节点为`192.168.1.1`、当前Rank序号为`0`。实际执行时请将`master_ip`设置为实际的主节点IP地址；将`node_rank`设置为当前节点的Rank序号；将`$local_worker`设置为当前节点上拉起的进程数(当前机器使用的卡数)；将`$worker_num`设置为参与任务的进程总数(使用的总卡数)；将`$port`设置为启动任务的端口号。
@@ -580,7 +582,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 4
   pipeline_stage: 4
   micro_batch_num: 4
@@ -609,7 +611,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -638,7 +640,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -667,7 +669,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -696,7 +698,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -725,7 +727,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -770,7 +772,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -799,7 +801,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -828,7 +830,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -857,7 +859,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -886,7 +888,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -915,7 +917,7 @@ Qwen3的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 8
   pipeline_stage: 1
   micro_batch_num: 1
@@ -957,7 +959,7 @@ Qwen3的模型文件包括以下内容：
     <td>2</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 2</code></pre>
     </td>
     <td>
@@ -974,7 +976,7 @@ Qwen3的模型文件包括以下内容：
     <td>1</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 1</code></pre>
     </td>
     <td>
@@ -991,7 +993,7 @@ Qwen3的模型文件包括以下内容：
     <td>1</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 1</code></pre>
     </td>
     <td>
@@ -1008,7 +1010,7 @@ Qwen3的模型文件包括以下内容：
     <td>1</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 1</code></pre>
     </td>
     <td>
@@ -1025,7 +1027,7 @@ Qwen3的模型文件包括以下内容：
     <td>1</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 1</code></pre>
     </td>
     <td>
@@ -1042,7 +1044,7 @@ Qwen3的模型文件包括以下内容：
     <td>1</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 1</code></pre>
     </td>
     <td>
@@ -1103,10 +1105,3 @@ A3：根据指导修改配置后，参数值已被修改，无需重复传参，
 Q4：用户使用同一个服务器拉起多个推理任务时，端口号冲突怎么办？
 
 A4：用户使用同一个服务器拉起多个推理任务时，要注意不能使用相同的端口号，建议将端口号从50000~65536中选取，避免端口号冲突的情况发生。
-
-Q5：我想看看我训练下来的权重效果怎么样，可以直接使用训练权重做推理吗？
-
-A5：当然可以！你可以通过以下两种方式进行推理：
-
-1. **直接使用训练权重进行推理**，可以参考[《训练后模型进行评测》](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/evaluation.html#%E8%AE%AD%E7%BB%83%E5%90%8E%E6%A8%A1%E5%9E%8B%E8%BF%9B%E8%A1%8C%E8%AF%84%E6%B5%8B)文档，使用去优化器合并的训练权重进行推理。
-2. **反转训练权重为 Hugging Face 格式，复用 Hugging Face 生态进行推理**，可以参考 [Qwen3 反转脚本](../../toolkit/weight_convert/qwen3/README.md)进行权重反转后，再进行推理任务。

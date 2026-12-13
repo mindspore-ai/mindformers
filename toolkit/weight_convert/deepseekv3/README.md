@@ -76,7 +76,7 @@ python convert_weight.py \
 > 1. 进行权重反转前，需要对训练权重进行去优化器合并；
 > 2. 反转脚本的各参数值需要与训练时的 yaml 中配置进行对齐。
 
-首先对训练权重进行[去优化器合并](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/safetensors.html#%E6%9D%83%E9%87%8D%E5%88%87%E5%88%86%E4%B8%8E%E5%90%88%E5%B9%B6)，此处假设训练了 1000 步，权重保存时开启了去冗余保存，训练任务的策略文件夹在 `output/strategy` 下，权重在 `output/checkpoint` 下。
+首先对训练权重进行[去优化器合并](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/safetensors.html#%E6%9D%83%E9%87%8D%E5%88%87%E5%88%86%E4%B8%8E%E5%90%88%E5%B9%B6)，此处假设训练了 1000 步，权重保存时开启了去冗余保存，训练任务的策略文件夹在 `output/strategy` 下，权重在 `output/checkpoint` 下。
 
 假设此处得到合并后权重的路径为 `MS_TRAIN_CKPT_PATH`，权重去冗余合并指令为：
 
@@ -92,12 +92,14 @@ python toolkit/safetensors/unified_safetensors.py \
 
 | 配置项                     | 数据类型   | 是否可选 | 默认值   | 说明                                                                                                                |
 |-------------------------|--------|------|-------|-------------------------------------------------------------------------------------------------------------------|
-| src_strategy_dirs       | string | 必选   | 无     | 训练时 MindSpore Transformers 的策略文件路径，一般存在 `output/strategy` 文件夹底下。                                                  |
-| mindspore_ckpt_dir      | string | 必选   | 无     | 训练时保存的 MindSpore Transformers 训练权重路径，下面存在若干个 "rank_x" 文件夹，存有各卡训练时存下的权重文件。                                         |
-| output_dir              | string | 必选   | 无     | 合并后的 MindSpore Transformers 训练权重路径。                                                                               |
-| file_suffix             | string | 必选   | 无     | 合并的权重训练步数的前缀，如训练的第 1000 步各卡文件名若为 `deepseekv3_rank_x-1000_1.safetensors`，则此处配置为 `"1000_1"`，表示合并时取文件名中含有该前缀的权重进行合并。 |
-| filter_out_param_prefix | string | 必选   | 无     | 去优化器合并时，需要配置此项，且配置为 `"adam_"`。                                                                                    |
+| src_strategy_dirs       | string | 可选 | `/path/strategy` | 训练时 MindSpore Transformers 的策略文件路径，一般存在 `output/strategy` 文件夹底下。                                                  |
+| mindspore_ckpt_dir      | string | 可选 | `/path/checkpoint` | 训练时保存的 MindSpore Transformers 训练权重路径，下面存在若干个 "rank_x" 文件夹，存有各卡训练时存下的权重文件。                                         |
+| output_dir              | string | 可选 | `/path/output_dir` | 合并后的 MindSpore Transformers 训练权重路径。                                                                               |
+| file_suffix             | string | 可选 | `1_1` | 合并的权重训练步数的前缀，如训练的第 1000 步各卡文件名若为 `deepseekv3_rank_x-1000_1.safetensors`，则此处配置为 `"1000_1"`，表示合并时取文件名中含有该前缀的权重进行合并。 |
+| filter_out_param_prefix | string | 可选 | `None` | 去优化器合并时，需要配置此项，且配置为 `"adam_"`。                                                                                    |
 | has_redundancy          | bool   | 可选   | True  | 需要合并的权重是否有冗余，若为去冗余保存，则需将此处设置为 `False`。                                                                            |
+| format | string | 可选 | safetensors | 源权重格式，可选 `ckpt`、`safetensors`。 |
+| max_process_num | int | 可选 | 64 | 最大并行进程数。 |
 
 上述指令权重合并完后，权重会保存在 `'/path/to/unified_train_ckpt'` 文件夹底下的 `'1000_1_ckpt_convert/unified_safe'` 文件夹中。
 
@@ -127,14 +129,14 @@ python convert_weight.py \
 | input_path               | string | 必选   | 无      | 需要转换的 MindSpore Transformers 训练权重路径。                                                                                         |
 | output_path              | string | 必选   | 无      | 转换后的 Hugging Face 权重的目标路径。                                                                                                   |
 | model                    | string | 必选   | 无      | 选择进行权重转换的模型，此处对应配置为 `'deepseekv3'`。                                                                                          |
-| reversed                 | bool   | 必选   | False  | 是否进行权重反转。使用时，仅需设置 `--reversed` 即可，效果与 `--reversed True` 一致。                                                                  |
-| num_layers               | int    | 可选   | 61     | 模型层数（计算时不包括 MTP 层数），对应训练 yaml 文件中的 `model.mocel_config.num_layers`（别名可能为`model.mocel_config.num_hidden_layers`）。             |
-| hidden_size              | int    | 可选   | 7168   | 模型隐藏层大小，对应训练 yaml 文件中的 `model.mocel_config.hidden_size`。                                                                     |
-| ffn_hidden_size          | int    | 可选   | 18432  | 模型前馈神经网络层的维度，对应训练 yaml 文件中的 `model.mocel_config.ffn_hidden_size`。（别名可能为`model.mocel_config.intermediate_size`）。              |
-| moe_ffn_hidden_size      | int    | 可选   | 2048   | 模型 MoE 中前馈神经网络层的维度，对应训练 yaml 文件中的 `model.mocel_config.moe_ffn_hidden_size`（别名可能为`model.mocel_config.moe_intermediate_size`）。 |
-| num_routed_experts       | int    | 可选   | 256    | 模型专家数，对应训练 yaml 文件中的 `model.mocel_config.num_routed_experts`（别名可能为`model.mocel_config.n_routed_experts`）。                    |
-| num_nextn_predict_layers | int    | 可选   | 1      | MTP 层数，对应训练 yaml 文件中的 `model.mocel_config.mtp_num_layers`（别名可能为`model.mocel_config.num_nextn_predict_layers`）。               |
-| first_k_dense_replace    | int    | 可选   | 3      | 指定模型的前几层为 Dense 层，对应训练 yaml 文件中的 `model.mocel_config.first_k_dense_replace`。                                                 |
+| reversed                 | bool   | 可选   | False  | 是否进行权重反转。使用时，仅需设置 `--reversed` 即可。                                                                  |
+| num_layers               | int    | 可选   | 61     | 模型层数（计算时不包括 MTP 层数），对应训练 yaml 文件中的 `model.model_config.num_layers`（别名可能为`model.model_config.num_hidden_layers`）。             |
+| hidden_size              | int    | 可选   | 7168   | 模型隐藏层大小，对应训练 yaml 文件中的 `model.model_config.hidden_size`。                                                                     |
+| ffn_hidden_size          | int    | 可选   | 18432  | 模型前馈神经网络层的维度，对应训练 yaml 文件中的 `model.model_config.ffn_hidden_size`。（别名可能为`model.model_config.intermediate_size`）。              |
+| moe_ffn_hidden_size      | int    | 可选   | 2048   | 模型 MoE 中前馈神经网络层的维度，对应训练 yaml 文件中的 `model.model_config.moe_ffn_hidden_size`（别名可能为`model.model_config.moe_intermediate_size`）。 |
+| num_routed_experts       | int    | 可选   | 256    | 模型专家数，对应训练 yaml 文件中的 `model.model_config.num_routed_experts`（别名可能为`model.model_config.n_routed_experts`）。                    |
+| num_nextn_predict_layers | int    | 可选   | 1      | MTP 层数，对应训练 yaml 文件中的 `model.model_config.mtp_num_layers`（别名可能为`model.model_config.num_nextn_predict_layers`）。               |
+| first_k_dense_replace    | int    | 可选   | 3      | 指定模型的前几层为 Dense 层，对应训练 yaml 文件中的 `model.model_config.first_k_dense_replace`。                                                 |
 | dtype                    | string | 可选   | 'bf16' | 目标转换的 Hugging Face 权重数据类型，可选为 `'bf16'` 、 `'fp16'` 和 `'fp32'` ，默认为 `'bf16'` 。                                                 |
 | max_worker               | int    | 可选   | 16     | 使用多少个子进程进行权重处理。请合理控制此项，避免开启过多子进程造成资源竞争，这有可能会导致内存溢出（OOM），默认值为 `16` 。                                                          |
 

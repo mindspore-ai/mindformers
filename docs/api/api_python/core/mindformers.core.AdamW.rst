@@ -38,7 +38,7 @@ mindformers.core.AdamW
             &\hline \\[-1.ex]
         \end{array}
 
-    :math:`m` 代表第一个动量矩阵 `moment1` ， :math:`v` 代表第二个动量矩阵 `moment2` ，:math:`\widehat{m}` 代表经过偏差修正的第一个动量矩阵， :math:`\widehat{v}` 代表经过偏差修正的第二个动量矩阵， :math:`g` 代表 `gradients` ，:math:`\gamma` 代表 `learning_rate` ，:math:`\beta_1, \beta_2` 代表 `beta1` 和 `beta2` ， :math:`t` 代表当前step，:math:`w` 代表 `params` ，:math:`\lambda` 代表 `weight_decay` 。
+    :math:`m` 代表第一个动量矩阵 `moment1` ， :math:`v` 代表第二个动量矩阵 `moment2` ，:math:`\widehat{m}` 代表经过偏差修正的第一个动量矩阵， :math:`\widehat{v}` 代表经过偏差修正的第二个动量矩阵， :math:`g` 代表 `gradients` ，:math:`\gamma` 代表 `learning_rate` ，:math:`\beta_1, \beta_2` 代表 `betas` 元组中的两个值 ， :math:`t` 代表当前step，:math:`w` 代表 `params` ，:math:`\lambda` 代表 `weight_decay` 。
 
     参数：
         - **params** (Union[list[Parameter], list[dict]]) - 必须是 `Parameter` 组成的列表或字典组成的列表。当列表元素是字典时，字典的键可以是"params"、"lr"、"weight_decay"、和"order_params"：
@@ -57,7 +57,7 @@ mindformers.core.AdamW
           - ``"LearningRateSchedule"``：学习率是动态的。在训练过程中，优化器将调用 `LearningRateSchedule` 实例并以步数为输入来获取当前步的学习率。
 
         - **betas** (Union[list(float), tuple(float)], 可选) - `moment1`、 `moment2` 的指数衰减率。每一个参数范围（0.0,1.0）。默认值： ``(0.9, 0.999)`` 。
-        - **eps** (float, 可选) - 将添加到分母中，以提高数值稳定性。必须大于0。默认值： ``1e-6`` 。
+        - **eps** (float, 可选) - 将添加到分母中，以提高数值稳定性。必须大于0。默认值： ``1e-8`` 。
         - **weight_decay** (Union[float, int, Cell], 可选) - 权重衰减（L2 penalty）。默认值： ``0.0`` 。
 
           - ``"float"``：固定的权重衰减值。必须等于或大于 0。
@@ -77,7 +77,7 @@ mindformers.core.AdamW
 
     异常：
         - **TypeError** - `learning_rate` 不是int、float、Tensor、Iterable或LearningRateSchedule。
-        - **TypeError** - `parameters` 的元素不是Parameter或字典。
+        - **TypeError** - `params` 的元素不是Parameter或字典。
         - **TypeError** - `betas[0]` 、 `betas[1]` 或 `eps` 不是float。
         - **TypeError** - `weight_decay` 不是float或int。
         - **ValueError** - `eps` 小于等于0。
