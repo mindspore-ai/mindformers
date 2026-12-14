@@ -22,9 +22,11 @@ GLM-4 当前支持的版本配套如下。
 
 |           | MindSpore Transformers | MindSpore | CANN | HDK |
 |:---------:|:----------------------:|:---------:|:----:|:---:|
-| 当前支持的版本 |           在研版本           |    在研版本     |  在研版本  | 在研版本  |
+| 当前支持的版本 |           2.1.0           |    2.11.0     |  9.2.0  | 26.2.RC1  |
 
 ## 使用样例
+
+> 以下命令在 r2.1.0 源码仓库根目录执行。请先执行 `git clone -b r2.1.0 https://gitcode.com/mindspore/mindformers.git` 和 `cd mindformers`，再按照安装指南安装。`configs/`、`research/`、`scripts/msrun_launcher.sh` 和 `run_mindformer.py` 均从该源码仓库获取，仅安装 pip 包不能替代这些配套文件。
 
 MindSpore Transformers 支持使用 GLM-4 进行推理。各任务的整体使用流程如下：
 
@@ -36,7 +38,7 @@ MindSpore Transformers 支持使用 GLM-4 进行推理。各任务的整体使�
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
@@ -44,12 +46,12 @@ MindSpore Transformers 支持使用 GLM-4 进行推理。各任务的整体使�
 
 |         模型名称         | 下载链接                                             | 说明 |
 |:--------------------:|:-------------------------------------------------|:---|
-|  GLM-4-32B  | [Hugging Face](https://huggingface.co/zai-org/GLM-4-32B-0414) / [ModelScope](https://modelscope.cn/models/zai-org/GLM-4-32B-0414) |
+|  GLM-4-32B  | [Hugging Face](https://huggingface.co/zai-org/GLM-4-32B-0414) / [ModelScope](https://modelscope.cn/models/zai-org/GLM-4-32B-0414) |    |
 | GLM-4-9B | [Hugging Face](https://huggingface.co/zai-org/GLM-4-9B-0414) / [ModelScope](https://modelscope.cn/models/zai-org/GLM-4-9B-0414) |    |
 
 ### 推理样例
 
-GLM-4模型分为9B和32B两个版本，可根据需求选择对应的模型版本。mindformer可以通过统一脚本实现单卡多卡以及多机的推理。
+GLM-4模型分为9B和32B两个版本，可根据需求选择对应的模型版本。MindFormers可以通过统一脚本实现单卡多卡以及多机的推理。
 
 #### 1. 修改任务配置
 
@@ -128,7 +130,7 @@ python run_mindformer.py \
 'text_generation_text': [好的，为您介绍一下北京：北京，简称“京”，是中国的首都，也是中国的直辖市之一，同时还兼具...]
 ```
 
-多卡推理：
+##### 多卡推理
 
 GLM-4的32B规模模型，只能进行多卡推理，多卡推理的配置需参考下面修改配置：
 

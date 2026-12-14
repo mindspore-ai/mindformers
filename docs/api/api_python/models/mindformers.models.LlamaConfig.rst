@@ -30,13 +30,13 @@ mindformers.models.LlamaConfig
         - **param_init_type** (str, 可选) - 参数初始化数据类型，默认值： ``float16`` 。
         - **residual_dtype** (str, 可选) - 残差计算数据类型，默认值： ``None``。
         - **embedding_init_type** (str, 可选) - 嵌入权重初始化数据类型。默认值： ``None`` 。
-        - **qkv_has_bias** (bool, 可选) - Query,、Key和Value的投影是否有偏置。默认值： ``False`` 。
-        - **qkv_concat** (bool, 可选) - 是否拼接Query,、Key和Value投影。默认值： ``None`` 。
+        - **qkv_has_bias** (bool, 可选) - Query、Key和Value的投影是否有偏置。默认值： ``False`` 。
+        - **qkv_concat** (bool, 可选) - 是否拼接Query、Key和Value投影。默认值： ``False`` 。
         - **attn_proj_has_bias** (bool, 可选) - 注意力中的投影是否有偏置。默认值： ``False``。
         - **parallel_config** (Union[dict, TransformerOpParallelConfig], 可选) - 并行配置。默认值： ``default_transformer_config`` ，一个带有默认参数的 `TransformerOpParallelConfig` 实例。
         - **moe_config** (Union[dict, MoEConfig], 可选) - MoE配置。默认值： ``default_moe_config`` ，一个带有默认参数的 `MoEConfig` 实例。
         - **use_past** (bool, 可选) - 模型是否应使用过去的Key和Value注意力（如果适用于模型）来加速解码。默认值： ``False`` 。
-        - **extend_method** (str, 可选) - 序列长度推理时的扩展方法。默认值： ``None`` 。
+        - **extend_method** (str, 可选) - 序列长度推理时的扩展方法。默认值： ``"None"`` 。
         - **scaling_factor** (float, 可选) - 缩放因子，用于调整正弦和余弦函数中频率因子的权重。默认值： ``1.0`` 。
         - **is_dynamic** (bool, 可选) - 是否使用动态shape。默认值： ``False`` 。
         - **use_rope_slice** (bool, 可选) - 是否启用 RoPE 切分。默认值： ``False`` 。
@@ -49,8 +49,8 @@ mindformers.models.LlamaConfig
         - **pp_interleave_num** (int, 可选) - 设置交织流水的数量。默认值： ``1`` 。
         - **offset** (int, 可选) - 设置流水线阶段编号时的 Transformer 层偏移量。默认值： ``0`` 。
         - **init_method_std** (float, 可选) - 线性映射层使用normal类型初始化的标准差。默认值： ``0.01``。
-        - **checkpoint_name_or_path** (str, 可选) - 用于加载到网络中的检查点路径或名称。默认值： ``None`` 。
-        - **repetition_penalty** (float, 可选) - 重复惩罚参数，1.0 表示没有惩罚。详细信息请参阅 `这篇论文 <。https://arxiv.org/pdf/1909.05858.pdf>`_ 。默认值： ``1.0`` 。
+        - **checkpoint_name_or_path** (str, 可选) - 用于加载到网络中的检查点路径或名称。默认值： ``""`` 。
+        - **repetition_penalty** (float, 可选) - 重复惩罚参数，1.0 表示没有惩罚。详细信息请参阅 `这篇论文 <https://arxiv.org/pdf/1909.05858.pdf>`_ 。默认值： ``1.0`` 。
         - **max_decode_length** (int, 可选) - 生成的词元的最大长度，对应输入提示的长度加上 `max_new_tokens` 。如果同时设置了 `max_new_tokens` ，则它的效果将被覆盖。默认值： ``1024`` 。
         - **block_size** (int, 可选) - 使用分页注意力时，一个块中可以包含的最大词元数。默认值： ``16`` 。
         - **num_blocks** (int, 可选) - 使用分页注意力时的最大块数。默认值： ``512`` 。
@@ -59,7 +59,7 @@ mindformers.models.LlamaConfig
         - **do_sample** (bool, 可选) - 是否使用采样；否则使用贪婪解码。默认值： ``True`` 。
         - **quant_config** (dict, 可选) - 量化配置。默认值： ``None`` 。
         - **tie_word_embeddings** (bool, 可选) - 是否将输入和输出嵌入层进行共享。默认值： ``False`` 。
-        - **llm_backend** (str, 可选) - LLM 加速后端。默认值： ``None`` 。
+        - **llm_backend** (str, 可选) - LLM 加速后端。默认值： ``""`` 。
         - **fused_rms_norm** (bool, 可选) - 是否使用融合算子的RMS_NORM。默认值： ``True`` 。
         - **input_sliced_sig** (bool, 可选) - 数据集是否已处理成模型的seq_length大小。默认值：``False``。
         - **rmsnorm_compute_2d** (bool, 可选) - RMS_NORM中的加算子是否转2维实现。默认值：``False``。

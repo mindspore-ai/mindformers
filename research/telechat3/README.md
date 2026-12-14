@@ -23,10 +23,10 @@ TeleChat3-36b:
 
 | config                                              | task                  | Datasets   | SeqLength | phase           | performance  |
 |-----------------------------------------------------| --------------------- |------------|-----------|-----------------|--------------|
-| [TeleChat3_1.8b](./run_telechat_3_1_8b_finetune.yaml) | text_generation       | example_dataset | 8192      | [finetune](#微调) | 9924 tokens/s/p |
-| [TeleChat3_1.8b](./run_telechat_3_1_8b_predict.yaml)  | text_generation       | example_dataset     | 8192      | [predict](#推理)  | 153 tokens/s   |
-| [TeleChat3_36b](./run_telechat_36b_finetune.yaml) | text_generation       | example_dataset | 8192      | [finetune](#微调) | 516 tokens/s/p |
-| [TeleChat3_36b](./run_telechat_36b_predict.yaml)  | text_generation       | example_dataset     | 8192      | [predict](#推理)  | 27.7 tokens/s   |
+| [TeleChat3_1.8b](./telechat3-1_8b/finetune_telechat3_1_8b.yaml) | text_generation       | example_dataset | 8192      | [finetune](#微调) | 9924 tokens/s/p |
+| [TeleChat3_1.8b](./telechat3-1_8b/predict_telechat3_1_8b.yaml)  | text_generation       | example_dataset     | 8192      | [predict](#推理)  | 153 tokens/s   |
+| [TeleChat3_36b](./telechat3-36b/finetune_telechat3_36b.yaml) | text_generation       | example_dataset | 8192      | [finetune](#微调) | 516 tokens/s/p |
+| [TeleChat3_36b](./telechat3-36b/predict_telechat3_36b.yaml)  | text_generation       | example_dataset     | 8192      | [predict](#推理)  | 27.7 tokens/s   |
 
 ## 模型文件
 
@@ -60,7 +60,7 @@ TeleChat3-36b:
 
 ### 安装环境
 
-**MindFormers安装**以及**软硬件配套关系**参考[MindFormers安装](../../README_CN.md#二MindFormers安装)和[版本匹配关系](../../README_CN.md#三版本匹配关系)。
+**MindFormers安装**以及**软硬件配套关系**参考[MindFormers安装](../../README_CN.md#二安装)和[版本匹配关系](../../README_CN.md#版本匹配关系)。
 
 > 注：Atlas 800T A2芯片支持telechat_36B单机多卡推理，至少使用2卡，全参微调至少需要4机32卡。
 
@@ -136,11 +136,11 @@ torch_path: torch版本权重保存目录路径
 mindspore_path: 权重保存文件名，可以指定自定义保存路径
 ```
 
-### [分布式权重切分与合并](https://www.mindspore.cn/mindformers/docs/zh-CN/master/index.html#%E5%88%86%E5%B8%83%E5%BC%8F%E6%9D%83%E9%87%8D%E5%88%87%E5%88%86%E4%B8%8E%E5%90%88%E5%B9%B6)
+### [分布式权重切分与合并](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/index.html#%E5%88%86%E5%B8%83%E5%BC%8F%E6%9D%83%E9%87%8D%E5%88%87%E5%88%86%E4%B8%8E%E5%90%88%E5%B9%B6)
 
 分布式训练/微调后所得到的权重文件为根据策略切分后的权重，需要手动将切分权重合一，以用于评估和推理。
 
-涉及到ckpt的单卡，多卡转换，详细教程请参考特性文档[分布式权重切分与合并](https://www.mindspore.cn/mindformers/docs/zh-CN/master/index.html)
+涉及到ckpt的单卡，多卡转换，详细教程请参考特性文档[分布式权重切分与合并](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/index.html)
 
 - step 1. 获取模型切分策略文件：
 
@@ -182,7 +182,7 @@ MindFormers提供`TeleChat3-36b`的微调示例，过程中使用中电信人工
   2. 设置启动脚本中的`--train_dataset_dir /{path}/dataset.mindrecord`加载微调数据集
   3. 设置启动脚本中的`--run_mode finetune`
 
-  配置文件中各参数含义详见[Config配置说明文档](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/configuration.html)。
+  配置文件中各参数含义详见[Config配置说明文档](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/configuration.html)。
 
 - step 2. 根据服务器节点数等信息，修改相应的配置。
 
@@ -280,7 +280,7 @@ processor:
   config: 模型的配置文件
   load_checkpoint: 权重路径
   predict_data: 输入的问题
-  auto_tans_ckpt: 权重自动转换开关
+  auto_trans_ckpt: 权重自动转换开关
   use_parallel: 并行模式开关
   register_path: 外部模型注册路径
   ```

@@ -6,22 +6,21 @@
 
 ## 使用说明
 
-```python
-python unified_safetensors.py \
+```bash
+python toolkit/safetensors/unified_safetensors.py \
   --mindspore_ckpt_dir /path/checkpoint \
   --src_strategy_dirs /path/src_strategy_dirs \
   --output_dir /path/output_dir \
   --file_suffix "1_1" \
   --format "ckpt" \
-  --has_redundancy False \
-
-参数说明：
-
-- mindspore_ckpt_dir: 权重路径，需指定rank_*上级目录
-- src_strategy_dirs：分布式策略文件路径
-- output_dir：保存合并后的权重路径
-- file_suffix：权重保存后的后缀，如"1_1"
-- format：源权重格式，"ckpt" 或者是 "safetensors"
-- has_redundancy：是否是去除冗余后的权重
+  --has_redundancy False
 ```
 
+参数说明:
+
+- mindspore_ckpt_dir: 权重路径，需指定rank_*上级目录
+- src_strategy_dirs: 分布式策略文件路径
+- output_dir: 保存合并后的权重路径
+- file_suffix: 权重保存后的后缀，如"1_1"
+- format: 源权重格式，"ckpt" 或者是 "safetensors"
+- has_redundancy: 是否是去除冗余后的权重

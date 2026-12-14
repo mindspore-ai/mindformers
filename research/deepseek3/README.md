@@ -24,8 +24,8 @@ MindSpore Transformers中已提供DeepSeek-V3基于MindSpore的实现，主要�
 
     ```text
      deepseek3/
-      ├── deepseek2_model.py                        # DeepSeek-V2模型代码
-      ├── deepseek2_config.py                       # DeepSeek-V2配置代码
+      ├── deepseek2_model.py                        # DeepSeek-V2/V3共用模型代码
+      ├── deepseek2_config.py                       # DeepSeek-V2/V3共用配置代码
       ├── deepseek3.py                              # DeepSeek-V3模型代码
       ├── deepseek3_model_infer.py                  # DeepSeek-V3推理代码
       └── deepseek3_config.py                       # DeepSeek-V3配置代码
@@ -64,9 +64,9 @@ DeepSeek-V3所依赖的版本配套如下：
 
 | MindFormers | MindSpore | CANN | 固件与驱动 |
 |:-----------:|:---------:|:----:|:-----:|
-|    在研版本     |   在研版本    | 在研版本 | 在研版本  |
+| 2.1.0 | 2.11.0 | 9.2.0 | 26.2.RC1 |
 
-环境的详细安装指南参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)。
+环境的详细安装指南参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)。
 
 ## 模型权重下载
 
@@ -100,16 +100,16 @@ MindSpore Transformers支持对DeepSeek-V3的推理，目前推理需要4台Atla
 
 ### 环境准备
 
-参考[环境环境](#环境安装)搭建基础环境。完成之后，配置推理相关的环境变量：
+参考[环境安装](#环境安装)搭建基础环境。完成之后，配置推理相关的环境变量：
 
 ```bash
 git clone https://atomgit.com/mindspore/mindformers.git -b r1.5.0
 export MINDFORMERS_HOME=/path/to/mindformers
 export PYTHONPATH=$MINDFORMERS_HOME:$PYTHONPATH
 export REGISTER_PATH=/path/to/deepseek3
-export HCCL_OP_EXPANSION_MODE=AIV
-export MS_ENABLE_LCCL=off
-export EXPERIMENTAL_KERNEL_LAUNCH_GROUP="thread_num:2,kernel_group_num:8"
+export HCCL_OP_EXPANSION_MODE=AIV  # HCCL 算子扩展模式
+export MS_ENABLE_LCCL=off  # 关闭 LCCL
+export EXPERIMENTAL_KERNEL_LAUNCH_GROUP="thread_num:2,kernel_group_num:8"  # 实验性内核启动组配置
 cd $MINDFORMERS_HOME
 ```
 
@@ -234,6 +234,8 @@ bash scripts/msrun_launcher.sh "research/deepseek3/run_predict_deepseek.py \
 
 - config： 推理的YAML配置文件路径。
 - input： 推理的问题输入。
+
+启动脚本的 9 个位置参数依次为 EXECUTE_ORDER（执行命令，必填）、WORKER_NUM（总进程数，默认 8）、LOCAL_WORKER（本机进程数，默认 8）、MASTER_ADDR（主节点 IP，默认 127.0.0.1）、MASTER_PORT（端口，默认 8118）、NODE_RANK（节点序号，默认 0）、LOG_DIR（日志目录，默认 output/msrun_log）、JOIN（是否等待结束，默认 False）、CLUSTER_TIME_OUT（超时秒数，默认 7200）。脚本支持 1、2、6 或 9 个位置参数，多机使用全部 9 个。
 
 预期的推理结果如下：
 

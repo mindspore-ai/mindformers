@@ -23,7 +23,7 @@ mindformers.core.TrainingStateMonitor
         - **initial_epoch** (int, 可选) - 训练开始的epoch数。默认值： ``0`` 。
         - **initial_step** (int, 可选) - 训练开始的step数。默认值： ``0`` 。
         - **micro_batch_num** (int, 可选) - 流水线并行时设置的MicroBatch大小。默认值： ``0`` 。
-        - **global_batch_size** (int, 可选) - 总BatchSize大小。默认值： ``0`` 。
+        - **global_batch_size** (int, 可选) - 总Batch size大小。默认值： ``0`` 。
         - **tensor_model_parallel_size** (int, 可选) - 张量并行的切分数量。默认值： ``0`` 。
         - **check_for_nan_in_loss_and_grad** (bool, 可选) - 是否检查损失和梯度存在Nan。默认值： ``False`` 。
         - **use_skip_data_by_global_norm** (bool, 可选) - 是否开启通过global norm来进行数据跳过的功能。默认值： ``False`` 。

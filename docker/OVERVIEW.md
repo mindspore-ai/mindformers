@@ -1,10 +1,10 @@
 # MindSpore
- 	 
+
 > English | [中文](./OVERVIEW_CN.md)
 
 ## Quick Reference
 
-- MindSpore Transformers is maintained by the [MindSpore Transformers Community](https://atomgit.com/mindspore/mindformers) 维护
+- MindSpore Transformers is maintained by the [MindSpore Transformers Community](https://atomgit.com/mindspore/mindformers)
 
 - Where to get help
 
@@ -155,5 +155,5 @@ The released software images are community editions and are not intended for com
 ## License
 
 View the [license information](https://atomgit.com/mindspore/mindspore/blob/master/LICENSE) for MindSpore and [license information](https://atomgit.com/mindspore/mindformers/blob/master/LICENSE)included in these images.
- 	 
+
 As with all container images, pre-installed software packages (Python, system libraries, etc.) may be subject to their respective licenses.

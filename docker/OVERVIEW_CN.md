@@ -1,5 +1,5 @@
 # MindSpore
- 	 
+
 > [English](./OVERVIEW.md) | 中文
 
 ## 快速参考

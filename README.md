@@ -2,7 +2,7 @@
 
 [![LICENSE](https://img.shields.io/badge/License-Apache)](https://gitcode.com/mindspore/mindformers/blob/master/LICENSE)
 [![Downloads](https://static.pepy.tech/badge/mindformers)](https://pepy.tech/project/mindformers)
-[![PyPI](https://badge.fury.io/py/mindformers.svg)](https://badge.fury.io/py/mindformers)
+[![PyPI](https://badge.fury.io/py/mindformers.svg)](https://pypi.org/project/mindformers)
 
 ## 1. Introduction
 
@@ -19,10 +19,10 @@ Based on MindSpore's built-in multi-dimensional hybrid parallelism technology an
 - Fine-grained, multi-level training monitoring to facilitate anomaly detection and analysis.
 - Simplified model integration through Mcore architecture upgrades and modular design, offering broader standardization and stronger ecosystem support.
 
-For details about MindSpore Transformers tutorials and API documents, see **[MindSpore Transformers Documentation](https://www.mindspore.cn/mindformers/docs/en/master/index.html)**. The following are quick jump links to some of the key content:
+For details about MindSpore Transformers tutorials and API documents, see **[MindSpore Transformers Documentation](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/index.html)**. The following are quick jump links to some of the key content:
 
-- 📝 [Pre-training Guide](https://www.mindspore.cn/mindformers/docs/en/master/guide/training.html)
-- 📝 [Fine-tuning Guide](https://www.mindspore.cn/mindformers/docs/en/master/feature/finetune.html)
+- 📝 [Pre-training Guide](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/guide/training.html)
+- 📝 [Fine-tuning Guide](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/feature/finetune.html)
 
 If you have any suggestions on MindSpore Transformers, contact us through an issue, and we will address it promptly.
 
@@ -163,9 +163,9 @@ bash build.sh
 
 ## 3. User Guide
 
-MindSpore Transformers supports distributed [pre-training](https://www.mindspore.cn/mindformers/docs/en/master/guide/pre_training.html), [supervised fine-tuning](https://www.mindspore.cn/mindformers/docs/en/master/guide/supervised_fine_tuning.html), and [inference](https://www.mindspore.cn/mindformers/docs/en/master/guide/inference.html) tasks for large models with one click. You can click the link of each model in [Model List](#models-list) to see the corresponding documentation.
+MindSpore Transformers supports distributed [pre-training](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/guide/training.html), [supervised fine-tuning](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/feature/finetune.html), and [inference](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/feature/static_graph_features.html) tasks for large models with one click. You can click the link of each model in [Model List](#models-list) to see the corresponding documentation.
 
-For more information about the functions of MindSpore Transformers, please refer to [MindSpore Transformers Documentation](https://www.mindspore.cn/mindformers/docs/en/master/index.html).
+For more information about the functions of MindSpore Transformers, please refer to [MindSpore Transformers Documentation](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/index.html).
 
 ## 4. Life Cycle And Version Matching Strategy
 
@@ -183,8 +183,8 @@ MindSpore Transformers released version preservation policy:
 
 | **MindSpore Transformers Version** | **Corresponding Label** | **Current Status** | **Release Time** |        **Subsequent Status**         | **EOL Date** |
 |:----------------------------------:|:-----------------------:|:------------------:|:----------------:|:------------------------------------:|:------------:|
-|               2.0.0                |         v2.0.0          |      Preserve      |    2026/07/30    | No preserve expected from 2027/01/30 |  2026/04/30  |
-|               1.9.0                |         v1.9.0          |      Preserve      |    2026/07/28    | No preserve expected from 2027/01/28 |  2026/04/28  |
+|               2.0.0                |         v2.0.0          |      Preserve      |    2026/07/30    | No preserve expected from 2027/01/30 |  2027/04/30  |
+|               1.9.0                |         v1.9.0          |      Preserve      |    2026/07/28    | No preserve expected from 2027/01/28 |  2027/04/28  |
 |               1.8.0                |         v1.8.0          |    No Preserve     |    2026/01/26    | End of Life expected from 2026/10/26 |  2026/10/26  |
 |               1.7.0                |         v1.7.0          |    End of Life     |    2025/10/27    |                  -                   |  2026/07/27  |
 |               1.6.0                |         v1.6.0          |    End of Life     |    2025/07/29    |                  -                   |  2026/04/29  |
@@ -206,7 +206,7 @@ MindSpore Transformers released version preservation policy:
 
 ## 6. Contribution
 
-We welcome contributions to the community. For details, see [MindSpore Transformers Contribution Guidelines](https://www.mindspore.cn/mindformers/docs/en/master/contribution/mindformers_contribution.html).
+We welcome contributions to the community. For details, see [MindSpore Transformers Contribution Guidelines](https://www.mindspore.cn/mindformers/docs/en/r2.1.0/contribution/mindformers_contribution.html).
 
 ## 7. License
 

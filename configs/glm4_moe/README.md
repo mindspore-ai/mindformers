@@ -3,14 +3,14 @@
 ## 模型描述
 
 GLM-4.5 系列模型是专为智能代理设计的基础模型，基于GLM-4采用了MoE结构的变体，也标记为GLM-4-MoE。GLM-4.5 总参数 3550 亿，激活参数 320 亿，而 GLM-4.5-Air 采用更紧凑的设计，总参数 1060 亿，激活参数 120 亿。GLM-4.5模型统一了推理、编码和智能体能力，满足智能体应用的复杂需求。  
-具体模型能力查看以下技术报告：[GLM-4.5: Reasoning, Coding, and Agentic Abililties](https://z.ai/blog/glm-4.5)
+具体模型能力查看以下技术报告：[GLM-4.5: Reasoning, Coding, and Agentic Abilities](https://z.ai/blog/glm-4.5)
 
 ## 支持规格
 
 |    模型名称    |    规格     |  支持任务  | 模型架构  |                       支持设备                        |        模型级别         |
 |:----------:|:---------:|:------:|:-----:|:-------------------------------------------------:|:-------------------:|
-|GLM-4.5    | 355B-A32B |   推理   | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | [Validated](#模型级别介绍) |
-|GLM-4.5-Air    | 106B-A12B   |   推理   | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Validated](#模型级别介绍)     |
+|GLM-4.5    | 355B-A32B |   推理   | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | [Validated](../../README_CN.md#模型级别介绍) |
+|GLM-4.5-Air    | 106B-A12B   |   推理   | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Validated](../../README_CN.md#模型级别介绍)     |
 
 说明：
 
@@ -23,9 +23,11 @@ GLM-4.5 当前支持的版本配套如下。
 
 |           | MindSpore Transformers | MindSpore | CANN | HDK |
 |:---------:|:----------------------:|:---------:|:----:|:---:|
-| 当前支持的版本 |           在研版本           |    在研版本     |  在研版本  | 在研版本  |
+| 当前支持的版本 |           2.1.0           |    2.11.0     |  9.2.0  | 26.2.RC1  |
 
 ## 使用样例
+
+> 以下命令在 r2.1.0 源码仓库根目录执行。请先执行 `git clone -b r2.1.0 https://gitcode.com/mindspore/mindformers.git` 和 `cd mindformers`，再按照安装指南安装。`configs/`、`research/`、`scripts/msrun_launcher.sh` 和 `run_mindformer.py` 均从该源码仓库获取，仅安装 pip 包不能替代这些配套文件。
 
 MindSpore Transformers 支持使用 GLM-4.5 进行推理。各任务的整体使用流程如下：
 
@@ -37,7 +39,7 @@ MindSpore Transformers 支持使用 GLM-4.5 进行推理。各任务的整体使
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
@@ -45,12 +47,12 @@ MindSpore Transformers 支持使用 GLM-4.5 进行推理。各任务的整体使
 
 |         模型名称         | 下载链接                                             | 说明 |
 |:--------------------:|:-------------------------------------------------|:---|
-|  GLM-4.5  | [HuggingFace](https://huggingface.co/zai-org/GLM-4.5) / [ModelScope](https://modelscope.cn/models/zai-org/GLM-4.5) |
+|  GLM-4.5  | [HuggingFace](https://huggingface.co/zai-org/GLM-4.5) / [ModelScope](https://modelscope.cn/models/zai-org/GLM-4.5) |    |
 | GLM-4.5-Air | [HuggingFace](https://huggingface.co/zai-org/GLM-4.5-Air) / [ModelScope](https://modelscope.cn/models/zai-org/GLM-4.5-Air) |    |
 
 ### 推理样例
 
-GLM-4.5模型分为106B和355B两个规格，其中106B最少需要一台Atlas 800T A2，355B最少需要两台Atlas 800T A2，可根据需求选择对应的模型版本。mindformer可以通过统一脚本实现单卡多卡以及多机的推理。
+GLM-4.5模型分为106B和355B两个规格，其中106B最少需要一台Atlas 800T A2，355B最少需要两台Atlas 800T A2，可根据需求选择对应的模型版本。MindFormers可以通过统一脚本实现单卡多卡以及多机的推理。
 
 #### 1. 修改任务配置
 
@@ -104,13 +106,13 @@ run_mindformer.py的参数说明如下：
 | predict_batch_size             | 多batch推理的batch_size大小                                     |
 | pretrained_model_dir           | Hugging Face模型目录路径，放置模型配置、Tokenizer等文件                    |
 | parallel_config.data_parallel  | 数据并行，当前推理模式下设置为1                                         |
-| parallel_config.model_parallel | 模型并行，默认值为 1。需根据实际模型规模及硬件资源情况，调整该参数为相应的device_num（即实际使用的卡数） |
+| parallel_config.model_parallel | 模型并行，本示例配置为 8。需根据实际模型规模及硬件资源情况，调整该参数为相应的device_num（即实际使用的卡数） |
 
 msrun_launcher.sh包括run_mindformer.py命令和推理卡数两个参数。
 
-多卡推理：
+##### 多卡推理
 
-GLM-4.5分别有355B和106B两种规模，只能进行多卡推理，多卡推理的配置需参考下面修改配置：
+GLM-4.5有355B和106B两种规模，只能进行多卡推理，多卡推理的配置需参考下面修改配置：
 
 1. 模型并行model_parallel的配置和使用的卡数需保持一致，下文用例为8卡推理，需将model_parallel设置成8；
 2. 当前版本的多卡推理不支持数据并行，需将data_parallel设置为1。

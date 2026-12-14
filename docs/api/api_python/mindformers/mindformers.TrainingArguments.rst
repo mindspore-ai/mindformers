@@ -56,9 +56,9 @@ mindformers.TrainingArguments
         - **pipeline_stage** (int, 可选) - 流水并行的切分数量。默认值： ``1`` 。
         - **micro_batch_num** (int, 可选) - 微批次的大小。只有 `pipeline_stage` 大于1时生效。默认值： ``1`` 。
         - **gradient_aggregation_group** (int, 可选) - 梯度通信算子融合组的大小。默认值： ``4`` 。
-        - **micro_batch_interleave_num** (int, 可选) - 在 `micro_batch_interleave_num` 大于1时使能多副本并行。默认值： ``1`` 。
+        - **micro_batch_interleave_num** (int, 可选) - 在多副本并行时，控制微批次的交错数量。默认值： ``1`` 。
         - **use_seq_parallel** (bool, 可选) - 是否开启序列并行。默认值： ``False`` 。
-        - **vocab_emb_dp** (bool, 可选) - 是否旨在数据并行维度上切分词汇。默认值： ``True`` 。
+        - **vocab_emb_dp** (bool, 可选) - 是否在数据并行维度上切分词汇。默认值： ``True`` 。
         - **expert_num** (int, 可选) - 专家并行中专家的数量。默认值： ``1`` 。
         - **capacity_factor** (float, 可选) - 容量因子。默认值： ``1.05`` 。
         - **aux_loss_factor** (float, 可选) - 损失(loss)贡献因子。默认值： ``0.05`` 。

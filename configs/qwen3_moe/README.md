@@ -20,13 +20,13 @@ Qwen3 是 Qwen 系列最新一代的大型语言模型。基于广泛的训练�
 
 |    模型名称    |    规格     | 支持任务 | 模型架构  |                       支持设备                        |        模型级别         |
 |:----------:|:---------:|:----:|:-----:|:-------------------------------------------------:|:-------------------:|
-|Qwen3    | 235B-A22B |  推理  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | [Released](#模型级别介绍) |
-|Qwen3    | 30B-A3B   |  推理  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Validated](#模型级别介绍)     |
-|Qwen3    | 30B-A3B   | 预训练  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Validated](#模型级别介绍)     |
+|Qwen3    | 235B-A22B |  推理  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD | [Released](../../README_CN.md#模型级别介绍) |
+|Qwen3    | 30B-A3B   |  推理  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Validated](../../README_CN.md#模型级别介绍)     |
+|Qwen3    | 30B-A3B   | 预训练  | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Validated](../../README_CN.md#模型级别介绍)     |
 
 说明：
 
-- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/master/introduction/overview.html)。
+- 模型架构：`Mcore` 表示 1.6.0 发布的新模型架构，`Legacy` 表示原有模型架构。详见[架构说明](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/introduction/overview.html)。
 - 模型级别：训练和推理各分为5个级别，分别代表该模型遵循不同的标准上线。每个级别的介绍详见[模型级别介绍](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)。
 
 ## 版本配套
@@ -35,7 +35,7 @@ Qwen3 当前支持的版本配套如下。
 
 |           | Mindspore Transformers | MindSpore | CANN | HDK |
 |:---------:|:----------------------:|:---------:|:----:|:---:|
-| 当前支持的版本 |           在研版本           |    在研版本     |  在研版本  | 在研版本  |
+| 当前支持的版本 |           2.1.0           |    2.11.0     |  9.2.0  | 26.2.RC1  |
 
 ## 使用样例
 
@@ -49,11 +49,11 @@ MindSpore Transformers 支持使用 Qwen3 进行推理。各任务的整体使�
 
 #### 环境安装
 
-按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+按照上述版本配套，参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
-用户可以从Modelers、Hugging Face、ModelScope等开源社区下载所需的模型文件，包括模型权重、Tokenizer、配置等（重头预训练不需加载权重）。链接如下：
+用户可以从Modelers、Hugging Face、ModelScope等开源社区下载所需的模型文件，包括模型权重、Tokenizer、配置等（从头预训练不需加载权重）。链接如下：
 
 |         模型名称         | 下载链接                                             | 说明 |
 |:--------------------:|:-------------------------------------------------|:---|
@@ -62,19 +62,19 @@ MindSpore Transformers 支持使用 Qwen3 进行推理。各任务的整体使�
 
 #### 数据集下载
 
-MindSpore Transformers 以下面的数据集为例提供了 Qwen3 的预训练流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
+MindSpore Transformers 以下面的数据集为例提供了 Qwen3 的预训练流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
 
 | 任务  |    数据集名称     | 下载链接         | 说明 |
 |:---:|:------------:|:-------------|:---|
-| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
+| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WikiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
 
 ### 预训练样例
 
-预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)。
+预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)。
 
 #### 1. 数据预处理
 
-MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
+MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
 
 制作Megatron格式数据集，需要经过两个步骤。首先将原始文本数据集转换为jsonl格式数据，然后使用MindSpore Transformers提供的脚本将jsonl格式数据转换为Megatron格式的.bin和.idx文件。
 
@@ -92,7 +92,7 @@ MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集
 
 - `jsonl`格式数据 转为 `bin`格式数据
 
-MindSpore Transformers提供了数据预处理脚本`toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py`用于将jsonl格式的原始文本预料转换成.bin或.idx文件。
+MindSpore Transformers提供了数据预处理脚本`toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py`用于将jsonl格式的原始文本语料转换成.bin或.idx文件。
 
 > 这里需要提前下载[Qwen3-30B](https://huggingface.co/Qwen/Qwen3-30B-A3B)模型的tokenizer文件。
 
@@ -166,7 +166,7 @@ tail -f ./output/msrun_log/worker_15.log
 
 ### 推理样例
 
-推理是指在预训练模型的基础上，利用已学习到的语言知识对新的输入数据进行预测或生成。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/inference.html)。
+推理是指在预训练模型的基础上，利用已学习到的语言知识对新的输入数据进行预测或生成。在MindSpore官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/static_graph_features.html)。
 
 #### 1. 修改任务配置
 
@@ -199,7 +199,7 @@ parallel_config:
 ```
 
 - data_parallel：数据并行，当前推理并不支持此并行策略，默认为1；
-- model_parallel：模型并行，默认值为 1。需根据实际模型规模及硬件资源情况，调整该参数为相应的device_nu（即实际使用的卡数）。
+- model_parallel：模型并行，默认值为 1。需根据实际模型规模及硬件资源情况，调整该参数为相应的device_num（即实际使用的卡数）。
 
 不同规格和序列长度的并行配置可参考[并行配置建议](#并行配置建议)。
 
@@ -245,7 +245,7 @@ python run_mindformer.py \
 'text_generation_text': [帮助我制定一份去上海的旅游攻略，包括景点、美食、住宿等信息...]
 ```
 
-多卡推理：
+##### 多卡推理
 
 多卡推理的配置要求与单卡存在差异，需参考下面修改配置：
 
@@ -308,6 +308,8 @@ bash scripts/msrun_launcher.sh "run_mindformer.py \
 master_ip=192.168.1.1
 node_rank=0
 port=50001
+worker_num=16
+local_worker=8
 
 bash scripts/msrun_launcher.sh "run_mindformer.py \
  --config configs/qwen3_moe/predict_qwen3_moe.yaml \
@@ -376,7 +378,7 @@ Qwen3-MoE的模型文件包括以下内容：
     <td>4096</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 4
   pipeline_stage: 4
   micro_batch_num: 4
@@ -419,7 +421,7 @@ Qwen3-MoE的模型文件包括以下内容：
     <td>16</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 16</code></pre>
     </td>
     <td>
@@ -436,7 +438,7 @@ Qwen3-MoE的模型文件包括以下内容：
     <td>2</td>
     <td>
       <pre><code class="language-yaml">parallel_config:
-  data_parallel: &dp 1
+  data_parallel: 1
   model_parallel: 2</code></pre>
     </td>
     <td>
@@ -463,7 +465,7 @@ node_rank=0
 port=50001
 
 bash scripts/msrun_launcher.sh "run_mindformer.py \
---config configs/qwen3/pretrain_qwen3_32b_4k.yaml \
+--config configs/qwen3_moe/pretrain_qwen3_30b_a3b_4k.yaml \
 --auto_trans_ckpt False \
 --use_parallel True \
 --run_mode train" \
@@ -497,10 +499,3 @@ A3：根据指导修改配置后，参数值已被修改，无需重复传参，
 Q4：用户使用同一个服务器拉起多个推理任务时，端口号冲突怎么办？
 
 A4：用户使用同一个服务器拉起多个推理任务时，要注意不能使用相同的端口号，建议将端口号从50000~65536中选取，避免端口号冲突的情况发生。
-
-Q5：我想看看我训练下来的权重效果怎么样，可以直接使用训练权重做推理吗？
-
-A5：当然可以！你可以通过以下两种方式进行推理：
-
-1. **直接使用训练权重进行推理**，可以参考[《训练后模型进行评测》](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/evaluation.html#%E8%AE%AD%E7%BB%83%E5%90%8E%E6%A8%A1%E5%9E%8B%E8%BF%9B%E8%A1%8C%E8%AF%84%E6%B5%8B)文档，使用去优化器合并的训练权重进行推理。
-2. **反转训练权重为 Hugging Face 格式，复用 Hugging Face 生态进行推理**，可以参考 [Qwen3-MoE 反转脚本](../../toolkit/weight_convert/qwen3_moe/README.md)进行权重反转后，再进行推理任务。

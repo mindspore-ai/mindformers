@@ -30,8 +30,8 @@ DeepSeek-V4 系列在架构和优化方面实现了多项关键升级：
 
 | 模型名称 | 规格 | 支持任务 | 模型架构 | 支持设备 | 模型级别 |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| DeepSeek-V4-Pro | 1.6T（激活49B） | 预训练 | Mcore | Atlas 800T A2 / Atlas 800I A2 / Atlas 900 A3 SuperPoD | [Preliminary](#模型级别介绍) |
-| DeepSeek-V4-Flash | 284B（激活13B） | 预训练 | Mcore | Atlas 800T A2 / Atlas 800I A2 / Atlas 900 A3 SuperPoD | [Preliminary](#模型级别介绍) |
+| DeepSeek-V4-Pro | 1.6T（激活49B） | 预训练 | Mcore | Atlas 800T A2 / Atlas 800I A2 / Atlas 900 A3 SuperPoD | [Preliminary](../../README_CN.md#模型级别介绍) |
+| DeepSeek-V4-Flash | 284B（激活13B） | 预训练 | Mcore | Atlas 800T A2 / Atlas 800I A2 / Atlas 900 A3 SuperPoD | [Preliminary](../../README_CN.md#模型级别介绍) |
 
 说明：
 
@@ -39,6 +39,8 @@ DeepSeek-V4 系列在架构和优化方面实现了多项关键升级：
 - 模型级别：训练和推理各分为5个级别，分别代表该模型遵循不同的标准上线。每个级别的介绍详见[模型级别介绍](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)。
 
 ## 使用样例
+
+> 以下命令在 r2.1.0 源码仓库根目录执行。请先执行 `git clone -b r2.1.0 https://gitcode.com/mindspore/mindformers.git` 和 `cd mindformers`，再按照安装指南安装。`configs/`、`research/`、`scripts/msrun_launcher.sh` 和 `run_mindformer.py` 均从该源码仓库获取，仅安装 pip 包不能替代这些配套文件。
 
 MindSpore Transformers 支持使用 DeepSeek-V4 进行预训练，微调和推理。各任务的整体使用流程如下：
 
@@ -50,7 +52,7 @@ MindSpore Transformers 支持使用 DeepSeek-V4 进行预训练，微调和推�
 
 #### 环境安装
 
-参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/master/installation.html)安装运行环境。
+参考[环境安装指南](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/installation.html)安装运行环境。
 
 #### 模型下载
 
@@ -65,20 +67,20 @@ MindSpore Transformers 支持使用 DeepSeek-V4 进行预训练，微调和推�
 
 #### 数据集下载
 
-MindSpore Transformers 以下面的数据集为例提供了 DeepSeek-V4 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
+MindSpore Transformers 以下面的数据集为例提供了 DeepSeek-V4 的预训练和微调流程的使用案例，实际训练时可参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节制作数据集。请在执行任务前提前下载所需数据集。链接如下：
 
 | 任务 | 数据集名称 | 下载链接 | 说明 |
 | :---: | :---: | :--- | :--- |
-| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
+| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WikiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
 | 微调 | Alpaca | [Download](https://github.com/tatsu-lab/stanford_alpaca/blob/main/alpaca_data.json) | 用于微调的大规模文本数据集 |
 
 ### 预训练样例
 
-预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在 MindSpore 官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)。
+预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在 MindSpore 官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/guide/training.html)。
 
 #### 1. 数据预处理
 
-MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
+MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
 
 制作 Megatron 格式数据集，需要经过两个步骤。首先将原始文本数据集转换为 jsonl 格式数据，然后使用 MindSpore Transformers 提供的脚本将 jsonl 格式数据转换为 Megatron 格式的 `.bin` 和 `.idx` 文件。
 
@@ -96,7 +98,7 @@ MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集
 
 - `jsonl` 格式数据 转为 `bin` 格式数据
 
-MindSpore Transformers 提供了数据预处理脚本 `toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py` 用于将 jsonl 格式的原始文本预料转换成 `.bin` 和 `.idx` 文件。
+MindSpore Transformers 提供了数据预处理脚本 `toolkit/data_preprocess/megatron/preprocess_indexed_dataset.py` 用于将 jsonl 格式的原始文本语料转换成 `.bin` 和 `.idx` 文件。
 
 > 这里需要提前下载 [DeepSeek-V4-Pro](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) 或 [DeepSeek-V4-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) 模型的 tokenizer 文件（两者 tokenizer 相同）。
 
@@ -211,23 +213,18 @@ DeepSeek-V4 的模型文件结构如下（以 `mindformers` 为例）：
 
 如有关于 DeepSeek-V4 LoRA 微调的相关问题，可以在 MindSpore Transformers 的 AtomGit 仓库中[提交 ISSUE](https://atomgit.com/mindspore/mindformers/issues/new) 以获取支持。
 
-**Q2：数据集准备部分中，应该如何将 `wiki.train.tokens` 转为 `jsonl` 格式数据？**
+### FAQ
 
-A2：[社区 issue](https://gitee.com/mindspore/mindformers/issues/ICOKGY) 中提供了一个临时转换脚本，仅作为参考使用。用户需要根据自己的数据特点和需求，自行开发和验证适合的转换逻辑。
+**Q1：数据集准备部分中，应该如何将 `wiki.train.tokens` 转为 `jsonl` 格式数据？**
 
-**Q3：如果修改了配置中的参数，使用 `run_mindformer.py` 拉起任务时，还需要重新传参吗？**
+A1：[社区 issue](https://gitee.com/mindspore/mindformers/issues/ICOKGY) 中提供了一个临时转换脚本，仅作为参考使用。用户需要根据自己的数据特点和需求，自行开发和验证适合的转换逻辑。
 
-A3：根据指导修改配置后，参数值已被修改，无需重复传参，`run_mindformer.py` 会自动读取解析配置中的参数；如果没有修改配置中的参数，则需要在命令中添加参数。
+**Q2：如果修改了配置中的参数，使用 `run_mindformer.py` 拉起任务时，还需要重新传参吗？**
 
-**Q4：用户使用同一个服务器拉起多个推理任务时，端口号冲突怎么办？**
+A2：根据指导修改配置后，参数值已被修改，无需重复传参，`run_mindformer.py` 会自动读取解析配置中的参数；如果没有修改配置中的参数，则需要在命令中添加参数。
 
-A4：用户使用同一个服务器拉起多个推理任务时，要注意不能使用相同的端口号，建议将端口号从 50000~65536 中选取，避免端口号冲突的情况发生。
+**Q3：用户使用同一个服务器拉起多个推理任务时，端口号冲突怎么办？**
 
-**Q5：我想看看我训练下来的权重效果怎么样，可以直接使用训练权重做推理吗？**
+A3：用户使用同一个服务器拉起多个推理任务时，要注意不能使用相同的端口号，建议将端口号从 50000~65536 中选取，避免端口号冲突的情况发生。
 
-A5：当然可以！你可以通过以下两种方式进行推理：
-
-1. **直接使用训练权重进行推理**，可以参考[《训练后模型进行评测》](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/evaluation.html#%E8%AE%AD%E7%BB%83%E5%90%8E%E6%A8%A1%E5%9E%8B%E8%BF%9B%E8%A1%8C%E8%AF%84%E6%B5%8B)文档，使用去优化器合并的训练权重进行推理。
-2. **反转训练权重为 Hugging Face 格式，复用 Hugging Face 生态进行推理**，可以参考类似的权重反转脚本（需针对 V4 适配）进行权重反转后，再进行推理任务。
-
-更多 FAQ 请查看[官网 FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/master/faq/model_related.html)
+更多 FAQ 请查看[官网 FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/r2.1.0/faq/model_related.html)
