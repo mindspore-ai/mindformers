@@ -63,4 +63,4 @@
 
 感谢在本次版本增量中提交合入 PR 的开发者。
 
-@jimmyisme1、@lanshaozuishuai、@senzhen-town、@smallsilly、@wei_zhuoyi、@wujinyuan1、@zhangyihuiben、@zzzkeke
+@husichao、@jimmyisme1、@lanshaozuishuai、@senzhen-town、@smallsilly、@wei_zhuoyi、@wujinyuan1、@zhangyihuiben、@zzzkeke

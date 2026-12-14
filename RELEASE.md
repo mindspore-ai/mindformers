@@ -63,4 +63,4 @@ Hardened model loading, local checkpoint path validation, and build and launch s
 
 Thank you to the developers whose PRs were merged during this release cycle.
 
-@jimmyisme1, @lanshaozuishuai, @senzhen-town, @smallsilly, @wei_zhuoyi, @wujinyuan1, @zhangyihuiben, @zzzkeke
+@husichao, @jimmyisme1, @lanshaozuishuai, @senzhen-town, @smallsilly, @wei_zhuoyi, @wujinyuan1, @zhangyihuiben, @zzzkeke
