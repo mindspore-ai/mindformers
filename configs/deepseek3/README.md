@@ -22,9 +22,9 @@ DeepSeek-V3 系列模型是深度求索（DeepSeek）公司推出的一款高性
 
 |     模型名称      |    规格    | 支持任务 | 模型架构  |                       支持设备                        |        模型级别         |
 |:-------------:|:--------:|:----:|:-----:|:-------------------------------------------------:|:-------------------:|
-|  DeepSeek-V3  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
-|  DeepSeek-R1  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
-| DeepSeek-V3.1 |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](#模型级别介绍)     |
+|  DeepSeek-V3  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)     |
+|  DeepSeek-R1  |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)     |
+| DeepSeek-V3.1 |   671B   | 预训练 | Mcore | Atlas 800T A2/Atlas 800I A2/Atlas 900 A3 SuperPoD |     [Preliminary](https://atomgit.com/mindspore/mindformers/blob/master/README_CN.md#模型级别介绍)     |
 
 说明：
 
@@ -81,16 +81,16 @@ MindSpore Transformers 以下面的数据集为例提供了 DeepSeek-V3 的预�
 
 | 任务  |    数据集名称     | 下载链接                                                                                            | 说明             |
 |:---:|:------------:|:------------------------------------------------------------------------------------------------|:---------------|
-| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/src/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
+| 预训练 | WikiText-103 | [Download](https://dagshub.com/DagsHub/WIkiText-103/raw/main/dataset/tokens/wiki.train.tokens) | 用于预训练的大规模文本数据集 |
 | 微调  |    Alpaca    | [Download](https://github.com/tatsu-lab/stanford_alpaca/blob/main/alpaca_data.json)            | 用于微调的大规模文本数据集  |
 
 ### 预训练样例
 
-预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在 MindSpore 官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/pre_training.html)。
+预训练是指在大规模无标注数据上训练模型，使其能够全面捕捉语言的广泛特性。在 MindSpore 官网提供了详细的[指导](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/training.html)。
 
 #### 1. 数据预处理
 
-MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron%E6%95%B0%E6%8D%AE%E9%9B%86)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
+MindSpore Transformers 预训练阶段当前已支持[Megatron格式的数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html#megatron-数据集)。用户可以参考[数据集](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/dataset.html)章节，使用 MindSpore 提供的工具将原始数据集转换为 Megatron 格式。
 
 制作Megatron格式数据集，需要经过两个步骤。首先将原始文本数据集转换为jsonl格式数据，然后使用MindSpore Transformers提供的脚本将jsonl格式数据转换为Megatron格式的.bin和.idx文件。
 
@@ -345,8 +345,6 @@ A5：用户使用同一个服务器拉起多个训练任务时，要注意不能
 
 Q6：我想看看我训练下来的权重效果怎么样，可以直接使用训练权重做推理吗？
 
-A6：当然可以！你可以通过以下两种方式进行推理：
-
-**直接使用训练权重进行推理**，可以参考[《训练后模型进行评测》](https://www.mindspore.cn/mindformers/docs/zh-CN/master/guide/evaluation.html#%E8%AE%AD%E7%BB%83%E5%90%8E%E6%A8%A1%E5%9E%8B%E8%BF%9B%E8%A1%8C%E8%AF%84%E6%B5%8B)文档，使用去优化器合并的训练权重进行推理。
+A6：可以。PyNative 模式支持通过 `run_mode: predict` 进行前向推理。若后续只需要模型权重，可以在保存 Checkpoint 2.0 时设置 `checkpoint.no_save_optim: true`，具体配置见[仅存权重](https://www.mindspore.cn/mindformers/docs/zh-CN/master/feature/save_load_checkpoint.html#场景三-仅存权重不保存优化器权重)。进行推理前，请确认所用推理框架支持 DeepSeek-V3，并按该框架的要求准备权重格式。
 
 更多FAQ请查看[官网FAQ](https://www.mindspore.cn/mindformers/docs/zh-CN/master/faq/model_related.html)
