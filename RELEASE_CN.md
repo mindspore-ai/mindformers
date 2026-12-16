@@ -1,6 +1,6 @@
 ## MindSpore Transformers 2.2.0 Release Notes
 
-2.2.0 统一使用动态图（PyNative）运行训练和推理任务，新增 Xing4 模型适配，并扩展长序列训练、专家并行和权重转换能力。本草稿汇总了 `r2.2.0` 分支相较于 `v2.1.0` 的变更，统计截至 2026-12-14。正式标签、发布日期和配套版本待发布确认。 [v2.1.0](https://atomgit.com/mindspore/mindformers/tree/v2.1.0) · [r2.2.0 分支](https://atomgit.com/mindspore/mindformers/tree/r2.2.0) · [发布计划 RFC #2613](https://atomgit.com/mindspore/mindformers/issues/2613)
+以下为MindSpore Transformers套件2.2.0版本的变更日志，相较于2.1.0版本有以下关键新特性和bugfix。
 
 ### 新特性
 

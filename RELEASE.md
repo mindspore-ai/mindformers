@@ -1,6 +1,6 @@
 ## MindSpore Transformers 2.2.0 Release Notes
 
-Version 2.2.0 runs training and inference exclusively in PyNative mode, adds Xing4 models, and extends long-sequence training, expert parallelism, and weight conversion. This draft covers changes on the `r2.2.0` branch since `v2.1.0` as of December 14, 2026. The release tag, date, and compatibility matrix are pending confirmation. [v2.1.0](https://atomgit.com/mindspore/mindformers/tree/v2.1.0) · [r2.2.0 branch](https://atomgit.com/mindspore/mindformers/tree/r2.2.0) · [Release plan RFC #2613](https://atomgit.com/mindspore/mindformers/issues/2613)
+The following is the changelog for MindSpore Transformers 2.2.0 compared with 2.1.0, including key new features and bug fixes.
 
 ### New Features
 
