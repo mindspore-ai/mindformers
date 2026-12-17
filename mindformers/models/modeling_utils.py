@@ -203,10 +203,16 @@ class PreTrainedModel(nn.Cell, ModelMixin, GenerationMixin, PushToHubMixin):
             for the keyword parameters to be expanded.
 
     Examples:
-        >>> from mindformers import AutoModel
-        >>> network = AutoModel.from_pretrained('glm4_9b')
-        >>> type(network)
-        <class 'mindformers.models.glm2.glm2.ChatGLM2ForConditionalGeneration'>
+        Register a custom model class with ``AutoModel``.
+
+        >>> from mindformers.models import PretrainedConfig, PreTrainedModel
+        >>> class IdentityModel(PreTrainedModel):
+        ...     config_class = PretrainedConfig
+        ...
+        ...     def construct(self, inputs):
+        ...         return inputs
+        ...
+        >>> IdentityModel.register_for_auto_class("AutoModel")
     """
     _support_list = []
     _model_type = 0
