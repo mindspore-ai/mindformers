@@ -75,40 +75,28 @@ class Qwen3Config(PretrainedConfig):
         rope_scaling (`Dict`, *optional*):
             Dictionary containing the scaling configuration for the RoPE embeddings. NOTE: if you apply new rope type
             and you expect the model to work on longer `max_position_embeddings`, we recommend you to update this value
-            accordingly.
-            Expected contents:
-                `rope_type` (`str`):
-                    The sub-variant of RoPE to use. Can be one of ['default', 'linear', 'dynamic', 'yarn', 'longrope',
-                    'llama3'], with 'default' being the original RoPE implementation.
-                `factor` (`float`, *optional*):
-                    Used with all rope types except 'default'. The scaling factor to apply to the RoPE embeddings. In
-                    most scaling types, a `factor` of x will enable the model to handle sequences of length x *
-                    original maximum pre-trained length.
-                `original_max_position_embeddings` (`int`, *optional*):
-                    Used with 'dynamic', 'longrope' and 'llama3'. The original max position embeddings used during
-                    pretraining.
-                `attention_factor` (`float`, *optional*):
-                    Used with 'yarn' and 'longrope'. The scaling factor to be applied on the attention
-                    computation. If unspecified, it defaults to value recommended by the implementation, using the
-                    `factor` field to infer the suggested value.
-                `beta_fast` (`float`, *optional*):
-                    Only used with 'yarn'. Parameter to set the boundary for extrapolation (only) in the linear
-                    ramp function. If unspecified, it defaults to 32.
-                `beta_slow` (`float`, *optional*):
-                    Only used with 'yarn'. Parameter to set the boundary for interpolation (only) in the linear
-                    ramp function. If unspecified, it defaults to 1.
-                `short_factor` (`list[float]`, *optional*):
-                    Only used with 'longrope'. The scaling factor to be applied to short contexts (<
-                    `original_max_position_embeddings`). Must be a list of numbers with the same length as the hidden
-                    size divided by the number of attention heads divided by 2
-                `long_factor` (`list[float]`, *optional*):
-                    Only used with 'longrope'. The scaling factor to be applied to long contexts (<
-                    `original_max_position_embeddings`). Must be a list of numbers with the same length as the hidden
-                    size divided by the number of attention heads divided by 2
-                `low_freq_factor` (`float`, *optional*):
-                    Only used with 'llama3'. Scaling factor applied to low frequency components of the RoPE
-                `high_freq_factor` (`float`, *optional*):
-                    Only used with 'llama3'. Scaling factor applied to high frequency components of the RoPE
+            accordingly. The dictionary accepts the following keys.
+
+            - ``rope_type`` (str): The RoPE variant. Supported values are ``'default'``, ``'linear'``, ``'dynamic'``,
+              ``'yarn'``, ``'longrope'`` and ``'llama3'``. The value ``'default'`` uses the original implementation.
+            - ``factor`` (float, optional): RoPE scaling factor used by all variants except ``'default'``. For most
+              variants, a factor of x allows sequences up to x times the original pre-training length.
+            - ``original_max_position_embeddings`` (int, optional): The maximum position embeddings used in
+              pre-training. Used by ``'dynamic'``, ``'longrope'`` and ``'llama3'``.
+            - ``attention_factor`` (float, optional): Attention scaling factor used by ``'yarn'`` and ``'longrope'``.
+              If omitted, the implementation infers it from ``factor``.
+            - ``beta_fast`` (float, optional): Extrapolation boundary in the linear ramp function for ``'yarn'``.
+              Default: ``32``.
+            - ``beta_slow`` (float, optional): Interpolation boundary in the linear ramp function for ``'yarn'``.
+              Default: ``1``.
+            - ``short_factor`` (list[float], optional): Scaling factors for contexts up to
+              ``original_max_position_embeddings`` in ``'longrope'``. The list length is half the attention head
+              dimension.
+            - ``long_factor`` (list[float], optional): Scaling factors for contexts longer than
+              ``original_max_position_embeddings`` in ``'longrope'``. The list length is half the attention head
+              dimension.
+            - ``low_freq_factor`` (float, optional): Scaling factor for low-frequency RoPE components in ``'llama3'``.
+            - ``high_freq_factor`` (float, optional): Scaling factor for high-frequency RoPE components in ``'llama3'``.
         attention_bias (`bool`, defaults to `False`, *optional*, defaults to `False`):
             Whether to use a bias in the query, key, value and output projection layers during self-attention.
         use_sliding_window (`bool`, *optional*, defaults to `False`):
@@ -227,10 +215,14 @@ class Qwen3Config(PretrainedConfig):
 
     def convert_to_transformer_config(self, is_mla_model: bool = False):
         """
-        Convert Qwen3Config to TransformerConfig.
+        Convert the Qwen3 model configuration to a transformer configuration.
+
         Args:
-            is_mla_model (bool, optional): Whether converting to MLATransformerConfig. Defaults to False.
+            is_mla_model (bool, optional): Whether to use an MLA transformer configuration. Default: ``False``.
+
         Returns:
-            TransformerConfig: The converted transformer configuration.
+            The converted transformer configuration.
+
+        :rtype: Union[TransformerConfig, MLATransformerConfig]
         """
         return Qwen3ConfigConverter.convert(self.to_dict(), is_mla_model=is_mla_model)
